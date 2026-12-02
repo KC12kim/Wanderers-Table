@@ -50,7 +50,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!data.length) {
             const tr = document.createElement("tr");
             const td = cell("No employees yet.");
-            td.colSpan = 4;
+            td.colSpan = 5;
             tr.appendChild(td);
             tbody.appendChild(tr);
             return;
@@ -58,7 +58,7 @@ document.addEventListener("DOMContentLoaded", () => {
         data.forEach((emp) => {
             const tr = document.createElement("tr");
             if (!emp.active) tr.classList.add("row-inactive");
-            tr.append(cell(emp.username), cell(emp.name), statusBadge(emp.active));
+            tr.append(cell(emp.username), cell(emp.name), cell(emp.email || "—"), statusBadge(emp.active));
 
             const actions = document.createElement("td");
             actions.className = "action-cell";
@@ -71,6 +71,12 @@ document.addEventListener("DOMContentLoaded", () => {
                         : `"${emp.username}" will be able to log in again.`;
                     $("status-modal-confirm").className = emp.active ? "btn btn-danger" : "btn btn-primary";
                     open("statusModal");
+                }),
+                button("btn-password", "Change Email", () => {
+                    target = emp;
+                    $("email-modal-text").textContent = `Employee: ${emp.username}`;
+                    $("employeeEmailForm").email.value = emp.email || "";
+                    open("emailModal");
                 }),
                 button("btn-password", "Change Password", () => {
                     target = emp;
@@ -90,6 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const { ok, data } = await api("POST", "/api/employees", {
             username: f.username.value.trim(),
             name: f.name.value.trim(),
+            email: f.email.value.trim(),
             password: f.password.value,
         });
         if (!ok) return alert(data.message);
@@ -104,6 +111,16 @@ document.addEventListener("DOMContentLoaded", () => {
         });
         close("statusModal");
         if (!ok) return alert(data.message);
+        loadEmployees();
+    });
+
+    $("employeeEmailForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const { ok, data } = await api("PUT", `/api/employees/${encodeURIComponent(target.username)}/email`, {
+            email: e.target.email.value.trim(),
+        });
+        if (!ok) return alert(data.message);
+        close("emailModal");
         loadEmployees();
     });
 

@@ -1,4 +1,4 @@
-/* Admin only: add menu items (with photo upload) and show/hide them on the public menu. */
+/* Admin only: add menu items, edit name/price/photo, and show/hide them on the public menu. */
 document.addEventListener("DOMContentLoaded", () => {
     const $ = (id) => document.getElementById(id);
     const tbody = $("menu-table-body");
@@ -7,10 +7,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const fileName = $("menu-image-name");
     const preview = $("menu-image-preview");
     const MAX_BYTES = 2 * 1024 * 1024;
+    const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"];
     const DEFAULT_FILE_TEXT = fileName.textContent;
 
     const peso = (n) => "₱ " + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    const imageUrl = (item) => (item.has_upload ? `/menu-images/${item.id}` : `/static/${item.image}`);
+    const imageUrl = (item, bust) =>
+        item.has_upload ? `/menu-images/${item.id}${bust ? `?v=${Date.now()}` : ""}` : `/static/${item.image}`;
+
+    function el(tag, props = {}, children = []) {
+        const node = Object.assign(document.createElement(tag), props);
+        node.append(...children);
+        return node;
+    }
 
     function cell(content) {
         const td = document.createElement("td");
@@ -19,67 +27,294 @@ document.addEventListener("DOMContentLoaded", () => {
         return td;
     }
 
-    /* Price cell: shows the price with an Edit button; Edit swaps in an input with Save/Cancel. */
-    function priceCell(item) {
-        const td = document.createElement("td");
-        td.className = "price-cell";
+    /** Check a chosen photo in the browser before uploading. Returns an error message or "". */
+    function photoProblem(file) {
+        if (!PHOTO_TYPES.includes(file.type)) return "Photo must be a PNG, JPEG or WebP image.";
+        if (file.size > MAX_BYTES) return "Photo must be 2 MB or smaller.";
+        return "";
+    }
+
+    async function patchItem(item, body) {
+        const r = await fetch(`/api/menu-items/${item.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+        if (r.status === 401) {
+            window.location.href = "/login";
+            return null;
+        }
+        const data = await r.json().catch(() => ({}));
+        if (!r.ok) {
+            alert(data.message || "Could not update the item.");
+            return null;
+        }
+        return data.item;
+    }
+
+    /* ---------------------------------------------------------------
+       Editable cell (used for Name and Price):
+       shows the value + an Edit button; Edit swaps in an input with
+       Save/Cancel. Enter saves, Esc cancels.
+    --------------------------------------------------------------- */
+    function editableCell(item, field, opts) {
+        const td = el("td", { className: `editable-cell ${opts.className || ""}` });
 
         function showView() {
-            const text = document.createElement("span");
-            text.textContent = peso(item.price);
-            const edit = document.createElement("button");
-            edit.type = "button";
-            edit.className = "btn-edit-price";
-            edit.title = "Edit price";
-            edit.textContent = "Edit";
+            const edit = el("button", { type: "button", className: "btn-edit-price", title: `Edit ${opts.label}`, textContent: "Edit" });
             edit.addEventListener("click", showEdit);
-            td.replaceChildren(text, edit);
+            const text = opts.format(item[field]);
+            td.replaceChildren(el("span", { className: "editable-value", textContent: text, title: text }), edit);
         }
 
         function showEdit() {
-            const input = document.createElement("input");
-            input.type = "number";
-            input.min = "0";
-            input.max = "100000";
-            input.step = "0.01";
-            input.value = Number(item.price).toFixed(2);
-            input.className = "price-input";
-            input.setAttribute("aria-label", `New price for ${item.name}`);
+            const input = opts.createInput
+                ? opts.createInput()
+                : el("input", { className: `price-input ${opts.inputClass || ""}`, ...opts.input });
+            input.value = opts.toInput(item[field]);
+            input.setAttribute("aria-label", `New ${opts.label} for ${item.name}`);
+            if (opts.afterCreate) opts.afterCreate(input);
+            const save = el("button", { type: "button", className: "btn-activate", textContent: "Save" });
+            const cancel = el("button", { type: "button", className: "btn-cancel-edit", textContent: "Cancel" });
 
-            const save = document.createElement("button");
-            save.type = "button";
-            save.className = "btn-activate";
-            save.textContent = "Save";
-
-            const cancel = document.createElement("button");
-            cancel.type = "button";
-            cancel.className = "btn-cancel-edit";
-            cancel.textContent = "Cancel";
+            const setBusy = (busy) => (save.disabled = cancel.disabled = input.disabled = busy);
 
             async function submit() {
-                const value = Number(input.value);
-                if (input.value.trim() === "" || !Number.isFinite(value) || value < 0 || value > 100000) {
-                    alert("Price must be a number from 0 to 100,000.");
+                const { value, problem } = opts.parse(input.value);
+                if (problem) {
+                    alert(problem);
                     input.focus();
                     return;
                 }
-                if (value === Number(item.price)) return showView();
+                if (value === item[field]) return showView();
+                setBusy(true);
+                try {
+                    const updated = await patchItem(item, { [field]: value });
+                    if (!updated) return setBusy(false);
+                    Object.assign(item, updated);
+                    showView();
+                    if (field === "name") photoImg(item)?.setAttribute("alt", item.name);
+                    if (opts.onSaved) opts.onSaved(item);
+                } catch (err) {
+                    alert("Network error. Please try again.");
+                    setBusy(false);
+                }
+            }
+
+            save.addEventListener("click", submit);
+            cancel.addEventListener("click", showView);
+            input.addEventListener("keydown", (e) => {
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    submit();
+                }
+                if (e.key === "Escape") showView();
+            });
+
+            td.replaceChildren(el("div", { className: "price-edit" }, [input, save, cancel]));
+            input.focus();
+            if (input.select) input.select();
+        }
+
+        showView();
+        return td;
+    }
+
+    const nameOptions = {
+        label: "name",
+        className: "name-cell",
+        inputClass: "name-input",
+        input: { type: "text", maxLength: 80 },
+        format: (v) => v,
+        toInput: (v) => v,
+        parse: (raw) => {
+            const value = raw.trim();
+            return value.length < 2 || value.length > 80
+                ? { problem: "Name must be 2 to 80 characters." }
+                : { value };
+        },
+    };
+
+    const categoryOptions = {
+        label: "category",
+        className: "category-cell",
+        createInput: () => {
+            const select = el("select", { className: "price-input category-input" });
+            select.append(...categories.map((c) => el("option", { value: c.name, textContent: c.name })));
+            return select;
+        },
+        format: (v) => v,
+        toInput: (v) => v,
+        parse: (raw) => (raw ? { value: raw } : { problem: "Please choose a category." }),
+        onSaved: () => loadMenu(), // the item may move to a different category group
+    };
+
+    const descriptionOptions = {
+        label: "description",
+        className: "description-cell",
+        inputClass: "description-input",
+        input: { type: "text", maxLength: 200, placeholder: "Short description" },
+        format: (v) => v || "—",
+        toInput: (v) => v || "",
+        parse: (raw) => {
+            const value = raw.trim();
+            return value.length > 200 ? { problem: "Description must be at most 200 characters." } : { value };
+        },
+    };
+
+    const priceOptions = {
+        label: "price",
+        className: "price-cell",
+        input: { type: "number", min: "0", max: "100000", step: "0.01" },
+        format: peso,
+        toInput: (v) => Number(v).toFixed(2),
+        parse: (raw) => {
+            const value = Number(raw);
+            return raw.trim() === "" || !Number.isFinite(value) || value < 0 || value > 100000
+                ? { problem: "Price must be a number from 0 to 100,000." }
+                : { value: Math.round(value * 100) / 100 };
+        },
+    };
+
+    /* ---------------------------------------------------------------
+       Photo cell: thumbnail + "Change" button that uploads right away.
+    --------------------------------------------------------------- */
+    const photoImgs = new Map();
+    const photoImg = (item) => photoImgs.get(item.id);
+
+    function photoCell(item) {
+        const img = el("img", { className: "menu-thumb", src: imageUrl(item), alt: item.name });
+        photoImgs.set(item.id, img);
+
+        const picker = el("input", { type: "file", accept: PHOTO_TYPES.join(","), className: "visually-hidden" });
+        const change = el("button", { type: "button", className: "btn-edit-price", textContent: "Change" });
+        change.addEventListener("click", () => picker.click());
+
+        picker.addEventListener("change", async () => {
+            const file = picker.files[0];
+            picker.value = "";
+            if (!file) return;
+            const problem = photoProblem(file);
+            if (problem) return alert(problem);
+
+            change.disabled = true;
+            change.textContent = "Uploading…";
+            try {
+                const body = new FormData();
+                body.append("image", file);
+                const r = await fetch(`/api/menu-items/${item.id}/photo`, { method: "PUT", body });
+                if (r.status === 401) return (window.location.href = "/login");
+                const data = await r.json().catch(() => ({}));
+                if (!r.ok) return alert(data.message || "Could not change the photo.");
+                Object.assign(item, data.item);
+                img.src = imageUrl(item, true); // force the browser to load the new photo
+            } catch (err) {
+                alert("Network error. Please try again.");
+            } finally {
+                change.disabled = false;
+                change.textContent = "Change";
+            }
+        });
+
+        return el("td", { className: "photo-cell" }, [el("div", { className: "photo-wrap" }, [img, change, picker])]);
+    }
+
+    /* ---------------------------------------------------------------
+       Categories
+    --------------------------------------------------------------- */
+    let categories = [];
+    const categorySelect = $("menu-category-select");
+    const categoryList = $("category-list");
+    const categoryForm = $("addCategoryForm");
+
+    async function sendJSON(method, url, body) {
+        const res = await fetch(url, {
+            method,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+        });
+        if (res.status === 401) {
+            window.location.href = "/login";
+            return null;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            alert(data.message || "Something went wrong.");
+            return null;
+        }
+        return data;
+    }
+
+    /** Move a category one place up (-1) or down (+1) and save the new order. */
+    async function moveCategory(index, direction) {
+        const target = index + direction;
+        if (target < 0 || target >= categories.length) return;
+        const ids = categories.map((c) => c.id);
+        [ids[index], ids[target]] = [ids[target], ids[index]];
+        categoryList.classList.add("is-busy");
+        try {
+            const data = await sendJSON("PUT", "/api/menu-categories/order", { ids });
+            if (data) {
+                categories = data.categories;
+                renderCategories();
+                loadMenu(); // item table follows the new category order
+                // keep keyboard focus on the moved category's same arrow
+                categoryList.querySelectorAll(".category-row")[target]
+                    ?.querySelector(direction < 0 ? ".btn-move-up" : ".btn-move-down")
+                    ?.focus();
+            }
+        } catch (err) {
+            alert("Network error. Please try again.");
+        } finally {
+            categoryList.classList.remove("is-busy");
+        }
+    }
+
+    function categoryRow(c, index) {
+        const count = c.item_count === 0 ? "no items yet" : `${c.item_count} item${c.item_count === 1 ? "" : "s"}`;
+        const row = el("li", { className: "category-row" + (c.shown_count ? "" : " category-empty") });
+        if (!c.shown_count) row.title = "Not shown on the customer menu until it has a visible item.";
+
+        const up = el("button", { type: "button", className: "btn-move btn-move-up", textContent: "↑", title: "Move up", disabled: index === 0 });
+        const down = el("button", { type: "button", className: "btn-move btn-move-down", textContent: "↓", title: "Move down", disabled: index === categories.length - 1 });
+        up.setAttribute("aria-label", `Move ${c.name} up`);
+        down.setAttribute("aria-label", `Move ${c.name} down`);
+        up.addEventListener("click", () => moveCategory(index, -1));
+        down.addEventListener("click", () => moveCategory(index, +1));
+
+        function showView() {
+            const rename = el("button", { type: "button", className: "btn-edit-price", textContent: "Rename" });
+            rename.addEventListener("click", showEdit);
+            row.replaceChildren(
+                el("span", { className: "category-position", textContent: index + 1 }),
+                el("strong", { className: "category-name", textContent: c.name }),
+                el("small", { className: "category-count", textContent: count }),
+                el("span", { className: "category-actions" }, [up, down, rename])
+            );
+        }
+
+        function showEdit() {
+            const input = el("input", { type: "text", className: "price-input category-rename-input", value: c.name, maxLength: 40 });
+            input.setAttribute("aria-label", `New name for ${c.name}`);
+            const save = el("button", { type: "button", className: "btn-activate", textContent: "Save" });
+            const cancel = el("button", { type: "button", className: "btn-cancel-edit", textContent: "Cancel" });
+
+            async function submit() {
+                const name = input.value.trim().replace(/\s+/g, " ");
+                if (name.length < 2 || name.length > 40) {
+                    alert("Category must be 2 to 40 characters.");
+                    return input.focus();
+                }
+                if (name === c.name) return showView();
                 save.disabled = cancel.disabled = input.disabled = true;
                 try {
-                    const r = await fetch(`/api/menu-items/${item.id}`, {
-                        method: "PATCH",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ price: value }),
-                    });
-                    if (r.status === 401) return (window.location.href = "/login");
-                    const data = await r.json().catch(() => ({}));
-                    if (!r.ok) {
-                        alert(data.message || "Could not update the price.");
+                    const data = await sendJSON("PATCH", `/api/menu-categories/${c.id}`, { name });
+                    if (!data) {
                         save.disabled = cancel.disabled = input.disabled = false;
-                        return;
+                        return input.focus();
                     }
-                    item.price = data.item.price;
-                    showView();
+                    await loadCategories();
+                    loadMenu(); // items show their category's new name
                 } catch (err) {
                     alert("Network error. Please try again.");
                     save.disabled = cancel.disabled = input.disabled = false;
@@ -89,41 +324,83 @@ document.addEventListener("DOMContentLoaded", () => {
             save.addEventListener("click", submit);
             cancel.addEventListener("click", showView);
             input.addEventListener("keydown", (e) => {
-                if (e.key === "Enter") submit();
+                if (e.key === "Enter") {
+                    e.preventDefault();
+                    submit();
+                }
                 if (e.key === "Escape") showView();
             });
-
-            const wrap = document.createElement("div");
-            wrap.className = "price-edit";
-            wrap.append(input, save, cancel);
-            td.replaceChildren(wrap);
+            row.replaceChildren(
+                el("span", { className: "category-position", textContent: index + 1 }),
+                el("span", { className: "category-rename" }, [input, save, cancel])
+            );
             input.focus();
             input.select();
         }
 
         showView();
-        return td;
+        return row;
     }
+
+    function renderCategories() {
+        // Ordered list: position, name, item count, ↑ ↓ Rename
+        categoryList.replaceChildren(...categories.map(categoryRow));
+
+        // Dropdown in the Add Menu Item form (keep the current choice)
+        const chosen = categorySelect.value;
+        categorySelect.replaceChildren(
+            el("option", { value: "", textContent: "Choose category…" }),
+            ...categories.map((c) => el("option", { value: c.name, textContent: c.name }))
+        );
+        if (categories.some((c) => c.name === chosen)) categorySelect.value = chosen;
+    }
+
+    async function loadCategories() {
+        const res = await fetch("/api/menu-categories");
+        if (res.status === 401) return (window.location.href = "/login");
+        if (!res.ok) return;
+        categories = await res.json();
+        renderCategories();
+    }
+
+    categoryForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const btn = categoryForm.querySelector("button[type=submit]");
+        btn.disabled = true;
+        try {
+            const res = await fetch("/api/menu-categories", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: categoryForm.name.value }),
+            });
+            if (res.status === 401) return (window.location.href = "/login");
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) return alert(data.message || "Could not add the category.");
+            categoryForm.reset();
+            await loadCategories();
+            categorySelect.value = data.category.name; // ready to add the first item to it
+        } catch (err) {
+            alert("Network error. Please try again.");
+        } finally {
+            btn.disabled = false;
+        }
+    });
+
+    /* --------------------------------------------------------------- */
 
     async function loadMenu() {
         const res = await fetch("/api/menu-items");
         if (res.status === 401) return (window.location.href = "/login");
         if (!res.ok) return;
         const items = await res.json();
+        loadCategories(); // keep item counts up to date
 
-        // Suggest existing categories while typing
-        const categories = [...new Set(items.map((i) => i.category))];
-        $("menu-categories").replaceChildren(
-            ...categories.map((c) => Object.assign(document.createElement("option"), { value: c }))
-        );
-
+        photoImgs.clear();
         tbody.replaceChildren();
         if (!items.length) {
             const td = cell("No menu items yet.");
-            td.colSpan = 6;
-            const tr = document.createElement("tr");
-            tr.appendChild(td);
-            tbody.appendChild(tr);
+            td.colSpan = 7;
+            tbody.appendChild(el("tr", {}, [td]));
             return;
         }
 
@@ -131,38 +408,39 @@ document.addEventListener("DOMContentLoaded", () => {
             const tr = document.createElement("tr");
             if (!item.available) tr.classList.add("row-inactive");
 
-            const img = document.createElement("img");
-            img.className = "menu-thumb";
-            img.src = imageUrl(item);
-            img.alt = item.name;
+            const pill = el("span", {
+                className: "status-pill " + (item.available ? "status-on" : "status-off"),
+                textContent: item.available ? "Shown" : "Hidden",
+            });
 
-            const pill = document.createElement("span");
-            pill.className = "status-pill " + (item.available ? "status-on" : "status-off");
-            pill.textContent = item.available ? "Shown" : "Hidden";
-
-            const toggle = document.createElement("button");
-            toggle.type = "button";
-            toggle.className = item.available ? "btn-delete" : "btn-activate";
-            toggle.textContent = item.available ? "Hide" : "Show";
+            const toggle = el("button", {
+                type: "button",
+                className: item.available ? "btn-delete" : "btn-activate",
+                textContent: item.available ? "Hide" : "Show",
+            });
             toggle.addEventListener("click", async () => {
-                const r = await fetch(`/api/menu-items/${item.id}`, {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ available: !item.available }),
-                });
-                if (!r.ok) {
-                    const data = await r.json().catch(() => ({}));
-                    return alert(data.message || "Could not update the item.");
-                }
-                loadMenu();
+                toggle.disabled = true;
+                const updated = await patchItem(item, { available: !item.available }).catch(() => null);
+                if (updated) loadMenu();
+                else toggle.disabled = false;
             });
 
             const actions = cell(toggle);
             actions.className = "action-cell";
-            tr.append(cell(img), cell(item.name), cell(item.category), priceCell(item), cell(pill), actions);
+            tr.append(
+                photoCell(item),
+                editableCell(item, "name", nameOptions),
+                editableCell(item, "category", categoryOptions),
+                editableCell(item, "description", descriptionOptions),
+                editableCell(item, "price", priceOptions),
+                cell(pill),
+                actions
+            );
             tbody.appendChild(tr);
         });
     }
+
+    /* ---------------- Add Menu Item form ---------------- */
 
     // Show the chosen file's name and a preview; reject big or wrong files early
     fileInput.addEventListener("change", () => {
@@ -172,14 +450,9 @@ document.addEventListener("DOMContentLoaded", () => {
             fileName.textContent = DEFAULT_FILE_TEXT;
             return;
         }
-        if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) {
-            alert("Photo must be a PNG, JPEG or WebP image.");
-            fileInput.value = "";
-            fileName.textContent = DEFAULT_FILE_TEXT;
-            return;
-        }
-        if (file.size > MAX_BYTES) {
-            alert("Photo must be 2 MB or smaller.");
+        const problem = photoProblem(file);
+        if (problem) {
+            alert(problem);
             fileInput.value = "";
             fileName.textContent = DEFAULT_FILE_TEXT;
             return;
@@ -210,5 +483,5 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    loadMenu();
+    loadCategories().then(loadMenu);
 });

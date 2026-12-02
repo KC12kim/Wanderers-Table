@@ -17,7 +17,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".cancel-btn").forEach((btn) =>
         btn.addEventListener("click", () => {
             const field = btn.id.replace("cancel-", "");
-            el("input", field).value = field === "password" ? "" : el("value", field).textContent;
+            el("input", field).value = el("input", field).defaultValue;
             setEditing(field, false);
         })
     );

@@ -306,3 +306,48 @@ body, html {
         width: 92%;
     }
 }
+
+/* =====================================================
+   FORGOT / RESET PASSWORD
+   ===================================================== */
+.modal-note {
+    margin: 10px 0 0;
+    text-align: center;
+    font-size: 14px;
+    color: #555;
+    line-height: 1.4;
+}
+
+.form-message {
+    margin: 14px 0 0;
+    font-size: 14px;
+    text-align: center;
+    color: #1d6b35;
+    line-height: 1.4;
+}
+
+.form-message:empty {
+    display: none;
+}
+
+.form-message.is-error {
+    color: #b3261e;
+}
+
+.back-link {
+    display: block;
+    margin-top: 14px;
+    text-align: center;
+    font-size: 14px;
+    color: #08111f;
+}
+
+.submit-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* The reset page shows its box straight away */
+.modal.is-open {
+    display: flex;
+}

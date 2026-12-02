@@ -567,14 +567,16 @@ tbody tr.selected {
     width: 140px;
     height: 140px;
     border-radius: 50%;
-    /* Already centered with flexbox, optional extra styling */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin-bottom: 10px;
 }
 .icon-large {
     font-size: 4rem;
     color: #051128;
-    padding: 30px;
-
+    line-height: 1;
+    padding: 0;
 }
 .user-label {
     margin-bottom: auto; /* Keep space between username and buttons if needed */
@@ -935,7 +937,8 @@ button:hover {
 
 /* -------- Password Modal -------- */
 
-#passwordModal {
+#passwordModal,
+#emailModal {
     display: none;
     position: fixed;
     z-index: 1000;
@@ -943,7 +946,8 @@ button:hover {
     background-color: rgba(0,0,0,0.5);
 }
 
-#passwordModal .modal-content {
+#passwordModal .modal-content,
+#emailModal .modal-content {
     background: #ffffff;
     padding: 1.5rem;
     border-radius: 8px;
@@ -953,13 +957,15 @@ button:hover {
     position: relative;
 }
 
-#passwordModal h3 {
+#passwordModal h3,
+#emailModal h3 {
     font-weight: 700;
     margin-bottom: 1rem;
     color: #051128;
 }
 
-#passwordModal input {
+#passwordModal input,
+#emailModal input {
     width: 100%;
     padding: 10px;
     border: 1px solid #bcbcbc;
@@ -969,7 +975,8 @@ button:hover {
     transition: 0.25s;
 }
 
-#passwordModal input:focus {
+#passwordModal input:focus,
+#emailModal input:focus {
     border-color: #051128;
     box-shadow: 0 0 4px rgba(5,17,40,0.25);
 }
@@ -987,7 +994,8 @@ button:hover {
     color: black;
 }
 
-#passwordModal button {
+#passwordModal button,
+#emailModal button {
     margin-top: 1rem;
     background-color: #051128;
     color: #fff;
@@ -1000,7 +1008,8 @@ button:hover {
     transition: 0.25s;
 }
 
-#passwordModal button:hover {
+#passwordModal button:hover,
+#emailModal button:hover {
     background-color: #fff1a6;
     color: #051128;
 }
@@ -1361,4 +1370,233 @@ button:hover {
 }
 .btn-cancel-edit:hover {
     background: #ececec;
+}
+
+/* ---------- Inline name editing + photo change ---------- */
+.editable-cell {
+    white-space: nowrap;
+}
+.name-input {
+    width: 180px;
+}
+.photo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.photo-wrap .btn-edit-price {
+    margin-left: 0;
+}
+.photo-wrap .btn-edit-price:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- Inline category + description editing ---------- */
+.editable-cell .editable-value {
+    display: inline-block;
+    vertical-align: middle;
+}
+.description-cell .editable-value {
+    max-width: 220px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #3b3b3b;
+    font-weight: 400;
+}
+.category-input {
+    width: 130px;
+}
+.description-input {
+    width: 240px;
+}
+@media (max-width: 768px) {
+    .menu-table-admin th:nth-child(4),
+    .menu-table-admin td:nth-child(4) {
+        display: none;
+    }
+}
+
+/* ---------- Categories box ---------- */
+.employee-add-box .category-form {
+    flex-direction: row;
+    align-items: stretch;
+}
+.category-form input {
+    flex: 1;
+    min-width: 0;
+}
+.category-form .btn-add {
+    width: 160px;
+    flex-shrink: 0;
+}
+.category-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+.category-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: #051128;
+    color: #fff;
+    font-size: 0.85rem;
+}
+.category-chip small {
+    color: #fff1a6;
+    font-size: 0.75rem;
+}
+.category-chip.category-empty {
+    background: #ececec;
+    color: #051128;
+    border: 1px dashed #9a9a9a;
+}
+.category-chip.category-empty small {
+    color: #6b6b6b;
+}
+
+/* Category dropdowns look like the other fields */
+#menu-category-select {
+    padding: 10px;
+    border: 1px solid #b7b7b7;
+    border-radius: 6px;
+    background: #f8f8f8;
+    font-size: 0.95rem;
+    outline: none;
+}
+#menu-category-select:focus {
+    border-color: #051128;
+    box-shadow: 0 0 4px rgba(5, 17, 40, 0.3);
+}
+select.category-input {
+    width: 140px;
+    background: #fff;
+}
+
+@media (max-width: 600px) {
+    .employee-add-box .category-form {
+        flex-direction: column;
+    }
+}
+
+/* ---------- Category list: rename + reorder ---------- */
+.category-hint {
+    margin: 12px 0 0;
+    color: #555;
+    font-size: 0.85rem;
+}
+ol.category-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 10px 0 0;
+    padding: 0;
+}
+ol.category-list.is-busy {
+    opacity: 0.6;
+    pointer-events: none;
+}
+.category-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding: 6px 10px 6px 12px;
+    border: 1px solid #d6d6d6;
+    border-radius: 12px;
+    background: #fafafa;
+}
+.category-row.category-empty {
+    border-style: dashed;
+    background: #f3f3f3;
+}
+.category-position {
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: #051128;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.category-row.category-empty .category-position {
+    background: #9a9a9a;
+}
+.category-name {
+    color: #051128;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+.category-count {
+    color: #6b6b6b;
+    font-size: 0.8rem;
+    white-space: nowrap;
+}
+.category-actions {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.category-actions .btn-edit-price {
+    margin-left: 4px;
+}
+.btn-move {
+    width: 32px;
+    height: 32px;
+    border: 1px solid #051128;
+    border-radius: 8px;
+    background: #fff;
+    color: #051128;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-move:hover:not(:disabled) {
+    background: #051128;
+    color: #fff;
+}
+.btn-move:disabled {
+    opacity: 0.3;
+    cursor: default;
+}
+.category-rename {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.category-rename-input {
+    flex: 1;
+    min-width: 0;
+    max-width: 280px;
+}
+@media (max-width: 600px) {
+    .category-row {
+        flex-wrap: wrap;
+    }
+    .category-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
 }

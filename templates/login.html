@@ -31,8 +31,28 @@
                     <span class="icon">🔒</span>
                     <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
                 </div>
+                <a href="#" class="forgot" id="openForgot">Forgot password?</a>
                 <button type="submit" class="submit-btn">LOG IN</button>
             </form>
+        </div>
+    </div>
+
+    <!-- FORGOT PASSWORD MODAL -->
+    <div id="forgotModal" class="modal">
+        <div class="modal-box">
+            <span class="close" id="closeForgot">&times;</span>
+            <h2 class="admin-title">Forgot Password</h2>
+            <p class="modal-note">Enter the email address on your staff account. We'll send you a link to choose a new password.</p>
+
+            <form id="forgotForm">
+                <div class="input-group">
+                    <span class="icon">✉️</span>
+                    <input type="email" name="email" placeholder="Email address" autocomplete="email" required>
+                </div>
+                <button type="submit" class="submit-btn">SEND RESET LINK</button>
+            </form>
+            <p class="form-message" id="forgotMessage" role="status" aria-live="polite"></p>
+            <a href="#" class="back-link" id="backToLogin">&larr; Back to log in</a>
         </div>
     </div>
 

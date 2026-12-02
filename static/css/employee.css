@@ -561,14 +561,16 @@ tbody tr.selected {
     width: 140px;
     height: 140px;
     border-radius: 50%;
-    /* Already centered with flexbox, optional extra styling */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     margin-bottom: 10px;
 }
 .icon-large {
     font-size: 4rem;
     color: #051128;
-    padding: 30px;
-
+    line-height: 1;
+    padding: 0;
 }
 .user-label {
     margin-bottom: auto; /* Keep space between username and buttons if needed */

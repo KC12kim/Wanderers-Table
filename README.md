@@ -47,8 +47,11 @@ All request and response bodies are JSON.
 | POST | `/api/auth/login` | anyone | 200 | 400, 401 |
 | POST | `/api/auth/logout` | anyone | 200 | |
 | GET / PATCH | `/api/auth/me` | staff | 200 | 400, 401, 409 |
+| POST | `/api/auth/forgot-password` `{"email"}` | anyone | 200 (same reply whether or not the email exists) | 400 |
+| POST | `/api/auth/reset-password` `{"token", "password"}` | anyone with an emailed link | 200 | 400 |
 | GET / POST | `/api/employees` | admin | 200 / 201 | 400, 401, 403, 409 |
 | DELETE | `/api/employees/<username>` | admin | 204 | 401, 403, 404 |
+| PUT | `/api/employees/<username>/email` | admin | 200 | 400, 401, 403, 404, 409 |
 | PUT | `/api/employees/<username>/password` | admin | 200 | 400, 401, 403, 404 |
 
 Example `POST /api/reservations` body:
@@ -159,3 +162,32 @@ tests/                  pytest suite
 docs/                   Postman collection
 render.yaml             Render blueprint
 ```
+
+---
+
+## Forgot password (email)
+
+Staff accounts have an email address. On the login page, **Forgot password?** emails a link
+that lets the person choose a new password. Links work once and expire after 30 minutes.
+
+**Option A: Brevo (recommended, works on Render's free plan).** Create a free account at
+<https://www.brevo.com>, verify a sender email under *Senders, Domains & Dedicated IPs → Senders*,
+create an API key under *SMTP & API → API Keys*, then set:
+
+| Variable | Example |
+|---|---|
+| `BREVO_API_KEY` | `xkeysib-...` |
+| `MAIL_FROM` | `The Malvar Bat Cave Cafe <yourcafe@gmail.com>` (must be the verified sender) |
+
+**Option B: SMTP** (used when `BREVO_API_KEY` is not set). Set these environment variables
+(in `.env` locally, and in Render → Environment):
+
+| Variable | Example |
+|---|---|
+| `SMTP_HOST` | `smtp.gmail.com` |
+| `SMTP_PORT` | `587` |
+| `SMTP_USERNAME` | `yourcafe@gmail.com` |
+| `SMTP_PASSWORD` | a Gmail **App Password** (Google Account → Security → 2-Step Verification → App passwords) |
+| `MAIL_FROM` | `The Malvar Bat Cave Cafe <yourcafe@gmail.com>` |
+
+If neither `BREVO_API_KEY` nor `SMTP_HOST` is set, no email is sent and the reset link is printed in the server log instead.

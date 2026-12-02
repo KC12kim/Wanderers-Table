@@ -24,7 +24,8 @@ def current_user():
 
 
 def public_user(user):
-    return {"username": user["username"], "name": user["name"], "role": user["role"]}
+    return {"username": user["username"], "name": user["name"],
+            "email": user.get("email"), "role": user["role"]}
 
 
 def dashboard_for(user):

@@ -2,7 +2,9 @@
 
 from itertools import groupby
 
-from flask import Blueprint, abort, redirect, render_template, Response
+import hashlib
+
+from flask import Blueprint, Response, abort, make_response, redirect, render_template, request
 
 from .auth import current_user, dashboard_for, page_login_required, repo
 
@@ -29,9 +31,12 @@ def menu_image(item_id):
         abort(404)
     data, mime = found
     response = Response(data, mimetype=mime)
-    response.headers["Cache-Control"] = "public, max-age=86400"
+    # Browsers re-check with the ETag each time, so a replaced photo shows up
+    # immediately, while an unchanged photo is answered with a tiny 304.
+    response.set_etag(hashlib.md5(data).hexdigest())
+    response.headers["Cache-Control"] = "no-cache"
     response.headers["X-Content-Type-Options"] = "nosniff"
-    return response
+    return response.make_conditional(request)
 
 
 @pages.get("/login")
@@ -40,6 +45,20 @@ def login():
     if user is not None:
         return redirect(dashboard_for(user))
     return render_template("login.html")
+
+
+@pages.get("/reset-password")
+def reset_password():
+    """Page the emailed "Forgot password" link opens."""
+    from .api import hash_reset_token
+
+    token = request.args.get("token", "")
+    username = repo().get_password_reset_user(hash_reset_token(token)) if token else None
+    response = make_response(render_template("reset_password.html", token=token, username=username))
+    # keep the token out of Referer headers and caches
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @pages.get("/admin")

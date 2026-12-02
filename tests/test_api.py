@@ -212,7 +212,9 @@ def test_employee_management_requires_admin(client):
 
 def test_employee_crud(client):
     login(client, "admin", "adminpass1")
-    new = {"username": "barista", "name": "Bea Barista", "password": "coffee123"}
+    new = {"username": "barista", "name": "Bea Barista", "email": "bea@example.com", "password": "coffee123"}
+    assert client.post("/api/employees", json={**new, "email": "nope"}).status_code == 400
+    assert client.post("/api/employees", json={**new, "email": "STAFF@example.com"}).status_code == 409
     assert client.post("/api/employees", json=new).status_code == 201
     assert client.post("/api/employees", json=new).status_code == 409
     assert client.post("/api/employees", json={**new, "username": "b2", "password": "x"}).status_code == 400
@@ -327,3 +329,232 @@ def test_edit_menu_item_price(client):
     assert r.status_code == 200 and r.json["item"]["price"] == 155.56
     assert r.json["item"]["available"] is True             # other fields untouched
     assert b"PHP 155.56" in client.get("/menu").data       # customers see the new price
+
+
+def test_edit_menu_item_name(client):
+    login(client, "admin", "adminpass1")
+    for bad in ("", "x", "y" * 81, 123, None):
+        assert client.patch("/api/menu-items/1", json={"name": bad}).status_code == 400, bad
+    r = client.patch("/api/menu-items/1", json={"name": "  Spanish Latte  "})
+    assert r.status_code == 200 and r.json["item"]["name"] == "Spanish Latte"
+    assert r.json["item"]["price"] == 140.0                  # other fields untouched
+    assert b"Spanish Latte" in client.get("/menu").data
+
+
+def test_replace_menu_item_photo(client):
+    import io
+    url = "/api/menu-items/1/photo"
+    photo = lambda data=PNG, name="new.png": {"image": (io.BytesIO(data), name)}
+
+    assert client.put(url, data=photo()).status_code == 401
+    login(client, "staff", "staffpass1")
+    assert client.put(url, data=photo()).status_code == 403
+    client.post("/api/auth/logout")
+
+    login(client, "admin", "adminpass1")
+    assert client.put(url, data={}).status_code == 400
+    assert client.put(url, data=photo(b"not an image", "x.png")).status_code == 400
+    assert client.put("/api/menu-items/999/photo", data=photo()).status_code == 404
+
+    # Seed item used a static file; after replacing, it's served from the database
+    jpeg = b"\xff\xd8\xff" + b"\x01" * 32
+    r = client.put(url, data=photo(jpeg, "new.jpg"))
+    assert r.status_code == 200 and r.json["item"]["has_upload"] is True
+    served = client.get("/menu-images/1")
+    assert served.status_code == 200 and served.mimetype == "image/jpeg" and served.data == jpeg
+    assert b"/menu-images/1" in client.get("/menu").data
+
+    # Unchanged photo -> 304; replaced photo -> new ETag, so browsers see the new one
+    etag = served.headers["ETag"]
+    assert client.get("/menu-images/1", headers={"If-None-Match": etag}).status_code == 304
+    client.put(url, data=photo())
+    assert client.get("/menu-images/1", headers={"If-None-Match": etag}).status_code == 200
+
+
+def test_edit_menu_item_category_and_description(client):
+    assert client.patch("/api/menu-items/1", json={"category": "Drinks"}).status_code == 401
+    login(client, "admin", "adminpass1")
+
+    for bad in ("", "x", "c" * 41, 5, None):
+        assert client.patch("/api/menu-items/1", json={"category": bad}).status_code == 400, bad
+    for bad in ("d" * 201, 5, None):
+        assert client.patch("/api/menu-items/1", json={"description": bad}).status_code == 400, bad
+
+    # Moving to a category that doesn't exist is refused
+    r = client.patch("/api/menu-items/1", json={"category": "Drinks"})
+    assert r.status_code == 400 and "doesn't exist" in r.json["message"]
+    assert client.post("/api/menu-categories", json={"name": "Drinks"}).status_code == 201
+
+    r = client.patch("/api/menu-items/1", json={"category": " drinks ", "description": " Creamy and sweet. "})
+    assert r.status_code == 200
+    item = r.json["item"]
+    assert item["category"] == "Drinks" and item["description"] == "Creamy and sweet."
+    assert item["name"] == "Latte" and item["price"] == 140.0     # other fields untouched
+
+    page = client.get("/menu").data
+    assert b"Drinks" in page and b"Creamy and sweet." in page
+
+    # Description may be cleared
+    r = client.patch("/api/menu-items/1", json={"description": ""})
+    assert r.status_code == 200 and r.json["item"]["description"] == ""
+
+
+
+def test_menu_categories(client):
+    assert client.get("/api/menu-categories").status_code == 401
+    assert client.post("/api/menu-categories", json={"name": "Rice Meals"}).status_code == 401
+    login(client, "staff", "staffpass1")
+    assert client.post("/api/menu-categories", json={"name": "Rice Meals"}).status_code == 403
+    client.post("/api/auth/logout")
+
+    login(client, "admin", "adminpass1")
+    cats = client.get("/api/menu-categories").json
+    assert [c["name"] for c in cats] == ["Coffee", "Pastries"]
+    assert cats[0]["item_count"] == 1 and cats[1]["item_count"] == 0
+
+    for bad in ("", "x", "c" * 41, 7, None):
+        assert client.post("/api/menu-categories", json={"name": bad}).status_code == 400, bad
+    assert client.post("/api/menu-categories", data="nope").status_code == 400
+
+    r = client.post("/api/menu-categories", json={"name": "  Rice   Meals "})
+    assert r.status_code == 201 and r.json["category"]["name"] == "Rice Meals"
+    assert client.post("/api/menu-categories", json={"name": "rice meals"}).status_code == 409   # same name, any case
+    assert client.post("/api/menu-categories", json={"name": "COFFEE"}).status_code == 409
+
+    # New category goes last; empty categories don't appear on the customer menu
+    assert [c["name"] for c in client.get("/api/menu-categories").json][-1] == "Rice Meals"
+    assert b"Rice Meals" not in client.get("/menu").data
+
+    # Adding an item to it makes it appear
+    r = client.post("/api/menu-items", data=menu_form(category="rice meals", name="Tapsilog"))
+    assert r.status_code == 201 and r.json["item"]["category"] == "Rice Meals"
+    page = client.get("/menu").data.decode()
+    assert "Rice Meals" in page and page.index("Coffee") < page.index("Rice Meals")
+
+
+def test_add_item_needs_existing_category(client):
+    login(client, "admin", "adminpass1")
+    r = client.post("/api/menu-items", data=menu_form(category="Desserts"))
+    assert r.status_code == 400 and "category" in r.json["errors"]
+
+
+# ---------------- email + forgot password ----------------
+
+def test_change_employee_email(client):
+    login(client, "admin", "adminpass1")
+    assert client.put("/api/employees/staff/email", json={"email": "bad"}).status_code == 400
+    assert client.put("/api/employees/ghost/email", json={"email": "g@example.com"}).status_code == 404
+    assert client.put("/api/employees/admin/email", json={"email": "a@example.com"}).status_code == 404
+    client.patch("/api/auth/me", json={"field": "email", "value": "boss@example.com"})
+    assert client.put("/api/employees/staff/email", json={"email": "Boss@example.com"}).status_code == 409
+    r = client.put("/api/employees/staff/email", json={"email": "new.staff@example.com"})
+    assert r.status_code == 200 and r.json["employee"]["email"] == "new.staff@example.com"
+    listed = {e["username"]: e for e in client.get("/api/employees").json}
+    assert listed["staff"]["email"] == "new.staff@example.com"
+
+
+def test_update_own_email(client):
+    login(client, "admin", "adminpass1")
+    assert client.patch("/api/auth/me", json={"field": "email", "value": "x"}).status_code == 400
+    assert client.patch("/api/auth/me", json={"field": "email", "value": "staff@example.com"}).status_code == 409
+    r = client.patch("/api/auth/me", json={"field": "email", "value": "admin@example.com"})
+    assert r.status_code == 200 and r.json["user"]["email"] == "admin@example.com"
+
+
+def _reset_token(mailer):
+    import re
+    text = mailer.sent[-1][2]
+    return re.search(r"/reset-password\?token=([\w-]+)", text).group(1)
+
+
+def test_forgot_password_full_flow(client, mailer):
+    assert client.post("/api/auth/forgot-password", json={"email": "not-an-email"}).status_code == 400
+    assert client.post("/api/auth/forgot-password", data="x").status_code == 400
+
+    # unknown email: same answer, nothing sent
+    unknown = client.post("/api/auth/forgot-password", json={"email": "nobody@example.com"})
+    assert unknown.status_code == 200 and mailer.sent == []
+
+    r = client.post("/api/auth/forgot-password", json={"email": "Staff@Example.com"})
+    assert r.status_code == 200 and r.json["message"] == unknown.json["message"]
+    assert len(mailer.sent) == 1 and mailer.sent[0][0] == "staff@example.com"
+    token = _reset_token(mailer)
+
+    # asking again right away doesn't send another email
+    client.post("/api/auth/forgot-password", json={"email": "staff@example.com"})
+    assert len(mailer.sent) == 1
+
+    page = client.get(f"/reset-password?token={token}")
+    assert page.status_code == 200 and b"staff" in page.data and b'id="resetForm"' in page.data
+    assert page.headers["Referrer-Policy"] == "no-referrer"
+    assert b"invalid or has expired" in client.get("/reset-password?token=wrong").data
+
+    assert client.post("/api/auth/reset-password", json={"token": token, "password": "short"}).status_code == 400
+    assert client.post("/api/auth/reset-password", json={"token": "wrong", "password": "brandnew123"}).status_code == 400
+    assert client.post("/api/auth/reset-password", json={"token": token, "password": "brandnew123"}).status_code == 200
+
+    # the link works only once
+    assert client.post("/api/auth/reset-password", json={"token": token, "password": "another123"}).status_code == 400
+    assert b"invalid or has expired" in client.get(f"/reset-password?token={token}").data
+
+    assert login(client, "staff", "staffpass1").status_code == 401
+    assert login(client, "staff", "brandnew123").status_code == 200
+
+
+def test_reset_link_expires(client, repo, mailer):
+    from datetime import datetime, timedelta, timezone
+    client.post("/api/auth/forgot-password", json={"email": "staff@example.com"})
+    token = _reset_token(mailer)
+    repo.resets[-1]["expires_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
+    assert client.post("/api/auth/reset-password", json={"token": token, "password": "brandnew123"}).status_code == 400
+
+
+def test_deactivated_employee_gets_no_reset_link(client, mailer):
+    login(client, "admin", "adminpass1")
+    client.patch("/api/employees/staff", json={"active": False})
+    client.post("/api/auth/forgot-password", json={"email": "staff@example.com"})
+    assert mailer.sent == []
+
+
+
+def test_rename_menu_category(client):
+    assert client.patch("/api/menu-categories/1", json={"name": "Hot Coffee"}).status_code == 401
+    login(client, "staff", "staffpass1")
+    assert client.patch("/api/menu-categories/1", json={"name": "Hot Coffee"}).status_code == 403
+    client.post("/api/auth/logout")
+
+    login(client, "admin", "adminpass1")
+    for bad in ("", "x", "c" * 41, 5, None):
+        assert client.patch("/api/menu-categories/1", json={"name": bad}).status_code == 400, bad
+    assert client.patch("/api/menu-categories/99", json={"name": "Teas"}).status_code == 404
+    assert client.patch("/api/menu-categories/1", json={"name": "pastries"}).status_code == 409
+
+    r = client.patch("/api/menu-categories/1", json={"name": " Hot   Coffee "})
+    assert r.status_code == 200 and r.json["category"]["name"] == "Hot Coffee"
+    # Items move with the category, and the menu shows the new name
+    assert client.get("/api/menu-items").json[0]["category"] == "Hot Coffee"
+    page = client.get("/menu").data
+    assert b"Hot Coffee" in page and b">Coffee<" not in page
+    # Changing only the capitals of its own name is allowed
+    assert client.patch("/api/menu-categories/1", json={"name": "HOT COFFEE"}).status_code == 200
+
+
+def test_reorder_menu_categories(client):
+    login(client, "admin", "adminpass1")
+    client.post("/api/menu-categories", json={"name": "Snacks"})          # id 3
+    client.post("/api/menu-items", data=menu_form(category="Snacks", name="Nachos"))
+    client.post("/api/menu-items", data=menu_form(category="Pastries", name="Ensaymada"))
+
+    for bad in (None, [], "1,2,3", [1, 2], [1, 2, 2], [1, 2, 3, 4], [1, 2, True], [1.0, 2, 3]):
+        assert client.put("/api/menu-categories/order", json={"ids": bad}).status_code == 400, bad
+
+    r = client.put("/api/menu-categories/order", json={"ids": [3, 1, 2]})
+    assert r.status_code == 200
+    assert [c["name"] for c in r.json["categories"]] == ["Snacks", "Coffee", "Pastries"]
+
+    page = client.get("/menu").data.decode()
+    assert page.index("Snacks") < page.index("Coffee") < page.index("Pastries")
+
+    staff = client.application.test_client()
+    login(staff, "staff", "staffpass1")
+    assert staff.put("/api/menu-categories/order", json={"ids": [1, 2, 3]}).status_code == 403

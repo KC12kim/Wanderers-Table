@@ -153,6 +153,15 @@
                         <button class="cancel-btn" id="cancel-name" style="display: none;">Cancel</button>
                     </div>
 
+                    <div class="field" id="field-email">
+                        <span class="label">Email</span>
+                        <span class="value" id="value-email">{{ user.email or 'Not set' }}</span>
+                        <button class="change-btn" data-field="email">change</button>
+                        <input type="email" class="input-field" id="input-email" value="{{ user.email or '' }}" autocomplete="email" style="display: none;" />
+                        <button class="save-btn" id="save-email" style="display: none;">Save</button>
+                        <button class="cancel-btn" id="cancel-email" style="display: none;">Cancel</button>
+                    </div>
+
                     <div class="field" id="field-password">
                         <span class="label">Password</span>
                         <span class="value" id="value-password">**********</span>
@@ -175,6 +184,7 @@
                 <form id="addEmployeeForm">
                     <input type="text" name="username" placeholder="Username" required>
                     <input type="text" name="name" placeholder="Full Name" required>
+                    <input type="email" name="email" placeholder="Email (used for password resets)" autocomplete="off" required>
                     <input type="password" name="password" placeholder="Password (min. 8 characters)" autocomplete="new-password" required minlength="8">
                     <button type="submit" class="btn-add">Add Employee</button>
                 </form>
@@ -183,7 +193,7 @@
             <h3>Employee List</h3>
             <table class="employee-table">
                 <thead>
-                    <tr><th>Username</th><th>Name</th><th>Status</th><th>Action</th></tr>
+                    <tr><th>Username</th><th>Name</th><th>Email</th><th>Status</th><th>Action</th></tr>
                 </thead>
                 <tbody id="employee-table-body"></tbody>
             </table>
@@ -194,11 +204,22 @@
             <h2>Menu Items</h2>
 
             <div class="employee-add-box">
+                <h3>Categories</h3>
+                <form id="addCategoryForm" class="category-form">
+                    <input type="text" name="name" placeholder="New category name (e.g. Rice Meals)" required minlength="2" maxlength="40">
+                    <button type="submit" class="btn-add">Add Category</button>
+                </form>
+                <p class="category-hint">Categories appear on the menu in this order. Use ↑ ↓ to move them, or Rename to change a name. Items move with their category.</p>
+                <ol id="category-list" class="category-list" aria-live="polite"></ol>
+            </div>
+
+            <div class="employee-add-box">
                 <h3>Add Menu Item</h3>
                 <form id="addMenuItemForm" enctype="multipart/form-data">
                     <div class="menu-form-grid">
-                        <input type="text" name="category" placeholder="Category (e.g. Coffee)" list="menu-categories" required maxlength="40">
-                        <datalist id="menu-categories"></datalist>
+                        <select name="category" id="menu-category-select" required>
+                            <option value="">Choose category…</option>
+                        </select>
                         <input type="text" name="name" placeholder="Item name" required maxlength="80">
                         <input type="number" name="price" placeholder="Price (PHP)" min="0" max="100000" step="0.01" required>
                     </div>
@@ -218,7 +239,7 @@
             <h3>Current Menu</h3>
             <table class="employee-table menu-table-admin">
                 <thead>
-                    <tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr>
+                    <tr><th>Photo</th><th>Name</th><th>Category</th><th>Description</th><th>Price</th><th>Status</th><th>Action</th></tr>
                 </thead>
                 <tbody id="menu-table-body"></tbody>
             </table>
@@ -250,6 +271,19 @@
                 <button type="button" class="btn" data-close="statusModal">Cancel</button>
                 <button type="button" id="status-modal-confirm" class="btn btn-danger">Confirm</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Change employee email -->
+    <div id="emailModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-close="emailModal">&times;</span>
+            <h3>Change Employee Email</h3>
+            <p id="email-modal-text"></p>
+            <form id="employeeEmailForm">
+                <input type="email" name="email" placeholder="New email address" autocomplete="off" required>
+                <button type="submit" class="btn btn-primary">Save Email</button>
+            </form>
         </div>
     </div>
 
