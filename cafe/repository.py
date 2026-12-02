@@ -5,6 +5,7 @@ JSON-friendly values (str dates/times, float prices) so routes can return
 them directly.
 """
 
+import os
 from datetime import date, datetime, time
 from decimal import Decimal
 
@@ -43,13 +44,25 @@ class PostgresRepository:
         # prepare_threshold=None: Supabase's connection pooler does not
         # support server-side prepared statements.
         self.database_url = database_url
-        self.pool = ConnectionPool(
-            database_url,
-            min_size=1,
-            max_size=5,
-            kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10},
-            open=True,
-        )
+        self._pool = None
+        self._pool_pid = None
+
+    @property
+    def pool(self):
+        # Open the pool lazily, once per process. If gunicorn forks workers
+        # after the app is created (e.g. --preload), a pool opened in the
+        # parent would share SSL connections between processes and break
+        # ("SSL error: decryption failed or bad record mac").
+        if self._pool is None or self._pool_pid != os.getpid():
+            self._pool = ConnectionPool(
+                self.database_url,
+                min_size=1,
+                max_size=5,
+                kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10},
+                open=True,
+            )
+            self._pool_pid = os.getpid()
+        return self._pool
 
     def ping(self):
         try:
