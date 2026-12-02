@@ -336,6 +336,7 @@ body {
 .image-button img {
     width: 50px;                    /* Set the size of the image */
     height: auto;                   /* Maintain aspect ratio of the image */
+    opacity: 0;                     /* Hidden staff login: invisible but still clickable */
 }
 
 /* ============================================================
