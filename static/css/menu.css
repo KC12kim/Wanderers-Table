@@ -599,3 +599,20 @@ body {
     }
 }
 
+
+/* Hidden staff login: keep it out of the layout flow so the
+   Contact column lines up with the other footer columns */
+.footer-contact {
+    position: relative;
+}
+.footer-contact .image-button {
+    position: absolute;
+    top: 100%;
+    left: 0;
+}
+@media (max-width: 768px) {
+    .footer-contact .image-button {
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
