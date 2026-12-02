@@ -99,7 +99,7 @@ document.addEventListener("DOMContentLoaded", () => {
             email: f.email.value.trim(),
             password: f.password.value,
         });
-        if (!ok) return alert(data.message);
+        if (!ok) return notify(data.message);
         f.reset();
         loadEmployees();
     });
@@ -110,7 +110,7 @@ document.addEventListener("DOMContentLoaded", () => {
             active: !target.active,
         });
         close("statusModal");
-        if (!ok) return alert(data.message);
+        if (!ok) return notify(data.message);
         loadEmployees();
     });
 
@@ -119,7 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const { ok, data } = await api("PUT", `/api/employees/${encodeURIComponent(target.username)}/email`, {
             email: e.target.email.value.trim(),
         });
-        if (!ok) return alert(data.message);
+        if (!ok) return notify(data.message);
         close("emailModal");
         loadEmployees();
     });
@@ -129,9 +129,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const { ok, data } = await api("PUT", `/api/employees/${encodeURIComponent(target.username)}/password`, {
             password: e.target.password.value,
         });
-        if (!ok) return alert(data.message);
+        if (!ok) return notify(data.message);
         close("passwordModal");
-        alert("Password changed.");
+        notify("Password changed.", "success");
     });
 
     loadEmployees();

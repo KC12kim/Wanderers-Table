@@ -46,7 +46,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const data = await r.json().catch(() => ({}));
         if (!r.ok) {
-            alert(data.message || "Could not update the item.");
+            notify(data.message || "Could not update the item.");
             return null;
         }
         return data.item;
@@ -82,7 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
             async function submit() {
                 const { value, problem } = opts.parse(input.value);
                 if (problem) {
-                    alert(problem);
+                    notify(problem);
                     input.focus();
                     return;
                 }
@@ -96,7 +96,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (field === "name") photoImg(item)?.setAttribute("alt", item.name);
                     if (opts.onSaved) opts.onSaved(item);
                 } catch (err) {
-                    alert("Network error. Please try again.");
+                    notify("Network error. Please try again.");
                     setBusy(false);
                 }
             }
@@ -195,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
             picker.value = "";
             if (!file) return;
             const problem = photoProblem(file);
-            if (problem) return alert(problem);
+            if (problem) return notify(problem);
 
             change.disabled = true;
             change.textContent = "Uploading…";
@@ -205,11 +205,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 const r = await fetch(`/api/menu-items/${item.id}/photo`, { method: "PUT", body });
                 if (r.status === 401) return (window.location.href = "/login");
                 const data = await r.json().catch(() => ({}));
-                if (!r.ok) return alert(data.message || "Could not change the photo.");
+                if (!r.ok) return notify(data.message || "Could not change the photo.");
                 Object.assign(item, data.item);
                 img.src = imageUrl(item, true); // force the browser to load the new photo
             } catch (err) {
-                alert("Network error. Please try again.");
+                notify("Network error. Please try again.");
             } finally {
                 change.disabled = false;
                 change.textContent = "Change";
@@ -239,7 +239,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const data = await res.json().catch(() => ({}));
         if (!res.ok) {
-            alert(data.message || "Something went wrong.");
+            notify(data.message || "Something went wrong.");
             return null;
         }
         return data;
@@ -264,7 +264,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     ?.focus();
             }
         } catch (err) {
-            alert("Network error. Please try again.");
+            notify("Network error. Please try again.");
         } finally {
             categoryList.classList.remove("is-busy");
         }
@@ -302,7 +302,7 @@ document.addEventListener("DOMContentLoaded", () => {
             async function submit() {
                 const name = input.value.trim().replace(/\s+/g, " ");
                 if (name.length < 2 || name.length > 40) {
-                    alert("Category must be 2 to 40 characters.");
+                    notify("Category must be 2 to 40 characters.");
                     return input.focus();
                 }
                 if (name === c.name) return showView();
@@ -316,7 +316,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     await loadCategories();
                     loadMenu(); // items show their category's new name
                 } catch (err) {
-                    alert("Network error. Please try again.");
+                    notify("Network error. Please try again.");
                     save.disabled = cancel.disabled = input.disabled = false;
                 }
             }
@@ -375,12 +375,12 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             if (res.status === 401) return (window.location.href = "/login");
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) return alert(data.message || "Could not add the category.");
+            if (!res.ok) return notify(data.message || "Could not add the category.");
             categoryForm.reset();
             await loadCategories();
             categorySelect.value = data.category.name; // ready to add the first item to it
         } catch (err) {
-            alert("Network error. Please try again.");
+            notify("Network error. Please try again.");
         } finally {
             btn.disabled = false;
         }
@@ -452,7 +452,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         const problem = photoProblem(file);
         if (problem) {
-            alert(problem);
+            notify(problem);
             fileInput.value = "";
             fileName.textContent = DEFAULT_FILE_TEXT;
             return;
@@ -470,14 +470,14 @@ document.addEventListener("DOMContentLoaded", () => {
             const res = await fetch("/api/menu-items", { method: "POST", body: new FormData(form) });
             if (res.status === 401) return (window.location.href = "/login");
             const data = await res.json().catch(() => ({}));
-            if (!res.ok) return alert(data.message || "Could not add the item.");
+            if (!res.ok) return notify(data.message || "Could not add the item.");
             form.reset();
             preview.hidden = true;
             fileName.textContent = DEFAULT_FILE_TEXT;
-            alert(`"${data.item.name}" was added to the menu.`);
+            notify(`"${data.item.name}" was added to the menu.`, "success");
             loadMenu();
         } catch (err) {
-            alert("Network error. Please try again.");
+            notify("Network error. Please try again.");
         } finally {
             submitBtn.disabled = false;
         }
