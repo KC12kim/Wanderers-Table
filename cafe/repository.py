@@ -8,8 +8,9 @@ them directly.
 from datetime import date, datetime, time
 from decimal import Decimal
 
+import psycopg
 from psycopg.rows import dict_row
-from psycopg_pool import ConnectionPool
+from psycopg_pool import ConnectionPool, PoolTimeout
 
 RESERVATION_COLUMNS = """
     reservation_token, reservation_type, name, email, contact_number,
@@ -41,17 +42,25 @@ class PostgresRepository:
     def __init__(self, database_url):
         # prepare_threshold=None: Supabase's connection pooler does not
         # support server-side prepared statements.
+        self.database_url = database_url
         self.pool = ConnectionPool(
             database_url,
             min_size=1,
             max_size=5,
-            kwargs={"row_factory": dict_row, "prepare_threshold": None},
+            kwargs={"row_factory": dict_row, "prepare_threshold": None, "connect_timeout": 10},
             open=True,
         )
 
     def ping(self):
-        with self.pool.connection() as conn:
-            conn.execute("select 1")
+        try:
+            with self.pool.connection(timeout=5) as conn:
+                conn.execute("select 1")
+        except PoolTimeout:
+            # The pool only says "timed out". Connect once directly so the
+            # real reason (bad password, network, etc.) shows up in the logs.
+            with psycopg.connect(self.database_url, connect_timeout=10, prepare_threshold=None) as conn:
+                conn.execute("select 1")
+            raise
 
     # ------------------------------------------------------ reservations
 
