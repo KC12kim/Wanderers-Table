@@ -1,0 +1,65 @@
+"""The Malvar Bat Cave Cafe - Flask application factory."""
+
+import os
+from datetime import timedelta
+
+from dotenv import load_dotenv
+from flask import Flask, jsonify, render_template, request
+from werkzeug.exceptions import HTTPException
+
+
+def create_app(repo=None, config=None):
+    load_dotenv()
+    app = Flask(__name__, static_folder="../static", template_folder="../templates")
+
+    is_production = os.environ.get("RENDER") is not None or os.environ.get("FLASK_ENV") == "production"
+    app.config.update(
+        SECRET_KEY=os.environ.get("SECRET_KEY"),
+        SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SAMESITE="Lax",
+        SESSION_COOKIE_SECURE=is_production,
+        PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        MAX_CONTENT_LENGTH=3 * 1024 * 1024,  # menu photo uploads (2 MB photo + form fields)
+        JSON_SORT_KEYS=False,
+    )
+    if config:
+        app.config.update(config)
+    if not app.config.get("SECRET_KEY"):
+        raise RuntimeError("SECRET_KEY is not set. Add it to .env (local) or Render environment variables.")
+
+    if repo is None:
+        from .repository import PostgresRepository
+
+        database_url = os.environ.get("DATABASE_URL")
+        if not database_url:
+            raise RuntimeError("DATABASE_URL is not set. Use your Supabase connection string.")
+        repo = PostgresRepository(database_url)
+    app.extensions["repo"] = repo
+
+    # Render sits behind a proxy; trust its X-Forwarded-* headers so
+    # request.scheme is https and secure cookies work.
+    if is_production:
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+    from .api import api
+    from .pages import pages
+
+    app.register_blueprint(api)
+    app.register_blueprint(pages)
+
+    @app.errorhandler(HTTPException)
+    def handle_http_error(err):
+        if request.path.startswith("/api/"):
+            return jsonify(status="error", message=err.description), err.code
+        return render_template("error.html", code=err.code, message=err.description), err.code
+
+    @app.errorhandler(Exception)
+    def handle_unexpected(err):
+        app.logger.exception("Unhandled error")
+        if request.path.startswith("/api/"):
+            return jsonify(status="error", message="Internal server error."), 500
+        return render_template("error.html", code=500, message="Something went wrong."), 500
+
+    return app

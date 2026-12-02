@@ -1,0 +1,973 @@
+/* ------------------------------
+   GLOBAL STYLES
+------------------------------ */
+body {
+    background: #f2f2f2;
+    font-family: Arial;
+}
+
+.container {
+    width: 650px;
+    margin: 40px auto;
+    background: white;
+    padding: 35x;
+    border-radius: 20px;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+}
+
+h1 {
+    text-align: center;
+    
+}
+
+h3 {
+    color: #ffffff;
+}
+
+
+
+
+label {
+    font-weight: bold;
+    display: block;
+    margin-top: 15px;
+    font-size: 15px;
+}
+
+input::placeholder {
+    font-style: italic;
+}
+
+input, select {
+    width: 100%;
+    padding: 12px;
+    margin-top: 8px;
+    border: none;
+    border-bottom: 2px solid #ccc;
+    background: transparent;
+    font-size: 14px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-bottom-color: #0b3d91;
+}
+
+/* ------------------------------
+   UNIVERSAL MODAL SYSTEM
+------------------------------ */
+
+/* Overlay */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;               /* <-- FIXED */
+    background: transparent; /* optional but needed for proper overlay */
+    display: none;              /* start hidden */
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 9999;
+}
+
+
+/* Modal Content */
+.modal-box {
+    background: white;
+    width: auto;
+    max-width: 650px;
+    max-height: 80vh;
+    padding: 25px;
+    overflow-y: auto;
+    border-radius: 18px;
+    box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+    animation: pop 0.25s ease-out;
+}
+.modal h2.paymentdetailscolor {
+    color: #ffffff !important;
+}
+.modal h3.subtitle {
+    text-align: center;
+}
+
+.modal label, .modal p, .modal h1, .modal label, .modal h2, .modal h3 {
+    color: #000000 !important;
+}
+
+.modal-content::-webkit-scrollbar {
+  display: none;            /* Chrome, Safari, Edge */
+}
+.modal span{
+    color: #000000;
+}
+.modal h1 {
+    position: relative; 
+    margin: 0 0 1rem 0;
+    padding-right: 2rem; /* space for the X */
+    width: 100%;          /* make h1 take full width of modal */
+    text-align: center;   /* keep title centered */
+}
+.modal p{
+    text-align: center;
+}
+h1 .close {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 0.5em;
+}
+.modal h2 {
+    position: relative; 
+    margin: 0 0 1rem 0;
+    padding-right: 2rem; /* space for the X */
+    width: 100%;          /* make h1 take full width of modal */
+    text-align: center;   /* keep title centered */
+}
+
+h2 .close {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    font-size: 0.5em;
+}
+.rs h2{
+    margin: 0 auto;
+}
+
+.done {
+    background-color: #d28a30;
+    padding: 8px 22px;
+    border: none;            /* Remove border */
+    border-radius: 6px;
+    font-size: 16px;
+    display: block;          /* Allows margin auto to center */
+    margin: 20px auto 0 auto;
+    cursor: pointer;
+}
+
+/* ------------------------------
+   RESERVATION FORM MODAL
+------------------------------ */
+
+#reservationFormModal { background: transparent; }
+
+.modal-box#reservationFormModal {
+    max-width: 700px;
+    padding: 30px;
+    border-radius: 20px;
+}
+
+#reservationFormContainer {
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow: hidden;
+}
+
+/* Tabs */
+.tabs {
+    position: relative;
+    display: flex;
+    background: #ddd;
+    border-radius: 30px;
+    margin-bottom: 25px;
+    margin-top: 15px;
+}
+
+.tab {
+    flex: 1;
+    padding: 12px;
+    background: transparent;
+    border: none;
+    font-size: 17px;
+    cursor: pointer;
+    color: #000;
+    z-index: 100;
+}
+
+#slider {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    background: #03172e;
+    border-radius: 30px;
+    left: 0;
+    transition: 0.3s;
+}
+
+.tab.active {
+    color: white;
+}
+
+/* Event Options */
+#eventOptions {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+#eventOptions label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.custom-checkbox input[type="checkbox"] {
+    display: none;
+}
+
+.custom-checkbox span::before {
+    content: "";
+    width: 20px;
+    height: 20px;
+    border: 2px solid #000000;
+    border-radius: 4px;
+    background: white;
+    margin-right: 10px;
+    transition: background 0.2s;
+    display: inline-block;
+}
+
+.custom-checkbox input[type="checkbox"]:checked + span::before {
+    background: #B87333;
+}
+
+.submit {
+    width: 100%;
+    padding: 14px;
+    background: #d28a30;
+    border: none;
+    color: white;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 25px;
+}
+
+.submit:hover {
+    background: #c07a20;
+}
+
+/* Form Rows */
+.row {
+    display: flex;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.row > div {
+    flex: 1;
+}
+
+.priceContainer {
+    display: flex;
+    flex-direction: column; /* stack vertically */
+    align-items: flex-end;   /* right-align inside container */
+    padding: 15px;
+    border-radius: 10px;
+    width: auto;
+    max-width: 200px;       /* optional: fits content nicely */
+    position: relative;
+    margin-left: auto;       /* push container to the right */
+    margin-right: 20px;      /* optional spacing from right edge */
+    margin-top: 50px;
+}
+
+.priceContainer::before {
+    content: '';
+    position: absolute;
+    top: -10px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background-color: #b87333;
+}
+
+.priceBox {
+    font-size: 1em;
+    
+    margin-left: 0;
+    margin-right: auto;
+    text-align: left !important;
+}
+
+.price {
+    font-size: 1em;
+    font-weight: bold;
+    color: #000000 !important;
+    margin: 0;
+    text-align: right !important;
+}
+
+span.close{
+    position: right;
+}
+/* ------------------------------
+   SUMMARY MODAL
+------------------------------ */
+#summaryModal { background: transparent; }
+
+.modal-box#summaryModal {
+    max-width: 500px;
+}
+
+.modal-btns {
+    margin-top: 25px;
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.modal-btns button {
+    padding: 12px 24px;
+    background-color: #d28a30;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.modal-btns button .cl {
+    padding: 12px 24px;
+    background-color: #c5534b !important;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.modal-btns button:hover {
+    background-color: #c07a20;
+}
+
+.details {
+    margin-top: 25px;
+    display: flex;
+    flex-direction: column;
+    
+    margin-right: 15px;
+}
+
+.details p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px; /* Optional: for spacing between the rows */
+}
+
+.details b {
+    text-align: left;
+    flex-basis: 50%; /* Optional: controls the width of the <b> elements */
+}
+
+.details span {
+    text-align: right;
+    flex-grow: 1; /* Optional: this will let the <span> take the remaining space */
+}
+button .cl{
+    color: #c5534b !important;
+}
+/* ------------------------------
+   PAYMENT DETAILS MODAL
+------------------------------ */
+#paymentDetailsModal { background: transparent; }
+
+.payment-box-new {
+    width: 90%;           /* was auto — now bigger */
+    max-width: 750px;     /* was 600px */
+    max-height: 80vh;
+    overflow-y: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+}
+
+
+.payment-header {
+    background: #061b35;
+    padding: 10px 20px;  /* reduced height */
+    border-radius: 15px 15px 0 0;
+    text-align: center;
+    margin: -30px -30px 20px -30px;
+    color: white;
+}
+.payment-header h2 {
+    color: white;
+    margin-top: -30px;
+}
+
+.payment-header img {
+    max-height: 70px; /* adjust logo size */
+}
+
+.pay-btn {
+    width: 100%;
+    padding: 12px;
+    background: #b87333;
+    color: white;
+    border: none;
+    font-size: 1.1em;
+    border-radius: 8px;
+    cursor: pointer;
+    margin-top: 20px;
+}
+
+.pay-btn:hover {
+    background: #b87333;
+}
+
+.pay-section { 
+    background: #fafafa; 
+    padding: 12px 15px; 
+    border-radius: 10px; 
+    margin-bottom: 15px; 
+} 
+.pay-row { 
+    display: flex; 
+    justify-content: space-between; 
+    padding: 4px 0; 
+} 
+.label { 
+    opacity: 0.7; 
+    color: #000; 
+} 
+#pd_breakdown_list {
+     background: #f6f6f6; 
+     padding: 12px 15px; 
+     border-radius: 10px; 
+     margin-bottom: 20px; 
+    } 
+.break-item { 
+    display: flex; 
+    justify-content: space-between; 
+    margin: 4px 0; 
+} 
+.pay-total-area {
+     border-top: 2px solid #ccc; 
+     padding-top: 10px; 
+     margin-bottom: 20px; 
+    } 
+.total-row { 
+    display: flex; 
+    justify-content: space-between; 
+    font-size: 1.2em; 
+    font-weight: bold; 
+} 
+.total-num { 
+    color: #d12a2a; 
+} 
+.payment-method {
+     margin-top: 20px; 
+    } 
+.payment-method p { 
+    font-weight: bold; 
+    font-size: 15px; 
+    margin-bottom: 8px; 
+} 
+.payment-method .method-option {
+     background: #f5f5f5; 
+     border: 2px solid #ccc; 
+     padding: 12px; 
+     border-radius: 10px; 
+     margin-top: 10px; 
+     display: flex; 
+     align-items: center; 
+     gap: 12px; 
+     cursor: pointer; 
+     transition: 0.2s; 
+    }
+.payment-method input[type="radio"] { display: none; } 
+.payment-method .method-option:hover { 
+    border-color: #b87333; 
+} 
+.payment-method input[type="radio"]:checked + .method-option { border-color: #d12a2a; background: #ffe5e5; } 
+.pay-btn {
+     width: 100%; 
+     padding: 12px; 
+     background: #d12a2a; 
+     color: white; 
+     border: none; 
+     font-size: 1.1em; 
+     border-radius: 8px; 
+     cursor: pointer; 
+     margin-top: 20px; 
+    } 
+    .pay-btn:hover { 
+        background: #b41f1f; 
+    }
+/* ------------------------------
+   PROCESSING / FAILED / CONFIRMED / SUCCESS
+------------------------------ */
+
+.modal-box#reservationModal,
+.modal-box#paymentFailedModal,
+.modal-box#paymentConfirmedModal,
+.modal-box#reservationSuccessModal {
+    width: auto;
+    max-width: 500px;
+    max-height: 80vh;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    overflow-y: auto;
+    
+}
+
+.spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #555;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  animation: spin 1s linear infinite;
+  margin: 10px auto;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+/* ------------------------------
+   RADIO BUTTONS (payment)
+------------------------------ */
+
+.payment-method input[type="radio"] { display: none; }
+
+.payment-method .method-option {
+    background: #f5f5f5;
+    border: 2px solid #ccc;
+    padding: 12px;
+    border-radius: 10px;
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.payment-method .method-option:hover {
+    border-color: #b87333;
+}
+
+.payment-method input[type="radio"]:checked + .method-option {
+    border-color: #d12a2a;
+    background: #ffe5e5;
+}
+
+/* ------------------------------
+   ANIMATIONS
+------------------------------ */
+
+@keyframes pop {
+    from { transform: scale(0.85); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+
+/* ============================================================
+   MOBILE RESPONSIVENESS — LARGE TABLETS (max-width: 992px)
+============================================================ */
+@media (max-width: 992px) {
+
+    .container {
+        width: 90%;
+        padding: 20px;
+    }
+
+    .modal-box,
+    .payment-box-new {
+        max-width: 90%;
+    }
+
+    .row {
+        gap: 10px;
+    }
+}
+
+/* ============================================================
+   MOBILE (max-width: 768px)
+============================================================ */
+@media (max-width: 768px) {
+
+    /* Main container */
+    .container {
+        width: 92%;
+        padding: 20px;
+        border-radius: 15px;
+    }
+
+    /* Modal boxes scale down */
+    .modal-box,
+    .payment-box-new {
+        width: 95%;
+        max-width: 95%;
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    /* Force row fields to stack */
+    .row {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    /* Inputs full width */
+    input, select {
+        width: 100%;
+        font-size: 15px;
+        padding: 12px;
+    }
+
+    /* H1/H2 inside modal */
+    .modal h1, .modal h2 {
+        font-size: 22px;
+        text-align: center;
+    }
+
+    /* Move close button */
+    h1 .close, h2 .close {
+        font-size: 18px;
+        right: 5px;
+    }
+
+    /* Event options spacing */
+    #eventOptions {
+        gap: 10px;
+    }
+
+    /* Price container moves below fields & centered */
+    .priceContainer {
+        margin: 25px auto 0 auto;
+        max-width: 100%;
+        align-items: center;
+        text-align: center;
+    }
+
+    .priceContainer::before {
+        width: 80%;
+        left: 10%;
+    }
+
+    .priceBox, .price {
+        text-align: center !important;
+    }
+
+    /* Payment modal header */
+    .payment-header img {
+        max-height: 55px;
+    }
+
+    /* Payment method items stack cleanly */
+    .method-option {
+        padding: 10px;
+        font-size: 14px;
+    }
+
+    /* Buttons full width */
+    .submit, .pay-btn, .done {
+        width: 100%;
+        font-size: 16px;
+        padding: 12px;
+    }
+
+    /* Modal button rows stack */
+    .modal-btns {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .modal-btns button {
+        width: 100%;
+    }
+}
+
+/* ============================================================
+   SMALL MOBILE (max-width: 480px)
+============================================================ */
+@media (max-width: 480px) {
+
+    /* Container */
+    .container {
+        width: 94%;
+        padding: 15px;
+    }
+
+    /* Modal boxes tighter */
+    .modal-box,
+    .payment-box-new {
+        width: 95%;
+        padding: 18px;
+    }
+
+    .modal h1, .modal h2 {
+        font-size: 20px;
+    }
+
+    /* Reduce label + text */
+    label {
+        font-size: 14px;
+    }
+
+    /* Form fields */
+    input, select {
+        font-size: 14px;
+        padding: 10px;
+    }
+
+    /* Price area */
+    .priceContainer {
+        margin-top: 20px;
+    }
+
+    .price {
+        font-size: 16px;
+    }
+
+    /* Payment sections */
+    .pay-section,
+    #pd_breakdown_list {
+        padding: 10px;
+    }
+
+    .method-option {
+        padding: 10px;
+        font-size: 13px;
+    }
+
+    /* Buttons */
+    .submit, .pay-btn, .done {
+        padding: 10px;
+        font-size: 15px;
+    }
+}
+
+/* =========================================================
+   FORM POLISH
+   - hidden scrollbars (still scrollable)
+   - rounded corners everywhere
+   - every field the same height so rows line up,
+     and text sits level with the calendar/clock/arrow icons
+   ========================================================= */
+
+/* Hide scrollbars but keep scrolling */
+.modal-box,
+.payment-box-new {
+    scrollbar-width: none;          /* Firefox */
+    -ms-overflow-style: none;       /* old Edge */
+    border-radius: 20px;
+    overflow-x: hidden;
+}
+.modal-box::-webkit-scrollbar,
+.payment-box-new::-webkit-scrollbar {
+    display: none;                  /* Chrome, Edge, Safari */
+}
+
+/* Fields: same height, same padding, rounded, soft background */
+#reservationForm input:not([type="checkbox"]),
+#reservationForm select {
+    box-sizing: border-box;
+    height: 46px;
+    padding: 0 14px;
+    margin-top: 8px;
+    border: 1.5px solid #ddd;
+    border-radius: 12px;
+    background: #fafafa;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 46px;
+    color: #000;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+#reservationForm input:not([type="checkbox"]):focus,
+#reservationForm select:focus {
+    border-color: #d28a30;
+    box-shadow: 0 0 0 3px rgba(210, 138, 48, 0.15);
+    background: #fff;
+}
+#reservationForm input[readonly] {
+    background: #f0f0f0;
+    color: #555;
+    cursor: default;
+}
+
+/* Center the text with the native date/time icons */
+#reservationForm input[type="date"],
+#reservationForm input[type="time"] {
+    display: flex;
+    align-items: center;
+}
+#reservationForm input::-webkit-datetime-edit {
+    padding: 0;
+    line-height: 1;
+}
+#reservationForm input::-webkit-calendar-picker-indicator {
+    margin: 0 0 0 8px;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+/* Dropdown arrow: same spot and size on every select */
+#reservationForm select {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 40px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+}
+
+/* Labels line up with the text inside the fields */
+#reservationForm > label,
+#reservationForm .row label {
+    margin-top: 18px;
+    padding-left: 4px;
+}
+#reservationForm .error {
+    display: block;
+    min-height: 16px;
+    padding-left: 4px;
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+/* Rows: columns start and end at the same line */
+#reservationForm .row {
+    align-items: flex-start;
+    gap: 16px;
+}
+#reservationForm .row > div {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* Equipment checkboxes: box and text on one line */
+#reservationForm .custom-checkbox {
+    display: flex;
+    align-items: center;
+    margin-top: 0;
+    cursor: pointer;
+}
+#reservationForm .custom-checkbox span {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+}
+#reservationForm .custom-checkbox span::before {
+    flex-shrink: 0;
+    border-radius: 6px;
+}
+
+/* Estimated fee: one tidy row, label left, amount right */
+#reservationForm .priceContainer {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    max-width: none;
+    width: 100%;
+    box-sizing: border-box;
+    margin: 28px 0 0 0;
+    padding: 16px 18px;
+    background: #fdf6ee;
+    border: 1.5px solid #f0dcc3;
+    border-radius: 14px;
+}
+#reservationForm .priceContainer::before {
+    display: none;
+}
+#reservationForm .priceBox,
+#reservationForm .price {
+    margin: 0;
+    font-size: 16px;
+}
+#reservationForm .price {
+    font-size: 18px;
+    color: #b8691f !important;
+}
+
+/* Rounded buttons */
+#reservationForm .submit,
+.modal-btns button,
+.done,
+.pay-btn {
+    border-radius: 12px;
+}
+
+/* Phones: stack the row fields */
+@media (max-width: 600px) {
+    #reservationForm .row {
+        flex-direction: column;
+        gap: 0;
+    }
+    #reservationForm .row > div {
+        width: 100%;
+    }
+}
+
+/* ---------- spacing + checkbox fixes ---------- */
+
+/* Error lines take no space until there is an error */
+#reservationForm .error {
+    min-height: 0;
+    margin-top: 0;
+}
+#reservationForm .error:not(:empty) {
+    margin-top: 6px;
+}
+
+/* Calendar/clock icon sits at the right end of the field */
+#reservationForm input::-webkit-calendar-picker-indicator {
+    margin-left: auto;
+}
+
+/* Equipment section: same spacing as the other fields */
+#reservationForm #eventOptions {
+    margin-top: 0;
+}
+#reservationForm #eventOptions > label {
+    margin-top: 18px;
+    padding-left: 4px;
+}
+#reservationForm .equip-option {
+    margin-top: 10px;
+}
+
+/* Each checkbox is its own rounded row with breathing room */
+#reservationForm .custom-checkbox {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1.5px solid #ddd;
+    border-radius: 12px;
+    background: #fafafa;
+    transition: border-color 0.2s, background 0.2s;
+}
+#reservationForm .custom-checkbox:hover {
+    border-color: #d28a30;
+}
+#reservationForm .custom-checkbox:has(input:checked) {
+    border-color: #d28a30;
+    background: #fdf6ee;
+}
+#reservationForm .custom-checkbox span::before {
+    margin-right: 12px;
+}
+
+/* Less empty space above the fee box */
+#reservationForm .priceContainer {
+    margin-top: 22px;
+}
+#reservationForm .submit {
+    margin-top: 18px;
+}

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Staff Login - The Malvar Bat Cave Cafe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+    <div class="hero">
+        <div class="overlay"></div>
+        <div class="content-center">
+            <a href="{{ url_for('pages.home') }}"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Cafe Logo" class="logo"></a>
+            <button class="login-btn" id="openModal">LOG IN</button>
+        </div>
+    </div>
+
+    <!-- LOGIN MODAL -->
+    <div id="loginModal" class="modal">
+        <div class="modal-box">
+            <span class="close" id="closeModal">&times;</span>
+            <div class="user-icon"></div>
+            <h2 class="admin-title">USER</h2>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <span class="icon">👤</span>
+                    <input type="text" name="username" placeholder="Username" autocomplete="username" required>
+                </div>
+                <div class="input-group">
+                    <span class="icon">🔒</span>
+                    <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="submit-btn">LOG IN</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ERROR MODAL -->
+    <div id="errorModal" class="modal">
+        <div class="modal-box">
+            <span class="close" id="closeError">&times;</span>
+            <p id="errorMessage">Invalid username or password</p>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

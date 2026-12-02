@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu - The Malvar Bat Cave Cafe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+{% include "_header.html" %}
+
+<section class="hero">
+    <div class="hero-content">
+        <h1 class="hero-title">MENU</h1>
+    </div>
+</section>
+
+<div class="menu-wrapper">
+    {% for category, items in categories %}
+        <h2 class="section-title">{{ category }}</h2>
+        <div class="line"></div>
+        <table class="menu-table">
+            {% for item in items %}
+            <tr class="menu-card">
+                <td class="img-cell">
+                    <img src="{{ url_for('pages.menu_image', item_id=item.id) if item.has_upload else url_for('static', filename=item.image) }}" class="item-img" alt="{{ item.name }}">
+                </td>
+                <td class="info-cell">
+                    <div class="info-wrapper">
+                        <h3>{{ item.name }}</h3>
+                        <p>{{ item.description }}</p>
+                        <span class="price-tag">PHP {{ '%.2f' | format(item.price) }}</span>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    {% else %}
+        <p class="section-title">The menu is being updated. Please check back soon.</p>
+    {% endfor %}
+</div>
+
+{% include "_footer.html" %}
+{% include "_booking_modals.html" %}
+
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+<script src="{{ url_for('static', filename='js/slide.js') }}"></script>
+</body>
+</html>

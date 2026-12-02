@@ -1,0 +1,379 @@
+{
+  "info": {
+    "name": "Malvar Bat Cave Cafe API",
+    "description": "Run the whole collection (Runner) to produce testing evidence. Set baseUrl to your .onrender.com URL. Postman keeps the login cookie between requests automatically.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5001"
+    },
+    {
+      "key": "staffUsername",
+      "value": "admin"
+    },
+    {
+      "key": "staffPassword",
+      "value": "CHANGE-ME"
+    },
+    {
+      "key": "bookingDate",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Pick a random future date once per run so re-runs don't collide with old bookings.",
+          "if (!pm.collectionVariables.get('bookingDate')) {",
+          "  const d = new Date(Date.now() + (7 + Math.floor(Math.random() * 160)) * 86400000);",
+          "  pm.collectionVariables.set('bookingDate', d.toISOString().slice(0, 10));",
+          "}"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 GET health (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('database connected', () => pm.expect(pm.response.json().database).to.eql('connected'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 GET menu (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/menu"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('returns an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 POST quote (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/quote",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservation_type\": \"event\",\n  \"name\": \"Postman Tester\",\n  \"email\": \"tester@example.com\",\n  \"contact_number\": \"09171234567\",\n  \"number_of_guests\": 10,\n  \"occasion\": \"Meeting\",\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"18:00\",\n  \"hours\": 2,\n  \"projector\": true,\n  \"mic\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('price = (1000 + 150) x 2', () => pm.expect(pm.response.json().estimated_price).to.eql(2300));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 POST reservation (201)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservation_type\": \"event\",\n  \"name\": \"Postman Tester\",\n  \"email\": \"tester@example.com\",\n  \"contact_number\": \"09171234567\",\n  \"number_of_guests\": 10,\n  \"occasion\": \"Meeting\",\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"18:00\",\n  \"hours\": 2,\n  \"projector\": true,\n  \"mic\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('201 Created', () => pm.response.to.have.status(201));",
+              "const r = pm.response.json().reservation;",
+              "pm.test('saved as ACTIVE', () => pm.expect(r.state).to.eql('ACTIVE'));",
+              "pm.collectionVariables.set('token', r.reservation_token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 POST reservation - invalid data (400)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservation_type\": \"regular\",\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"contact_number\": \"123\",\n  \"number_of_guests\": 50,\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"10:00\",\n  \"hours\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('lists field errors', () => pm.expect(pm.response.json().errors).to.include.keys('name', 'email', 'contact_number', 'number_of_guests'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 POST reservation - slot taken (409)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reservation_type\": \"regular\",\n  \"name\": \"Second Customer\",\n  \"email\": \"second@example.com\",\n  \"contact_number\": \"09181234567\",\n  \"number_of_guests\": 2,\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"19:00\",\n  \"hours\": 1\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 GET reservation by ID (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reservations/{{token}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('same reservation', () => pm.expect(pm.response.json().reservation_token).to.eql(pm.collectionVariables.get('token')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 GET reservation - unknown ID (404)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reservations/RSV-DOESNOTEXIST"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('404 Not Found', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 GET all reservations - not logged in (401)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reservations"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 POST login (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"username\": \"{{staffUsername}}\",\n  \"password\": \"{{staffPassword}}\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 GET active reservations (200)",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/reservations?view=active"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('includes the new booking', () => pm.expect(pm.response.json().map(r => r.reservation_token)).to.include(pm.collectionVariables.get('token')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 PATCH complete reservation (200)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{token}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"state\": \"COMPLETED\" }"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('now COMPLETED', () => pm.expect(pm.response.json().reservation.state).to.eql('COMPLETED'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 PATCH already completed (409)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{token}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"state\": \"CANCELLED\" }"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+              "pm.collectionVariables.set('bookingDate', '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 POST logout (200)",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/auth/logout"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('200 OK', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Malvar Bat Cave Cafe - {{ 'Admin' if is_admin else 'Employee' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css' if is_admin else 'css/employee.css') }}" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+</head>
+<body data-role="{{ user.role }}" data-username="{{ user.username }}">
+    <header class="header">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Bat Logo" />
+        </div>
+    </header>
+
+    <main class="container">
+        <aside class="sidebar">
+            <button type="button" id="logoutBtn" class="logout-btn" aria-label="Log out">
+                <img src="{{ url_for('static', filename='images/logout.png') }}" alt="Log out">
+            </button>
+
+            <div class="user-profile">
+                <i class="fa-regular fa-user-circle user-icon"></i>
+                <p class="username">{{ user.username }}</p>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="sidebar-btn active" data-section="reservation-list-section">Reservations <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="sidebar-btn" data-section="reservation-history-section">History <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="sidebar-btn" data-section="user-section">User <i class="fa-solid fa-chevron-right"></i></button>
+                {% if is_admin %}
+                <button class="sidebar-btn" data-section="employee-section">Employees <i class="fa-solid fa-chevron-right"></i></button>
+                <button class="sidebar-btn" data-section="menu-section">Menu <i class="fa-solid fa-chevron-right"></i></button>
+                {% endif %}
+            </nav>
+        </aside>
+
+        <!-- Active Reservations -->
+        <section id="reservation-list-section" class="reservation-list">
+            <h2>Reservation List</h2>
+            <div class="search-box">
+                <input type="text" placeholder="Search..." id="search-input-list" />
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Date</th><th>Time</th></tr>
+                </thead>
+                <tbody id="reservation-table-body-list">
+                    <tr><td colspan="3">Loading…</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <section id="reservation-details-section" class="reservation-details" style="display:none;">
+            <h3>Reservation Details</h3>
+            <p><strong>Reservation ID</strong> <span id="detail-id-list"></span></p>
+            <p><strong>Name</strong> <span id="detail-name-list"></span></p>
+            <p><strong>Contact</strong> <span id="detail-contact-list"></span></p>
+            <p><strong>Type</strong> <span id="detail-type-list"></span></p>
+            <p><strong>Date</strong> <span id="detail-date-list"></span></p>
+            <p><strong>Guest</strong> <span id="detail-guests-list"></span></p>
+            <p><strong>Start Time</strong> <span id="detail-start-list"></span></p>
+            <p><strong>End Time</strong> <span id="detail-end-list"></span></p>
+            <p><strong>Additional Equipment</strong> <span id="detail-equip-list"></span></p>
+            <div class="total">
+                <div class="total-price">
+                    <h4>Total:</h4>
+                    <p><span id="detail-price-list"></span></p>
+                </div>
+                <div class="payment-method">
+                    <small>Payment Method: <span id="detail-payment-list"></span></small>
+                </div>
+                <div class="payment-id">
+                    <small>Payment ID: <span id="detail-paymentid-list"></span></small>
+                </div>
+            </div>
+
+            <div class="action-buttons">
+                <button class="btn-cancel" id="btn-cancel-list">Cancel</button>
+                <button class="btn-complete" id="btn-complete-list">Complete</button>
+            </div>
+        </section>
+
+        <!-- Reservation History -->
+        <section id="reservation-history-section" class="reservation-history" style="display:none;">
+            <h2>Reservation History</h2>
+            <div class="search-box">
+                <input type="text" placeholder="Search..." id="search-input-history" />
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Name</th><th>Date</th><th>State</th></tr>
+                </thead>
+                <tbody id="reservation-table-body-history"></tbody>
+            </table>
+        </section>
+
+        <section id="reservation-historydetails-section" class="reservation-historydetails" style="display:none;">
+            <h3>Reservation Details</h3>
+            <p><strong>Reservation ID</strong> <span id="detail-id-history"></span></p>
+            <p><strong>Name</strong> <span id="detail-name-history"></span></p>
+            <p><strong>Contact</strong> <span id="detail-contact-history"></span></p>
+            <p><strong>Type</strong> <span id="detail-type-history"></span></p>
+            <p><strong>Date</strong> <span id="detail-date-history"></span></p>
+            <p><strong>Guest</strong> <span id="detail-guests-history"></span></p>
+            <p><strong>Start Time</strong> <span id="detail-start-history"></span></p>
+            <p><strong>End Time</strong> <span id="detail-end-history"></span></p>
+            <p><strong>Additional Equipment</strong> <span id="detail-equip-history"></span></p>
+            <div class="total">
+                <div class="total-price">
+                    <h4>Total:</h4>
+                    <p><span id="detail-price-history"></span></p>
+                </div>
+                <div class="payment-method">
+                    <small>Payment Method: <span id="detail-payment-history"></span></small>
+                </div>
+                <div class="payment-id">
+                    <small>Payment ID: <span id="detail-paymentid-history"></span></small>
+                </div>
+                <div class="reservation-state">
+                    <span id="detail-state-history" class="state-badge"></span>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Account -->
+        <section id="user-section" class="user-account-section" style="display:none;">
+            <h2>User Account</h2>
+            <div class="account-content">
+                <div class="account-left">
+                    <div class="big-profile"><span class="icon-large">👤</span></div>
+                    <p class="user-label">{{ user.username }}</p>
+                </div>
+
+                <div class="divider"></div>
+
+                <div class="account-right">
+                    <div class="field" id="field-username">
+                        <span class="label">Username</span>
+                        <span class="value" id="value-username">{{ user.username }}</span>
+                        <button class="change-btn" data-field="username">change</button>
+                        <input type="text" class="input-field" id="input-username" value="{{ user.username }}" style="display: none;" />
+                        <button class="save-btn" id="save-username" style="display: none;">Save</button>
+                        <button class="cancel-btn" id="cancel-username" style="display: none;">Cancel</button>
+                    </div>
+
+                    <div class="field" id="field-name">
+                        <span class="label">Name</span>
+                        <span class="value" id="value-name">{{ user.name }}</span>
+                        <button class="change-btn" data-field="name">change</button>
+                        <input type="text" class="input-field" id="input-name" value="{{ user.name }}" style="display: none;" />
+                        <button class="save-btn" id="save-name" style="display: none;">Save</button>
+                        <button class="cancel-btn" id="cancel-name" style="display: none;">Cancel</button>
+                    </div>
+
+                    <div class="field" id="field-password">
+                        <span class="label">Password</span>
+                        <span class="value" id="value-password">**********</span>
+                        <button class="change-btn" data-field="password">change</button>
+                        <input type="password" class="input-field" id="input-password" value="" autocomplete="new-password" style="display: none;" />
+                        <button class="save-btn" id="save-password" style="display: none;">Save</button>
+                        <button class="cancel-btn" id="cancel-password" style="display: none;">Cancel</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        {% if is_admin %}
+        <!-- Employee Management (admin only) -->
+        <section id="employee-section" class="employee-section" style="display:none;">
+            <h2>Employee Accounts</h2>
+
+            <div class="employee-add-box">
+                <h3>Add Employee</h3>
+                <form id="addEmployeeForm">
+                    <input type="text" name="username" placeholder="Username" required>
+                    <input type="text" name="name" placeholder="Full Name" required>
+                    <input type="password" name="password" placeholder="Password (min. 8 characters)" autocomplete="new-password" required minlength="8">
+                    <button type="submit" class="btn-add">Add Employee</button>
+                </form>
+            </div>
+
+            <h3>Employee List</h3>
+            <table class="employee-table">
+                <thead>
+                    <tr><th>Username</th><th>Name</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="employee-table-body"></tbody>
+            </table>
+        </section>
+
+        <!-- Menu Management (admin only) -->
+        <section id="menu-section" class="employee-section menu-admin" style="display:none;">
+            <h2>Menu Items</h2>
+
+            <div class="employee-add-box">
+                <h3>Add Menu Item</h3>
+                <form id="addMenuItemForm" enctype="multipart/form-data">
+                    <div class="menu-form-grid">
+                        <input type="text" name="category" placeholder="Category (e.g. Coffee)" list="menu-categories" required maxlength="40">
+                        <datalist id="menu-categories"></datalist>
+                        <input type="text" name="name" placeholder="Item name" required maxlength="80">
+                        <input type="number" name="price" placeholder="Price (PHP)" min="0" max="100000" step="0.01" required>
+                    </div>
+                    <input type="text" name="description" placeholder="Short description (optional)" maxlength="200">
+
+                    <label class="file-picker">
+                        <input type="file" name="image" id="menu-image-input" accept="image/png,image/jpeg,image/webp" required>
+                        <span class="file-picker-btn"><i class="fa-solid fa-image"></i> Choose photo</span>
+                        <span class="file-picker-name" id="menu-image-name">PNG, JPEG or WebP, up to 2 MB</span>
+                    </label>
+                    <img id="menu-image-preview" class="menu-preview" alt="" hidden>
+
+                    <button type="submit" class="btn-add">Add Menu Item</button>
+                </form>
+            </div>
+
+            <h3>Current Menu</h3>
+            <table class="employee-table menu-table-admin">
+                <thead>
+                    <tr><th>Photo</th><th>Name</th><th>Category</th><th>Price</th><th>Status</th><th>Action</th></tr>
+                </thead>
+                <tbody id="menu-table-body"></tbody>
+            </table>
+        </section>
+        {% endif %}
+    </main>
+
+    <!-- Reservation action confirmation -->
+    <div id="actionModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-close="actionModal">&times;</span>
+            <h3 id="action-modal-title">Confirm Action</h3>
+            <p id="action-modal-text">Are you sure?</p>
+            <div class="modal-buttons">
+                <button type="button" class="btn" data-close="actionModal">Cancel</button>
+                <button type="button" id="action-modal-confirm" class="btn btn-primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    {% if is_admin %}
+    <!-- Deactivate / activate employee confirmation -->
+    <div id="statusModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-close="statusModal">&times;</span>
+            <h3 id="status-modal-title">Deactivate Employee</h3>
+            <p id="status-modal-text"></p>
+            <div class="modal-buttons">
+                <button type="button" class="btn" data-close="statusModal">Cancel</button>
+                <button type="button" id="status-modal-confirm" class="btn btn-danger">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset employee password -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <span class="close" data-close="passwordModal">&times;</span>
+            <h3>Change Employee Password</h3>
+            <p id="password-modal-text"></p>
+            <form id="employeePasswordForm">
+                <input type="password" name="password" placeholder="New Password (min. 8 characters)" autocomplete="new-password" required minlength="8">
+                <button type="submit" class="btn btn-primary">Change Password</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/account.js') }}"></script>
+    {% if is_admin %}
+    <script src="{{ url_for('static', filename='js/employees.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/menu-admin.js') }}"></script>
+    {% endif %}
+</body>
+</html>

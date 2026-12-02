@@ -1,0 +1,161 @@
+# The Malvar Bat Cave Cafe — Reservation System
+
+A cafe website with table and event reservations, built for **IT 412 Platform Technologies**.
+
+| Layer | Technology |
+|---|---|
+| Front end | HTML, CSS, JavaScript (Jinja templates) |
+| Back end | Python 3 + Flask, served by Gunicorn |
+| Database | Supabase (managed PostgreSQL) |
+| Hosting (PaaS) | Render Web Service |
+
+```
+Browser ──HTTPS──▶ Render (Flask app) ──SQL over TLS──▶ Supabase PostgreSQL
+```
+
+## Features
+
+- **Customers:** browse the menu (loaded from the database), book a regular table or the whole cafe for an event, see the live price, pay through a simulated GCash step, and get a reservation ID.
+- **Business rules (checked on the server):** open 1:00 PM–1:00 AM, no past dates, at most 20 regular guests at a time, events need an empty slot, and prices are calculated on the server.
+- **Employees:** log in, view active reservations and history, search, and mark bookings Completed or Cancelled.
+- **Admins:** everything employees can do, plus add or delete employees and reset their passwords.
+
+## Pricing rules
+
+| Booking | Rate |
+|---|---|
+| Regular, under 2 hours | Php 75 per guest (flat) |
+| Regular, 2 hours or more | Php 50 per guest per hour (hours rounded up) |
+| Event (whole cafe) | Php 1,000 per hour (hours rounded up) |
+| Projector / speaker with mic (events only) | +Php 150 per hour each |
+
+---
+
+## REST API
+
+All request and response bodies are JSON.
+
+| Method | Route | Who | Success | Errors |
+|---|---|---|---|---|
+| GET | `/api/health` | anyone | 200 | 503 if the DB is unreachable |
+| GET | `/api/menu` | anyone | 200 | |
+| POST | `/api/reservations/quote` | anyone | 200 (price, no save) | 400, 409 |
+| **POST** | **`/api/reservations`** | anyone | **201 Created** | **400**, 409 |
+| GET | `/api/reservations/<id>` | anyone with the ID | 200 | 404 |
+| **GET** | **`/api/reservations?view=active\|history&q=`** | staff | **200** | 400, 401 |
+| PATCH | `/api/reservations/<id>` `{"state": "COMPLETED"\|"CANCELLED"}` | staff | 200 | 400, 401, 404, 409 |
+| POST | `/api/auth/login` | anyone | 200 | 400, 401 |
+| POST | `/api/auth/logout` | anyone | 200 | |
+| GET / PATCH | `/api/auth/me` | staff | 200 | 400, 401, 409 |
+| GET / POST | `/api/employees` | admin | 200 / 201 | 400, 401, 403, 409 |
+| DELETE | `/api/employees/<username>` | admin | 204 | 401, 403, 404 |
+| PUT | `/api/employees/<username>/password` | admin | 200 | 400, 401, 403, 404 |
+
+Example `POST /api/reservations` body:
+
+```json
+{
+  "reservation_type": "event",
+  "name": "Juan Dela Cruz",
+  "email": "juan@example.com",
+  "contact_number": "09171234567",
+  "number_of_guests": 10,
+  "occasion": "Birthday",
+  "date": "2026-12-20",
+  "start_time": "18:00",
+  "hours": 2,
+  "projector": true,
+  "mic": false
+}
+```
+
+---
+
+## 1. Set up Supabase (database)
+
+1. Create a free project at <https://supabase.com>. Pick the **Southeast Asia (Singapore)** region and save the database password.
+2. Open **SQL Editor → New query**, paste the whole of [`schema.sql`](schema.sql), and click **Run**. This creates the `users`, `reservations` and `menu_items` tables and adds a starter menu.
+3. Click **Connect** (top of the project page) and copy the **Session pooler** connection string.
+   > Use the *Session pooler* string, not the *Direct connection*. The direct connection only works over IPv6, and Render can't reach it.
+
+## 2. Run locally
+
+```bash
+python -m venv .venv
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+source .venv/bin/activate
+
+pip install -r requirements.txt
+copy .env.example .env        # macOS/Linux: cp .env.example .env
+```
+
+Edit `.env`:
+- `DATABASE_URL`: the Session pooler string, with your password filled in. If the password has special characters such as `@`, `#` or `/`, URL-encode them, or reset the password to letters and numbers only.
+- `SECRET_KEY`: generate one with `python -c "import secrets; print(secrets.token_hex(32))"`.
+
+Create the staff accounts (you'll be asked for each password):
+
+```bash
+python scripts/create_user.py admin admin "Cafe Admin"
+python scripts/create_user.py employee staff1 "First Employee"
+```
+
+Start the app at <http://127.0.0.1:5001>:
+
+```bash
+python app.py
+```
+
+Staff log in at `/login`, which is also linked from the icon in the footer.
+
+## 3. Deploy to Render (PaaS)
+
+1. Push this folder to a **public GitHub repository**. `.env` is git-ignored, so keep it that way.
+2. In Render, go to **New → Web Service** and connect the repo.
+   - **Runtime:** Python 3
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --timeout 60`
+   - **Instance type:** Free
+3. Under **Environment**, add:
+   - `DATABASE_URL`: the Supabase Session pooler string
+   - `SECRET_KEY`: a long random string
+   - `PYTHON_VERSION`: `3.12.8`
+4. Under **Settings**, set **Health Check Path** to `/api/health`.
+5. Click **Create Web Service**. Each `git push` triggers a new automatic build. Your public URL is `https://<service-name>.onrender.com`.
+
+You can use [`render.yaml`](render.yaml) instead: **New → Blueprint** reads the same settings from the repo.
+
+> On the free plan, the service sleeps after about 15 minutes of inactivity. The first request after that takes around 30–60 seconds. Open the site once before a demo.
+
+## 4. Test
+
+**Automated tests** (no database needed; they use an in-memory stand-in):
+
+```bash
+pip install pytest
+python -m pytest -q
+```
+
+**Postman (testing evidence):** import [`docs/postman_collection.json`](docs/postman_collection.json). Set the collection variables `baseUrl` (your `.onrender.com` URL), `staffUsername` and `staffPassword`, then click **Run collection**. The 14 requests cover 200, 201, 400, 401, 404 and 409 responses. Screenshot the results.
+
+## Project structure
+
+```
+app.py                  entry point (gunicorn app:app)
+cafe/
+  __init__.py           app factory, error handlers, config
+  booking.py            business rules: hours, pricing, validation, conflicts
+  repository.py         all SQL (Supabase/PostgreSQL)
+  api.py                REST API routes
+  pages.py              HTML page routes
+  auth.py               login/session helpers and role checks
+templates/              Jinja HTML pages (shared header, footer, booking modals)
+static/css, js, images  front-end assets
+schema.sql              database tables and starter menu
+scripts/create_user.py  create admin/employee accounts
+tests/                  pytest suite
+docs/                   Postman collection
+render.yaml             Render blueprint
+```

@@ -1,0 +1,308 @@
+/* ===== GENERAL PAGE STYLES ===== */
+
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: "Poppins", sans-serif;
+    height: 100%;
+    overflow-x: hidden;
+}
+
+/* Background hero section */
+.hero {
+    background: url("../images/discover.png") no-repeat center center/cover;
+    height: 100%;
+    position: relative;
+}
+
+.overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+}
+
+/* Center content */
+.content-center {
+    position: absolute;
+    top: 50%; 
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+
+.logo {
+    width: 400px; /* larger logo */
+    max-width: 90vw; /* responsive on smaller screens */
+}
+
+
+.title {
+    font-size: 48px;
+    font-weight: 600;
+    margin: 0;
+    z-index: 10;
+}
+
+.title span {
+    color: #ffdc7a;
+}
+
+/* Login Button */
+.login-btn {
+    margin-top: 30px;
+    padding: 12px 40px;
+    background: transparent;
+    border: 2px solid #ffdc7a;
+    color: #ffdc7a;
+    font-size: 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: .3s;
+    margin-top: -50px; /* negative margin to move it closer to logo */
+}
+.login-btn:hover {
+    background: #ffdc7a;
+    color: black;
+}
+
+/* ===== MODAL STYLES ===== */
+
+.modal {
+    display: none; /* hidden by default */
+    position: fixed;
+    z-index: 1000;
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.6);
+
+    /* flex centering (applies when JS sets display: flex) */
+    justify-content: center; /* horizontal center */
+    align-items: center;     /* vertical center */
+}
+
+
+.modal-box {
+    width: 380px;
+    max-width: 90%; /* prevents overflow on small screens */
+    background: #fff;
+    padding: 35px;
+    border-radius: 15px;
+    position: relative;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    animation: pop 0.3s ease;
+}
+
+
+@keyframes pop {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+/* Close X button */
+.close {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    font-size: 26px;
+    cursor: pointer;
+}
+
+/* User Icon Circle */
+.user-icon {
+    width: 80px;
+    height: 80px;
+    background: #eee;
+    border-radius: 50%;
+    margin: 0 auto;
+    position: relative;
+}
+
+.user-icon::after {
+    content: "👤";
+    font-size: 40px;
+    position: absolute;
+    top: 10px;
+    left: 14px;
+}
+
+.admin-title {
+    text-align: center;
+    margin-top: 10px;
+    font-size: 22px;
+    font-weight: 600;
+}
+
+/* Input groups */
+.input-group {
+    position: relative;
+    margin-top: 20px;
+}
+
+.input-group .icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 18px;
+    color: #555;
+}
+
+.input-group input {
+    width: 80%;
+    padding: 12px 40px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+.forgot {
+    display: block;
+    text-align: right;
+    margin: 8px 0;
+    font-size: 13px;
+    color: #444;
+    text-decoration: none;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border: none;
+    background: #08111f;
+    color: #fff;
+    font-size: 16px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit-btn:hover {
+    background: #0c1b33;
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN — TABLETS
+   ===================================================== */
+@media (max-width: 992px) {
+
+    .title {
+        font-size: 38px;
+    }
+
+    .login-btn {
+        margin-top: 10px; /* remove negative spacing */
+        padding: 12px 32px;
+        font-size: 16px;
+    }
+
+    .modal-box {
+        width: 85%;
+        padding: 25px;
+    }
+
+    .input-group input {
+        width: 100%;
+    }
+}
+
+/* =====================================================
+   RESPONSIVE DESIGN — MOBILE (max-width: 600px)
+   ===================================================== */
+@media (max-width: 600px) {
+
+    .logo {
+        width: 250px;   /* scale down */
+        max-width: 85vw;
+    }
+
+    .title {
+        font-size: 28px;
+        line-height: 1.2;
+        margin-top: 10px;
+    }
+
+    .login-btn {
+        margin-top: 15px;
+        padding: 10px 26px;
+        font-size: 15px;
+    }
+
+    /* Hero text is centered better on small screens */
+    .content-center {
+        width: 90%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        padding: 0 10px;
+    }
+
+    /* Inputs scale to full width */
+    .input-group input {
+        width: 100%;
+        font-size: 14px;
+        padding: 10px 38px;
+    }
+
+    .input-group .icon {
+        font-size: 16px;
+        left: 10px;
+    }
+
+    /* Modal box becomes compact */
+    .modal-box {
+        width: 90%;
+        padding: 20px;
+        border-radius: 12px;
+    }
+
+    .admin-title {
+        font-size: 18px;
+    }
+
+    .submit-btn {
+        padding: 10px;
+        font-size: 15px;
+    }
+
+    .user-icon {
+        width: 65px;
+        height: 65px;
+    }
+
+    .user-icon::after {
+        font-size: 32px;
+        top: 8px;
+        left: 12px;
+    }
+}
+
+/* =====================================================
+   EXTRA SMALL DEVICES — (max-width: 400px)
+   For very small Android phones
+   ===================================================== */
+@media (max-width: 400px) {
+
+    .logo {
+        width: 200px;
+    }
+
+    .title {
+        font-size: 22px;
+    }
+
+    .login-btn {
+        padding: 8px 20px;
+        font-size: 14px;
+    }
+
+    .modal-box {
+        padding: 18px;
+        width: 92%;
+    }
+}

@@ -1,0 +1,740 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Poppins", sans-serif;
+}
+
+body {
+    background: #03172E;
+    color: #fff;
+}
+
+/* ===== HEADER ===== */
+.header {
+    width: 100%;
+    padding: 10px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    height: 60px;
+    background: #03172E;
+   
+}
+
+.header .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.header .logo img {
+    width: 150px;
+    height: auto;
+}
+
+.nav{
+   background:transparent;
+   padding: 10px;
+   position: relative; /* REQUIRED */
+   display: flex;
+   margin-right: -820px;
+   padding-right: 0;
+}
+
+.nav a {
+    color: #fff;
+    text-decoration: none;
+    margin: 0 30px;
+    position: relative; /* safe for hitbox */
+    flex-wrap: nowrap;
+}
+
+.nav-underline {
+    position: absolute;
+    bottom: 0;
+    height: 3px;
+    background-color: #ff6600;
+    border-radius: 3px;
+    transition: all 0.3s ease;
+    width: 0;
+    transform: translateY(-5px); 
+}
+
+
+
+
+.btn {
+    padding: 12px 26px;
+    border-radius: 6px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    margin-left: -30px;
+}
+
+.btn.gold {
+    background: linear-gradient(90deg, #c79a3a, #d8a94a);
+    color: #000;
+}
+
+.btn.outline {
+    border: 2px solid #d8a94a;
+    color: #ffffff;
+    margin-left: 40px;
+    
+}
+
+.btn.book-header {
+    background-color: #b87333;
+    color: #ffffff;
+    height: 60px;
+}
+
+/* -----------------------------------
+   HERO SECTION (stretch + fade bottom)
+------------------------------------- */
+
+.hero {
+    height: 100vh;
+    background: url("../images/discover.png") top center/cover no-repeat;
+    position: relative;
+
+    margin-top: -90px; /* pull hero under header */
+    padding-top: 90px; /* avoid text hiding */
+}
+
+.hero::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    height: 260px;
+    width: 100%;
+    background: linear-gradient(to bottom, rgba(0,0,0,0), #08090c);
+}
+
+.hero-content {
+    position: absolute;
+    top: 40%;
+    left: 8%;
+    width: 45%;
+    z-index: 10;
+}
+
+.hero-content h1 {
+    font-size: 56px;
+    line-height: 1.2;
+    text-align: left;
+}
+
+.highlight {
+    color: #b87333;
+}
+
+.hero-content p {
+    margin: 15px 0 30px;
+    font-size: 18px;
+    opacity: .9;
+}
+
+/* -----------------------------------
+   MISSION & VISION
+------------------------------------- */
+
+.mission-vision {
+    padding: 80px 5%;
+    display: flex;
+    justify-content: space-between;
+    text-align: center;
+    background-color: #08090c;
+}
+
+.mv-box {
+    width: 42%;
+}
+
+.mv-box h2 {
+    color: #d8a94a;
+    margin-bottom: 15px;
+}
+/* Add this to your existing CSS file */
+
+/* Initial styles for the button */
+.btn.outline {
+    background-color: transparent;
+    padding: 10px 20px;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 16px;
+    display: inline-block;
+     transition: all 0.3s ease;  /* Smooth transition for all properties */
+
+}
+
+/* Hover effect for the button */
+.btn.outline:hover {
+    background-color: #000;   /* Change background on hover */
+    color: #fff;              /* Change text color on hover */
+    border-color: #fff;       /* Change border color on hover */
+}
+html {
+    scroll-behavior: smooth; /* Enables smooth scrolling for anchor links */
+}
+/* -----------------------------------
+   FEATURE SECTION (fade top & bottom)
+------------------------------------- */
+
+.feature-dark {
+    height: 500px;
+    background: url("../images/space.jpg") center/cover no-repeat;
+    position: relative;
+}
+
+.feature-dark::before,
+.feature-dark::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    left: 0;
+}
+
+.feature-dark::before {
+    top: 0;
+    height: 180px;
+    background: linear-gradient(to top, rgba(0,0,0,0), #08090c);
+}
+
+.feature-dark::after {
+    bottom: 0;
+    height: 180px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0), #08090c);
+}
+
+.feature-content {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    width: 80%;
+}
+
+/* -----------------------------------
+   PRODUCTS
+------------------------------------- */
+
+.products {
+    position: relative; /* Needed for pseudo-elements */
+    padding: 80px 5%;
+    text-align: center;
+    background: #03172E; /* center color */
+    z-index: 1;
+}
+
+/* Top and bottom fade overlays */
+.products::before,
+.products::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 100%;
+    height: 120px; /* adjust fade height as needed */
+    z-index: 2; /* above background but below content */
+    pointer-events: none;
+}
+
+/* Top gradient (from black to center color) */
+.products::before {
+    top: 0;
+    background: linear-gradient(to bottom, #08090c, #03172E);
+}
+
+/* Bottom gradient (from black to center color) */
+.products::after {
+    bottom: 0;
+    background: linear-gradient(to top, #08090c, #03172E);
+}
+
+/* Ensure content stays above the gradients */
+.product-grid,
+.product-card {
+    position: relative;
+    z-index: 3;
+    
+}
+
+
+/* Ensure product cards stay above fades */
+.product-grid {
+    position: relative;
+    z-index: 3;
+}
+
+
+.product-grid {
+    margin-top: 40px;
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.product-card {
+    width: 28%;
+    background: #11151c;
+    overflow: hidden;
+}
+
+.product-card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.product-card span {
+    display: block;
+    padding: 15px;
+    background: #faf9f9e0;
+    color: #000;
+    font-weight: 600;
+}
+
+.reserve {
+    display: flex;
+    justify-content: space-between; /* Adjusts layout */
+
+}
+
+.a, .b {
+    background-size: cover;
+    background-position: center;
+    height: 200px; /* Adjust height as needed */
+    width: 50%; /* Adjusts width of the divs */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    
+}
+.a h2, h3{
+    color: white !important;
+}
+.b h2{
+    color: white !important;
+}
+.a {
+    background-image: url("../images/a.jpg");
+    height:500px;
+}
+
+.b {
+    background-image: url("../images/b.jpg");height:500px;
+}
+.reserve h2, h3 {
+    margin: 0;
+    color:white;
+     text-shadow: 5px 5px 5px rgba(0,0,0,0.4) !important;
+     font-size: xx-large;
+}
+
+h2 {
+    font-size: 24px;
+    font-weight: 500;
+     text-shadow: 5px 5px 5px rgba(0,0,0,0.4) !important;
+}
+
+h3 {
+    font-size: 18px;
+    margin-top: 10px;
+    text-shadow: 5px 5px 5px rgba(0,0,0,0.4) !important;
+    
+    color: #ffffff;
+}
+
+.btn.bookTableBtn {
+    background-color: #b87333; /* Customize button color */
+    padding: 10px 20px;
+    border: none;
+    cursor: pointer;
+    font-size: 16px;
+    border-radius: 5px;
+    transition: background-color 0.3s;
+}
+
+.btn.bookTableBtn:hover {
+    background-color: #e67e22; /* Customize hover effect */
+}
+
+/* -----------------------------------
+   EVENTS SECTION (fade top & bottom)
+------------------------------------- */
+
+.events {
+    height: 380px;
+    background: url("../images/event.jpeg") center/cover no-repeat;
+    position: relative;
+    text-align: center;
+    margin-bottom: 0;
+}
+
+.events::before,
+.events::after {
+    content: "";
+    position: absolute;
+    width: 100%;
+    left: 0;
+}
+
+.events::before {
+    top: 0;
+    height: 200px;
+    background: linear-gradient(to top, rgba(0,0,0,0), #08090c);
+}
+
+.events::after {
+    bottom: 0;
+    height: 200px;
+    background: linear-gradient(to bottom, rgba(0,0,0,0), #000000);
+}
+
+.events-content {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+}
+
+/* =======================================
+   FOOTER 
+======================================= */
+/* Centered line above footer without breaking spacing */
+.footer-line {
+    width: 85%;                  /* control line length */
+    max-width: 1100px;
+    height: 1px;
+    background: rgba(255, 255, 255, 0.25);
+    margin: 0 auto 35px auto;    /* space below the line only */
+}
+
+.footer {
+    padding: 40px 5% 20px 5%;
+    background: linear-gradient(
+        to bottom,
+        #000000 0%,     /* top black */
+        #000000 80%,    /* keep black until near bottom */
+        #03172E 100%    /* subtle fade to body color at very bottom */
+    );
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+/* Left: Logo + Name */
+.footer-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.footer-left img {
+    width: 250px;   /* enlarged */
+}
+
+
+
+
+/* Footer Columns */
+.footer-links,
+.footer-hours,
+.footer-contact {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.footer h4 {
+    color: #d8a94a;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+    letter-spacing: 0.5px;
+}
+
+.footer a {
+    color: #ffffff;
+    font-size: 13px;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.footer a:hover {
+    color: #d8a94a;
+}
+
+.footer p {
+    color: #cccccc;
+    font-size: 13px;
+    font-weight: 400;
+}
+
+.footer-contact {
+    text-align: center;
+    padding: 20px;
+}
+
+.image-button {
+    background-color: transparent; /* Make the button background invisible */
+    border: none;                  /* Remove default button border */
+    padding: 0;                     /* Remove any padding */
+    cursor: pointer;               /* Ensure the button is clickable */
+}
+
+.image-button img {
+    width: 50px;                    /* Set the size of the image */
+    height: auto;                   /* Maintain aspect ratio of the image */
+}
+
+/* =======================================================
+   RESPONSIVE DESIGN — Mobile & Tablets
+   ======================================================= */
+@media (max-width: 1024px) {
+
+    /* FIX HEADER */
+    .header {
+        padding: 10px 20px;
+        height: auto;
+        flex-wrap: wrap;
+    }
+
+    .header .logo img {
+        width: 120px;
+    }
+
+    /* MAKE NAV RESPONSIVE */
+    .nav {
+        margin-right: 0;
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+        width: 100%;
+        margin-top: 10px;
+    }
+
+    .nav a {
+        margin: 0 10px;
+    }
+
+    /* HERO CONTENT */
+    .hero-content {
+        width: 80%;
+        top: 45%;
+    }
+
+    .hero-content h1 {
+        font-size: 40px;
+    }
+
+    .hero-content p {
+        font-size: 16px;
+    }
+
+    /* MISSION / VISION */
+    .mission-vision {
+        flex-direction: column;
+        gap: 40px;
+        text-align: center;
+    }
+
+    .mv-box {
+        width: 100%;
+    }
+
+    /* PRODUCT GRID */
+    .product-grid {
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .product-card {
+        width: 45%;
+    }
+
+    /* RESERVE SECTION */
+    .reserve {
+        flex-direction: column;
+    }
+
+    .a, .b {
+        width: 100%;
+        height: 350px;
+    }
+}
+
+/* =======================================================
+   SMALL MOBILE (Up to 600px)
+   ======================================================= */
+@media (max-width: 600px) {
+
+    /* HEADER */
+    .header {
+        padding: 10px 15px;
+    }
+
+    .header .logo img {
+        width: 100px;
+    }
+
+    .btn {
+        padding: 10px 18px;
+        font-size: 14px;
+    }
+
+    .btn.outline {
+        margin-left: 0;
+    }
+
+    /* NAV */
+    .nav {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .nav a {
+        margin: 4px 0;
+    }
+
+    /* HERO */
+    .hero-content {
+        width: 90%;
+        left: 5%;
+        top: 48%;
+    }
+
+    .hero-content h1 {
+        font-size: 32px;
+    }
+
+    /* PRODUCT CARDS */
+    .product-card {
+        width: 100%;
+    }
+
+    .product-card img {
+        height: 150px;
+    }
+
+    /* RESERVE SECTION */
+    .a, .b {
+        height: 250px;
+    }
+
+    .reserve h2 {
+        font-size: 22px;
+    }
+
+    .reserve h3 {
+        font-size: 16px;
+    }
+
+    /* FOOTER */
+    .footer-inner {
+        flex-direction: column;
+        gap: 25px;
+        text-align: center;
+    }
+
+    .footer-left img {
+        width: 180px;
+    }
+
+    .footer-contact {
+        padding: 0;
+    }
+}
+
+/* =======================================
+   ROUNDED CORNERS (no sharp edges)
+======================================= */
+.btn,
+.btn.book-header,
+.btn.bookTableBtn,
+.btn.outline {
+    border-radius: 12px;
+}
+.mv-box,
+.product-card,
+.product-card img {
+    border-radius: 18px;
+}
+.product-card {
+    overflow: hidden;
+}
+
+/* =======================================
+   HEADER LOGO + COMPACT FOOTER
+======================================= */
+/* Bigger header logo (uses the trimmed logo file) */
+.header .logo img {
+    width: auto;
+    height: 48px;
+}
+
+/* Compact footer */
+.footer {
+    padding: 24px 6% 16px 6%;
+}
+.footer-line {
+    margin: 0 auto 20px auto;
+}
+.footer-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    align-items: center;
+    gap: 30px;
+}
+.footer-left img {
+    width: auto;
+    height: 52px;
+}
+.footer h4 {
+    margin: 0 0 6px 0;
+}
+.footer p {
+    margin: 0;
+}
+.footer-links,
+.footer-hours,
+.footer-contact {
+    gap: 4px;
+}
+.footer-contact {
+    padding: 0;
+    text-align: left;
+    align-items: flex-start;
+}
+
+
+@media (max-width: 768px) {
+    .header .logo img {
+        height: 40px;
+    }
+    .footer-inner {
+        flex-wrap: wrap;
+        justify-content: center;
+        text-align: center;
+    }
+    .footer-contact {
+        align-items: center;
+        text-align: center;
+    }
+}
+

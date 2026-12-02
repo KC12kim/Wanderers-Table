@@ -1,0 +1,12 @@
+<header class="header">
+    <div class="logo">
+        <a href="{{ url_for('pages.home') }}"><img src="{{ url_for('static', filename='images/logo-trim.png') }}" alt="Cafe Logo"></a>
+    </div>
+
+    <nav class="nav">
+        <a href="{{ url_for('pages.home') }}" class="nav-link {{ 'active' if active == 'home' }}">Home</a>
+        <a href="{{ url_for('pages.menu') }}" class="nav-link {{ 'active' if active == 'menu' }}">Menu</a>
+    </nav>
+
+    <button class="btn book-header bookTableBtn">BOOK A TABLE</button>
+</header>

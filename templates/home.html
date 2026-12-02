@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Malvar Bat Cave Cafe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+{% include "_header.html" %}
+
+<!-- HERO SECTION -->
+<section class="hero">
+    <div class="hero-content">
+        <h1>Discover the <br><span class="highlight">Den of Deep Work</span></h1>
+        <p>a cozy and modern space designed for studying, socializing, and relaxing.</p>
+
+        <div class="hero-buttons">
+            <button class="btn book-header bookTableBtn">BOOK NOW</button>
+            <a href="#missionVision" class="btn outline">EXPLORE MORE</a>
+        </div>
+    </div>
+</section>
+
+<!-- MISSION & VISION -->
+<section class="mission-vision" id="missionVision">
+    <div class="mv-box">
+        <h2>OUR MISSION</h2>
+        <p>
+            The Malvar Bat Cave Cafe is dedicated to providing a consistently comfortable, secure, and inspiring environment where students can focus and socialize. We commit to serving high-quality coffee and nourishment, and offering a seamless, professional experience through functional services like our dedicated reservation system, ensuring every visit lights up the path to their next achievement.
+        </p>
+    </div>
+
+    <div class="mv-box">
+        <h2>OUR VISION</h2>
+        <p>
+            To be the undisputed sanctuary and second home for the BSU community, recognized as the best late-night establishment that fuels academic success, fosters genuine connection, and elevates the local coffee culture in Malvar.
+        </p>
+    </div>
+</section>
+
+<!-- FEATURE SECTION -->
+<section class="feature-dark">
+    <div class="feature-content">
+        <h2>A Space for <span class="highlight">Learning and Comfort</span></h2>
+        <p>We offer a comfortable space designed for focused study and ultimate relaxation.</p>
+    </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products">
+    <h2>Focus, Brewed &amp; Baked.</h2>
+    <p>Our specialty coffee and pastries deliver the energy needed to master the material.</p>
+
+    <div class="product-grid">
+        <div class="product-card">
+            <img src="{{ url_for('static', filename='images/specialcoffee.png') }}" alt="">
+            <span>SPECIALTY COFFEE</span>
+        </div>
+        <div class="product-card">
+            <img src="{{ url_for('static', filename='images/pastries.png') }}" alt="">
+            <span>PASTRIES</span>
+        </div>
+        <div class="product-card">
+            <img src="{{ url_for('static', filename='images/snacks.png') }}" alt="">
+            <span>SNACKS</span>
+        </div>
+    </div>
+</section>
+
+<!-- RESERVE -->
+<section class="reserve">
+    <div class="a">
+        <h2>Working Hours</h2>
+        <h3>Mon-Sun: 1:00pm-1:00am</h3>
+    </div>
+    <div class="b">
+        <h2>Reserve your spot now!</h2>
+        <button class="btn book-header bookTableBtn">BOOK NOW</button>
+    </div>
+</section>
+
+{% include "_footer.html" %}
+{% include "_booking_modals.html" %}
+
+<script src="{{ url_for('static', filename='js/booking.js') }}"></script>
+<script src="{{ url_for('static', filename='js/slide.js') }}"></script>
+</body>
+</html>
