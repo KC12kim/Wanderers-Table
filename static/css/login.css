@@ -351,3 +351,98 @@ body, html {
 .modal.is-open {
     display: flex;
 }
+
+/* =====================================================
+   RESPONSIVE FIXES (login, forgot password, reset password)
+   ===================================================== */
+
+/* Fields include their padding in their width, so they never stick out of the box */
+.modal-box,
+.modal-box *,
+.modal-box *::before,
+.modal-box *::after {
+    box-sizing: border-box;
+}
+.input-group input {
+    display: block;
+    width: 100%;
+    height: 46px;
+    padding: 0 14px 0 42px;
+}
+.input-group input:focus {
+    outline: none;
+    border-color: #051128;
+    box-shadow: 0 0 0 3px rgba(5, 17, 40, 0.12);
+}
+
+/* Dialog: same width at every size, with breathing room from the screen edges */
+.modal {
+    box-sizing: border-box;
+    padding: 16px;
+    overflow-y: auto;
+}
+.modal-box {
+    width: 100%;
+    max-width: 400px;
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+    overflow-y: auto;
+    margin: auto;
+}
+
+/* Person icon centred in its circle */
+.user-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.user-icon::after {
+    position: static;
+    line-height: 1;
+}
+
+/* Long words (usernames, messages) wrap inside the box */
+.modal-note,
+.form-message,
+#errorMessage {
+    overflow-wrap: anywhere;
+}
+
+/* Bigger tap targets for the small links */
+.forgot,
+.back-link {
+    padding: 6px 0;
+}
+
+@media (max-width: 600px) {
+    .modal {
+        padding: 12px;
+    }
+    .modal-box {
+        padding: 26px 20px 22px;
+        border-radius: 14px;
+    }
+    .input-group {
+        margin-top: 14px;
+    }
+    .input-group input {
+        height: 44px;
+        padding: 0 12px 0 38px;
+        font-size: 16px;        /* stops iPhone from zooming into the field */
+    }
+    .content-center {
+        width: 100%;
+        padding: 0 20px;
+        box-sizing: border-box;
+    }
+}
+
+/* Short screens (phones in landscape) */
+@media (max-height: 500px) {
+    .modal {
+        align-items: flex-start;
+    }
+    .user-icon {
+        display: none;
+    }
+}
