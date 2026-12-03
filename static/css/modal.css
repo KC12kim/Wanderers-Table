@@ -971,3 +971,195 @@ button .cl{
 #reservationForm .submit {
     margin-top: 18px;
 }
+
+/* =========================================================
+   BOOKING MODALS – responsive
+   ========================================================= */
+
+/* Dim the page behind every booking modal */
+.modal,
+#reservationFormModal,
+#summaryModal,
+#paymentDetailsModal {
+    background: rgba(3, 12, 28, 0.62);
+    backdrop-filter: blur(2px);
+    box-sizing: border-box;
+}
+
+/* Boxes: never wider or taller than the screen */
+.modal-box,
+.payment-box-new {
+    box-sizing: border-box;
+    max-width: min(650px, 100%);
+    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
+}
+.modal-box.wide {
+    width: 100%;
+    max-width: 640px;
+}
+.payment-box-new {
+    --pay-pad: 30px;
+    padding: var(--pay-pad);
+    max-width: min(750px, 100%);
+}
+/* Navy header always lines up with the box edges, whatever the padding */
+.payment-header {
+    margin: calc(-1 * var(--pay-pad, 30px)) calc(-1 * var(--pay-pad, 30px)) 20px;
+    padding: 14px var(--pay-pad, 30px) 10px;
+    border-radius: 20px 20px 0 0;
+}
+.payment-header h2 {
+    margin-top: 0;
+}
+
+/* Label / value rows: long values wrap instead of colliding or overflowing */
+.details p,
+.pay-row,
+.break-item,
+.total-row {
+    gap: 12px;
+}
+.details b {
+    flex: 0 0 auto;
+    max-width: 50%;
+}
+.details span,
+.pay-row span:last-child,
+.break-item span:last-child {
+    min-width: 0;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+.total-row span:last-child {
+    white-space: nowrap;
+}
+
+/* Summary: Cancel is a secondary button, Proceed is the main one */
+.modal-btns button.cl {
+    background-color: #e9ebf0;
+    color: #051128;
+}
+.modal-btns button.cl:hover {
+    background-color: #dcdfe6;
+}
+.modal-btns button {
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 768px) {
+    .modal {
+        padding: 16px;
+    }
+    .modal-box,
+    .modal-box.wide,
+    .payment-box-new {
+        width: 100%;
+        max-width: 100%;
+    }
+    .payment-box-new {
+        --pay-pad: 22px;
+    }
+}
+
+/* Tablet: there's room to keep paired fields side by side */
+@media (min-width: 601px) and (max-width: 768px) {
+    #reservationForm .row {
+        flex-direction: row;
+        gap: 16px;
+    }
+    #reservationForm .row > div {
+        flex: 1 1 0;
+        width: auto;
+    }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 480px) {
+    .modal {
+        padding: 10px;
+        align-items: center;
+    }
+    .modal-box,
+    .modal-box.wide,
+    .payment-box-new {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100vh - 20px);
+        max-height: calc(100dvh - 20px);
+        padding: 18px 16px;
+        border-radius: 16px;
+    }
+    .payment-box-new {
+        --pay-pad: 16px;
+    }
+    .payment-header {
+        border-radius: 16px 16px 0 0;
+    }
+
+    #reservationFormContainer {
+        padding: 4px 2px;
+    }
+    .modal h1 {
+        font-size: 20px;
+        margin-bottom: 0.5rem;
+    }
+    .modal h1:first-child {
+        margin: 0;
+        height: 0;              /* row that only holds the close button */
+    }
+    #reservationFormContainer h3 {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.4;
+        text-align: center;
+        text-shadow: none !important;
+        margin: 0 0 4px;
+        color: #555 !important;
+    }
+    .tabs {
+        margin: 14px 0 6px;
+    }
+    .tab {
+        padding: 10px 6px;
+        font-size: 14px;
+        line-height: 1.2;
+    }
+    .modal h2 {
+        font-size: 19px;
+    }
+    .details p {
+        margin-bottom: 8px;
+        font-size: 14px;
+    }
+    .modal p {
+        font-size: 14px;
+    }
+    .pay-section,
+    #pd_breakdown_list {
+        font-size: 14px;
+    }
+    .total-row {
+        font-size: 1.05em;
+    }
+    .modal-btns {
+        flex-direction: column-reverse;   /* main action on top, Cancel below */
+        gap: 8px;
+    }
+    .modal-btns button {
+        flex: 0 0 auto;
+        width: 100%;
+    }
+}
+
+/* Small booking dialogs keep a steady width instead of shrinking to their text */
+#summaryModal .modal-box,
+#reservationModal .modal-box,
+#paymentConfirmedModal .modal-box,
+#reservationSuccessModal .modal-box,
+#errorModal .modal-box {
+    width: 100%;
+    max-width: 480px;
+}
