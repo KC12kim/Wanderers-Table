@@ -616,3 +616,81 @@ body {
         transform: translateX(-50%);
     }
 }
+
+/* =======================================================
+   RESPONSIVE HEADER (same as the home page)
+   ======================================================= */
+.header {
+    gap: 16px;
+    box-sizing: border-box;
+}
+.header .nav {
+    margin: 0 0 0 auto;
+    padding: 10px 0;
+    width: auto;
+}
+.header .btn.book-header {
+    margin-left: 0;
+    height: auto;
+    white-space: nowrap;
+}
+
+@media (max-width: 1024px) {
+    .header {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        position: fixed;
+        height: 64px;
+        padding: 8px 20px;
+    }
+    .header .nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        justify-content: flex-end;
+        gap: 0;
+        width: auto;
+        margin: 0 0 0 auto;
+        padding: 10px 0;
+    }
+    .header .nav a {
+        margin: 0 12px;
+    }
+    .hero {
+        margin-top: 0;
+        padding-top: 64px;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        height: 56px;
+        padding: 6px 12px;
+        gap: 8px;
+    }
+    .header .logo img {
+        height: 32px;
+        width: auto;
+    }
+    .header .nav a {
+        margin: 0 7px;
+        font-size: 14px;
+    }
+    .header .btn.book-header {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+    .hero {
+        padding-top: 56px;
+    }
+}
+
+@media (max-width: 360px) {
+    .header .nav a {
+        margin: 0 5px;
+        font-size: 13px;
+    }
+    .header .btn.book-header {
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+}

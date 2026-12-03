@@ -941,3 +941,456 @@ button:hover {
         width: 100%;
     }
 }
+
+/* =========================================================
+   RESPONSIVE DASHBOARD
+   Desktop (>1100px): sidebar | content | details side by side
+   Laptop/tablet (769-1100px): sidebar | content, details below content
+   Phone (<=768px): one column, compact sidebar, tables become cards
+   ========================================================= */
+
+/* ---------- Header: fixed-height logo at every size ---------- */
+.header {
+    max-height: none;
+    padding: 0.9rem clamp(1rem, 4vw, 3rem);
+}
+.logo img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: 60px;
+}
+
+/* ---------- Layout ---------- */
+.container {
+    align-items: flex-start;
+    padding: 2rem clamp(1rem, 3vw, 3rem);
+}
+.container > section {
+    min-width: 0;               /* lets wide content shrink instead of overflowing */
+}
+.sidebar {
+    flex: 0 0 220px;
+    width: 220px;
+    height: auto;
+}
+.sidebar-btn {
+    position: relative;
+    padding: 0.65rem 2rem;
+    white-space: nowrap;
+}
+.sidebar-btn i {
+    float: none;
+    position: absolute;
+    right: 0.9rem;
+    top: 50%;
+    transform: translateY(-50%);
+    margin: 0;
+}
+
+/* ---------- User account ---------- */
+.account-right {
+    margin: 0;
+    padding: 2rem clamp(0px, 3vw, 3rem);
+    justify-content: center;
+    min-width: 0;
+}
+.account-right .label {
+    flex: 0 0 25%;
+    width: auto;
+}
+.account-right .value {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.account-right .change-btn {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 84px;
+    padding: 0.45rem 1rem;
+}
+
+/* ---------- Reservation details: long values wrap, never collide ---------- */
+.reservation-details p,
+.reservation-historydetails p {
+    gap: 1rem;
+}
+.reservation-details p span,
+.reservation-historydetails p span {
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Search box ---------- */
+.search-box input {
+    width: 220px;
+    max-width: 100%;
+    border-radius: 8px;
+}
+
+/* ---------- Dialogs never wider than the screen ---------- */
+.modal-content,
+#passwordModal .modal-content,
+#emailModal .modal-content {
+    max-width: calc(100vw - 2rem);
+    box-sizing: border-box;
+}
+
+/* =========================================================
+   Wide tables -> cards (employee list + current menu)
+   below 1200px, where they no longer fit beside the sidebar
+   ========================================================= */
+@media (max-width: 1200px) {
+    .employee-table,
+    .employee-table tbody {
+        display: block;
+        width: 100%;
+        background: transparent;
+        border: none;
+        box-shadow: none;
+    }
+    .employee-table thead {
+        display: none;
+    }
+    .employee-table tr {
+        display: block;
+        margin-bottom: 0.9rem;
+        padding: 0.6rem 1.1rem;
+        background: #fff;
+        border: 1px solid rgba(5, 17, 40, 0.12);
+        border-radius: 12px;
+    }
+    .employee-table tr:hover {
+        background: #fff;
+    }
+    /* each cell = one line: grey label on the left, value (+ buttons) after it */
+    .employee-table td,
+    .employee-table td:last-child,
+    .employee-table td.action-cell {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.6rem;
+        width: 100%;
+        padding: 0.5rem 0;
+        border: none;
+        border-bottom: 1px solid rgba(5, 17, 40, 0.08);
+        white-space: normal;
+        overflow-wrap: anywhere;
+        text-align: left;
+    }
+    .employee-table td:last-child {
+        border-bottom: none;
+        justify-content: flex-start;
+    }
+    .employee-table td.action-cell > * + * {
+        margin-left: 0;
+    }
+    .employee-table td .btn-edit-price {
+        margin-left: 0;
+    }
+    .employee-table td::before {
+        flex: 0 0 100px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #6b7385;
+    }
+    .employee-table td[colspan] {
+        justify-content: center;
+    }
+    .employee-table td[colspan]::before {
+        content: none;
+    }
+
+    /* Employee list labels */
+    #employee-table-body td:nth-child(1)::before { content: "Username"; }
+    #employee-table-body td:nth-child(2)::before { content: "Name"; }
+    #employee-table-body td:nth-child(3)::before { content: "Email"; }
+    #employee-table-body td:nth-child(4)::before { content: "Status"; }
+    #employee-table-body td:nth-child(5)::before { content: "Action"; }
+
+    /* Menu labels */
+    #menu-table-body td:nth-child(1)::before { content: "Photo"; }
+    #menu-table-body td:nth-child(2)::before { content: "Name"; }
+    #menu-table-body td:nth-child(3)::before { content: "Category"; }
+    #menu-table-body td:nth-child(4)::before { content: "Description"; }
+    #menu-table-body td:nth-child(5)::before { content: "Price"; }
+    #menu-table-body td:nth-child(6)::before { content: "Status"; }
+    #menu-table-body td:nth-child(7)::before { content: "Action"; }
+
+    /* Category / description are shown again in card form */
+    .menu-table-admin td:nth-child(3),
+    .menu-table-admin td:nth-child(4) {
+        display: flex;
+    }
+    .employee-table .editable-value {
+        max-width: none;
+        white-space: normal;
+    }
+    .employee-table .price-edit {
+        flex: 1 1 240px;
+        flex-wrap: wrap;
+    }
+    .employee-table .price-input,
+    .employee-table .description-input,
+    .employee-table .category-input {
+        width: auto;
+        flex: 1 1 140px;
+        min-width: 0;
+    }
+}
+
+/* =========================================================
+   Laptop / tablet: details panel moves under the list
+   ========================================================= */
+@media (max-width: 1100px) {
+    .container {
+        display: grid;
+        grid-template-columns: 200px minmax(0, 1fr);
+        gap: 1rem;
+    }
+    .sidebar {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        width: auto;
+        align-self: start;
+        min-height: 0;
+    }
+    .container > section {
+        grid-column: 2;
+        height: auto;
+    }
+    .account-content {
+        flex-direction: column;
+        align-items: center;
+    }
+    .divider {
+        display: none;
+    }
+    .account-right {
+        width: 100%;
+        padding: 1rem 0 0;
+    }
+}
+
+/* =========================================================
+   Phone
+   ========================================================= */
+@media (max-width: 768px) {
+    .header {
+        flex-direction: row;
+        justify-content: center;
+        padding: 0.7rem 1rem;
+    }
+    .logo img {
+        height: 44px;
+    }
+
+    .container {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 1rem;
+        gap: 0.8rem;
+    }
+    .sidebar,
+    .container > section {
+        grid-column: 1;
+        grid-row: auto;
+    }
+
+    /* Compact sidebar: profile row on top, nav buttons as wrapping pills */
+    .sidebar {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.9rem;
+        min-height: 0;
+    }
+    .user-profile {
+        grid-column: 1;
+        grid-row: 1;
+        flex-direction: row;
+        gap: 0.6rem;
+    }
+    .user-icon {
+        font-size: 2rem;
+    }
+    .logout-btn {
+        grid-column: 2;
+        grid-row: 1;
+        justify-self: end;
+        width: 40px;
+        height: 40px;
+    }
+    .logout-btn img {
+        width: 40px;
+        height: 40px;
+    }
+    .sidebar-nav {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+    .sidebar-btn {
+        flex: 1 1 auto;
+        width: auto;
+        padding: 0.55rem 0.9rem;
+        font-size: 0.85rem;
+    }
+    .sidebar-btn i {
+        display: none;
+    }
+
+    .reservation-list,
+    .reservation-history,
+    .reservation-details,
+    .reservation-historydetails,
+    .user-account-section,
+    .employee-section {
+        padding: 1rem;
+    }
+
+    /* Search box full width */
+    .search-box input {
+        width: 100%;
+        padding: 0.6rem 0.8rem;
+    }
+
+    /* Reservation tables as labelled cards */
+    .reservation-list thead,
+    .reservation-history thead {
+        display: none;
+    }
+    .reservation-list tr,
+    .reservation-history tr {
+        background: #f3f4f6;
+        border: 1px solid rgba(5, 17, 40, 0.12);
+        border-radius: 10px;
+        padding: 0.7rem 0.9rem;
+        margin-bottom: 0.7rem;
+        cursor: pointer;
+    }
+    .reservation-list tr.selected,
+    .reservation-history tr.selected {
+        background: #fff1a6;
+    }
+    .reservation-list td,
+    .reservation-history td {
+        padding: 0.25rem 0;
+        gap: 1rem;
+    }
+    .reservation-list td:not([colspan])::before,
+    .reservation-history td:not([colspan])::before {
+        color: #6b7385;
+        font-weight: 600;
+    }
+    .reservation-list td:nth-child(1)::before,
+    .reservation-history td:nth-child(1)::before { content: "Name"; }
+    .reservation-list td:nth-child(2)::before,
+    .reservation-history td:nth-child(2)::before { content: "Date"; }
+    .reservation-list td:nth-child(3)::before { content: "Time"; }
+    .reservation-history td:nth-child(3)::before { content: "State"; }
+    .reservation-list td[colspan]::before,
+    .reservation-history td[colspan]::before { content: none; }
+    .reservation-list td[colspan],
+    .reservation-history td[colspan] {
+        justify-content: center;
+    }
+
+    /* Details panel buttons side by side */
+    .action-buttons {
+        display: flex;
+        gap: 0.6rem;
+    }
+    .action-buttons button {
+        flex: 1;
+    }
+
+    /* User account rows */
+    .account-left {
+        padding: 0;
+    }
+    .big-profile {
+        width: 110px;
+        height: 110px;
+    }
+    .account-right {
+        gap: 0.9rem;
+    }
+    .account-right .field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 0.2rem 0.8rem;
+        text-align: left;
+        padding: 0.8rem 0;
+        border-bottom: 1px solid rgba(5, 17, 40, 0.12);
+    }
+    .account-right .field:last-child {
+        border-bottom: none;
+    }
+    .account-right .label {
+        grid-column: 1;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: #6b7385;
+        text-align: left;
+    }
+    .account-right .value {
+        grid-column: 1;
+        text-align: left;
+    }
+    .account-right .change-btn {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        width: auto;
+        min-width: 0;
+    }
+    .account-right .field.editing {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.6rem;
+    }
+    .account-right .field.editing .label,
+    .account-right .field.editing .input-field {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+    .account-right .field.editing .save-btn {
+        grid-column: 1;
+        grid-row: auto;
+    }
+    .account-right .field.editing .cancel-btn {
+        grid-column: 2;
+        grid-row: auto;
+    }
+
+    /* Card labels go above the value on phones */
+    .employee-table td::before {
+        flex-basis: 100%;
+    }
+
+    /* Add employee / menu forms */
+    .employee-add-box {
+        padding: 1rem;
+    }
+    .employee-add-box .btn-add {
+        width: 100%;
+    }
+    .employee-add-box .category-form {
+        flex-direction: column;
+    }
+
+    /* Dialogs */
+    .modal-content,
+    #passwordModal .modal-content,
+    #emailModal .modal-content {
+        width: calc(100vw - 2rem) !important;
+        margin: 20vh auto 0 !important;
+    }
+}

@@ -756,3 +756,126 @@ h3 {
         transform: translateX(-50%);
     }
 }
+
+/* =======================================================
+   RESPONSIVE FIXES (header, hero buttons, products heading)
+   ======================================================= */
+
+/* Header: logo left, links in the middle, Book button right - no negative margins */
+.header {
+    gap: 16px;
+    box-sizing: border-box;
+}
+.header .nav {
+    margin: 0 0 0 auto;
+    padding: 10px 0;
+    width: auto;
+}
+.header .btn.book-header {
+    margin-left: 0;
+    height: auto;
+    white-space: nowrap;
+}
+
+/* Hero buttons sit next to each other and wrap when there's no room */
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+.hero-buttons .btn,
+.hero-buttons .btn.outline {
+    margin-left: 0;
+    height: auto;
+    line-height: 1.2;
+}
+
+/* "Focus, Brewed & Baked." heading was hidden under the fade overlay */
+.products > h2,
+.products > p {
+    position: relative;
+    z-index: 3;
+}
+
+@media (max-width: 1024px) {
+    .header {
+        flex-wrap: nowrap;
+        height: 64px;
+        padding: 8px 20px;
+    }
+    .header .nav {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 0;
+        margin: 0 0 0 auto;
+    }
+    .header .nav a {
+        margin: 0 12px;
+    }
+    .hero-content {
+        top: 50%;
+        transform: translateY(-40%);
+    }
+    .feature-dark {
+        height: 420px;
+    }
+}
+
+@media (max-width: 600px) {
+    .header {
+        height: 56px;
+        padding: 6px 12px;
+        gap: 8px;
+    }
+    .header .logo img {
+        height: 32px;
+    }
+    .header .nav a {
+        margin: 0 7px;
+        font-size: 14px;
+    }
+    .header .btn.book-header {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+    .hero {
+        min-height: 560px;
+    }
+    .hero-content {
+        width: auto;
+        left: 6%;
+        right: 6%;
+    }
+    .hero-content h1 {
+        font-size: 30px;
+    }
+    .mission-vision {
+        padding: 56px 6%;
+    }
+    .feature-dark {
+        height: 360px;
+    }
+    .products {
+        padding: 60px 6%;
+    }
+    .a, .b {
+        height: 280px;
+    }
+    .reserve h2,
+    .reserve h3 {
+        font-size: 22px;
+        padding: 0 16px;
+    }
+}
+
+@media (max-width: 360px) {
+    .header .nav a {
+        margin: 0 5px;
+        font-size: 13px;
+    }
+    .header .btn.book-header {
+        padding: 7px 9px;
+        font-size: 11px;
+    }
+}
