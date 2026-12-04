@@ -15,7 +15,7 @@ Browser ──HTTPS──▶ Render (Flask app) ──SQL over TLS──▶ Supa
 
 ## Features
 
-- **Customers:** browse the menu (loaded from the database), book a regular table or the whole restaurant for an event, see the live price, pay by scanning the cafe's GCash QR code and entering the GCash reference number, and get a reservation ID.
+- **Customers:** browse the menu (loaded from the database), book a regular table or the whole restaurant for an event, see the live price, pay by scanning the restaurant's GCash QR code and entering the GCash reference number, and get a reservation ID.
 - **Business rules (checked on the server):** open 1:00 PM–1:00 AM, no past dates, at most 20 regular guests at a time, events need an empty slot, and prices are calculated on the server.
 - **Employees:** log in, view active reservations and history, search, and mark bookings Completed or Cancelled.
 - **Admins:** everything employees can do, plus add or delete employees and reset their passwords.
@@ -208,9 +208,9 @@ If neither `BREVO_API_KEY` nor `SMTP_HOST` is set, no email is sent and the rese
 
 ## GCash payment (QR code)
 
-Customers pay by scanning the cafe's GCash QR code in the payment step, then type the
+Customers pay by scanning the restaurant's GCash QR code in the payment step, then type the
 13-digit reference number from their GCash receipt. It is saved as the booking's
-payment ID, so staff can match it against the cafe's GCash app.
+payment ID, so staff can match it against the restaurant's GCash app.
 
 To add the QR code: in the GCash app, open **QR → Generate QR** (or download your
 GCash QR), save the image as **`static/images/gcash-qr.png`**, and redeploy.
