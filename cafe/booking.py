@@ -23,6 +23,7 @@ REGULAR_FLAT_RATE = 75         # per guest, stays under 2 hours
 REGULAR_HOURLY_RATE = 50       # per guest per hour, 2 hours or more
 EVENT_HOURLY_RATE = 1000       # whole-space event, per hour
 EQUIPMENT_HOURLY_RATE = 150    # projector / speaker with mic, per hour
+DOWNPAYMENT_RATE = 0.5         # paid by GCash when booking; the rest at the restaurant
 
 RESERVATION_TYPES = ("regular", "event")
 OCCASIONS = ("Birthday", "Meeting", "Anniversary")
@@ -121,6 +122,13 @@ def compute_price(reservation_type, hours, guests, projector=False, mic=False):
             })
             total += amount
     return float(total), breakdown
+
+
+def split_payment(total):
+    """Return (downpayment, balance): half now by GCash, the rest on arrival."""
+    centavos = round(float(total) * 100)
+    down = math.ceil(centavos * DOWNPAYMENT_RATE)  # odd centavo goes to the downpayment
+    return down / 100, (centavos - down) / 100
 
 
 def _as_int(value):

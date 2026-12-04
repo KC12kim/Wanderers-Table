@@ -230,7 +230,7 @@
         <div class="bk-head">
             {{ close_btn("paymentDetailsModal") }}
             <h2 class="bk-title" id="bkPayTitle">Payment</h2>
-            <p class="bk-note">Pay the reservation fee to confirm your table.</p>
+            <p class="bk-note">Pay a 50% downpayment to confirm your table. The rest is paid at the restaurant.</p>
             {{ steps(3) }}
         </div>
         <div class="bk-body">
@@ -243,9 +243,13 @@
             <h3 class="bk-subhead">Price breakdown</h3>
             <div class="bk-breakdown" id="pd_breakdown_list"></div>
 
+            <div class="bk-split">
+                <div><span>Total amount</span><span id="pd_total"></span></div>
+                <div><span>Balance (pay at the restaurant)</span><span id="pd_balance"></span></div>
+            </div>
             <div class="bk-total">
-                <span>Total amount</span>
-                <strong id="pd_total"></strong>
+                <span>Pay now <small>50% downpayment</small></span>
+                <strong id="pd_downpayment"></strong>
             </div>
 
             <h3 class="bk-subhead">Payment method</h3>
@@ -312,12 +316,16 @@
         </div>
         <div class="bk-body">
             <dl class="bk-list">
-                <div><dt>Amount</dt><dd id="pc_amount"></dd></div>
+                <div><dt>Downpayment paid</dt><dd id="pc_amount"></dd></div>
+                <div><dt>Balance at the restaurant</dt><dd id="pc_balance"></dd></div>
                 <div><dt>Submitted on</dt><dd id="pc_date"></dd></div>
                 <div><dt>GCash Ref No.</dt><dd id="pc_trans_id" class="bk-mono"></dd></div>
             </dl>
         </div>
-        <div class="bk-foot">
+        <div class="bk-foot bk-foot--stack">
+            <button type="button" class="bk-btn bk-btn--ghost bk-btn--full receiptBtn">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Download Receipt
+            </button>
             <button type="button" class="bk-btn bk-btn--primary bk-btn--full" id="paymentConfirmedDone">
                 View My Booking <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
             </button>
@@ -348,11 +356,15 @@
                 <div><dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Time</dt><dd><span id="rs_start"></span> – <span id="rs_end"></span></dd></div>
                 <div><dt><i class="fa-solid fa-user-group" aria-hidden="true"></i> Guests</dt><dd id="rs_guests"></dd></div>
                 <div><dt><i class="fa-solid fa-video" aria-hidden="true"></i> Add-ons</dt><dd id="rs_equip"></dd></div>
+                <div><dt><i class="fa-solid fa-wallet" aria-hidden="true"></i> Balance due</dt><dd id="rs_balance"></dd></div>
                 <div><dt><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Status</dt><dd><span id="rs_state" class="bk-state"></span></dd></div>
             </dl>
         </div>
         <div class="bk-foot">
-            <button type="button" class="bk-btn bk-btn--primary bk-btn--full" data-close="reservationSuccessModal">Done</button>
+            <button type="button" class="bk-btn bk-btn--ghost receiptBtn">
+                <i class="fa-solid fa-download" aria-hidden="true"></i> Receipt
+            </button>
+            <button type="button" class="bk-btn bk-btn--primary" data-close="reservationSuccessModal">Done</button>
         </div>
     </div>
 </div>

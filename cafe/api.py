@@ -83,6 +83,13 @@ def get_menu():
 
 # ------------------------------------------------------------ reservations
 
+def with_payment_split(reservation):
+    """Add the downpayment (paid by GCash) and the balance due on arrival."""
+    if reservation is not None:
+        reservation["downpayment"], reservation["balance"] = booking.split_payment(reservation["estimated_price"])
+    return reservation
+
+
 def _validated_reservation():
     """Return (data, None) or (None, error_response)."""
     body = json_body()
@@ -104,9 +111,12 @@ def quote_reservation():
     problem = booking.find_conflict(data, overlapping)
     if problem:
         return error(problem, 409)
+    downpayment, balance = booking.split_payment(data["estimated_price"])
     return jsonify(
         status="ok",
         estimated_price=data["estimated_price"],
+        downpayment=downpayment,
+        balance=balance,
         breakdown=data["breakdown"],
         start_time=data["start_time"],
         end_time=data["end_time"],
@@ -121,7 +131,7 @@ GCASH_REF_RE = re.compile(r"^\d{13}$")
 def create_reservation():
     """Validate, check availability, and save.
 
-    The customer pays by scanning the cafe's GCash QR code and sends the
+    The customer pays a 50% downpayment by scanning the GCash QR code and sends the
     13-digit reference number from their GCash receipt as
     "payment_reference". Staff check it against the cafe's GCash app."""
     data, err = _validated_reservation()
@@ -144,7 +154,7 @@ def create_reservation():
         return error(problem, 409)
 
     saved["breakdown"] = data["breakdown"]
-    response = jsonify(status="created", reservation=saved)
+    response = jsonify(status="created", reservation=with_payment_split(saved))
     response.status_code = 201
     response.headers["Location"] = url_for("api.get_reservation", token=saved["reservation_token"])
     return response
@@ -157,7 +167,7 @@ def list_reservations():
     if view not in (None, "active", "history"):
         return error("view must be 'active' or 'history'.", 400)
     search = (request.args.get("q") or "").strip()[:100] or None
-    return jsonify(repo().list_reservations(view, search)), 200
+    return jsonify([with_payment_split(r) for r in repo().list_reservations(view, search)]), 200
 
 
 @api.get("/reservations/<token>")
@@ -166,7 +176,7 @@ def get_reservation(token):
     reservation = repo().get_reservation(token)
     if reservation is None:
         return error("Reservation not found.", 404)
-    return jsonify(reservation), 200
+    return jsonify(with_payment_split(reservation)), 200
 
 
 @api.patch("/reservations/<token>")
@@ -183,7 +193,7 @@ def update_reservation(token):
         return error("Reservation not found.", 404)
     if problem == "not_active":
         return error("Only ACTIVE reservations can be completed or cancelled.", 409)
-    return jsonify(status="updated", reservation=reservation), 200
+    return jsonify(status="updated", reservation=with_payment_split(reservation)), 200
 
 
 # -------------------------------------------------------------------- auth

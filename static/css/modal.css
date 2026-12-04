@@ -997,3 +997,38 @@ html.bk-locked {
     display: block;
     text-align: center;
 }
+
+/* 50% downpayment: total + balance above the "Pay now" box */
+.bk-split {
+    margin-top: 14px;
+    padding: 4px 16px;
+    border: 1px solid #ece6d8;
+    border-radius: 12px;
+}
+.bk-split > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    font-size: 14px;
+    color: #55635c;
+}
+.bk-split > div + div {
+    border-top: 1px dashed #e3dccb;
+}
+.bk-split > div span:last-child {
+    font-weight: 600;
+    color: var(--wt-ink);
+    white-space: nowrap;
+}
+.bk-total small {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: #6b7a73;
+}
+
+/* Receipt + primary button stacked */
+.bk-foot--stack {
+    flex-direction: column;
+}

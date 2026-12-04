@@ -572,3 +572,20 @@ def test_reorder_menu_categories(client):
     staff = client.application.test_client()
     login(staff, "staff", "staffpass1")
     assert staff.put("/api/menu-categories/order", json={"ids": [1, 2, 3]}).status_code == 403
+
+
+# ---------------- 50% downpayment ----------------
+
+def test_split_payment_halves_total():
+    from cafe.booking import split_payment
+    assert split_payment(400) == (200.0, 200.0)
+    assert split_payment(75) == (37.5, 37.5)
+    assert split_payment(0.05) == (0.03, 0.02)   # odd centavo goes to the downpayment
+
+
+def test_quote_and_booking_include_downpayment(client):
+    q = client.post("/api/reservations/quote", json=reservation()).json
+    assert (q["estimated_price"], q["downpayment"], q["balance"]) == (400, 200, 200)
+    res = client.post("/api/reservations", json=reservation()).json["reservation"]
+    assert (res["downpayment"], res["balance"]) == (200, 200)
+    assert client.get(f"/api/reservations/{res['reservation_token']}").json["downpayment"] == 200

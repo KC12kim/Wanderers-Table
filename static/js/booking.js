@@ -343,7 +343,9 @@
             list.appendChild(row);
         });
         $("pd_total").textContent = peso(currentQuote.estimated_price);
-        $("pd_qr_amount").textContent = peso(currentQuote.estimated_price);
+        $("pd_balance").textContent = peso(currentQuote.balance);
+        $("pd_downpayment").textContent = peso(currentQuote.downpayment);
+        $("pd_qr_amount").textContent = peso(currentQuote.downpayment);
         $("referenceError").textContent = "";
         showModal("paymentDetailsModal");
     });
@@ -396,7 +398,8 @@
 
     function showPaymentConfirmed(reservation) {
         savedReservation = reservation;
-        $("pc_amount").textContent = peso(savedReservation.estimated_price);
+        $("pc_amount").textContent = peso(savedReservation.downpayment);
+        $("pc_balance").textContent = peso(savedReservation.balance);
         $("pc_date").textContent = new Date(savedReservation.created_at).toLocaleString(undefined, {
             weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
         });
@@ -417,6 +420,7 @@
         $("rs_equip").textContent = equipmentText(r);
         $("rs_state").textContent = r.state.charAt(0) + r.state.slice(1).toLowerCase();
         $("rs_state").className = "bk-state bk-state--" + r.state.toLowerCase();
+        $("rs_balance").textContent = peso(r.balance);
         showModal("reservationSuccessModal");
 
         form.reset();
@@ -438,6 +442,134 @@
         setTimeout(() => (label.textContent = "Copy"), 2000);
     });
     $("paymentConfirmedClose").addEventListener("click", showSuccess);
+
+    /* ---------------- downloadable receipt (PNG drawn on a canvas) ---------------- */
+    async function downloadReceipt() {
+        const r = savedReservation;
+        if (!r) return;
+        if (document.fonts && document.fonts.ready) await document.fonts.ready;
+
+        const W = 720, PAD = 56, SCALE = 2;
+        const css = getComputedStyle(document.documentElement);
+        const body = (css.getPropertyValue("--wt-font-body") || "Arial, sans-serif").trim();
+        const display = (css.getPropertyValue("--wt-font-display") || "Georgia, serif").trim();
+        const ink = "#1f3a32", gold = "#9a7632", muted = "#6b7a73", line = "#e3dccb";
+
+        const when = new Date(r.created_at).toLocaleString(undefined, {
+            year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
+        });
+        const details = [
+            ["Name", r.name],
+            ["Email", r.email],
+            ["Contact", r.contact_number],
+            ["Type", r.reservation_type === "event" ? "Event reservation" : "Regular reservation"],
+            ["Date", niceDate(r.date)],
+            ["Time", `${toAMPM(r.start_time)} – ${toAMPM(r.end_time)}`],
+            ["Guests", String(r.number_of_guests)],
+            ["Add-ons", equipmentText(r)],
+        ];
+        const items = (r.breakdown || []).map((b) => [b.label, peso(b.amount)]);
+        const payment = [
+            ["Total amount", peso(r.estimated_price)],
+            ["Downpayment paid (GCash)", peso(r.downpayment)],
+            ["Balance due at the restaurant", peso(r.balance)],
+        ];
+        const H = 330 + (details.length + items.length + payment.length) * 34 + 3 * 70 + 120;
+
+        const canvas = document.createElement("canvas");
+        canvas.width = W * SCALE;
+        canvas.height = H * SCALE;
+        const ctx = canvas.getContext("2d");
+        ctx.scale(SCALE, SCALE);
+        ctx.fillStyle = "#fbf9f4";
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = ink;
+        ctx.fillRect(0, 0, W, 8);
+
+        let y = 70;
+        ctx.textAlign = "center";
+        ctx.fillStyle = gold;
+        ctx.font = `600 13px ${body}`;
+        ctx.fillText("THE", W / 2, y);
+        ctx.fillStyle = ink;
+        ctx.font = `600 38px ${display}`;
+        ctx.fillText("Wanderer's Table", W / 2, (y += 40));
+        ctx.fillStyle = muted;
+        ctx.font = `500 15px ${body}`;
+        ctx.fillText("Reservation Receipt", W / 2, (y += 30));
+
+        // reservation ID box
+        y += 26;
+        ctx.fillStyle = "#f1ece0";
+        ctx.fillRect(PAD, y, W - 2 * PAD, 64);
+        ctx.fillStyle = muted;
+        ctx.font = `600 12px ${body}`;
+        ctx.fillText("RESERVATION ID", W / 2, y + 24);
+        ctx.fillStyle = ink;
+        ctx.font = `700 22px Consolas, "Courier New", monospace`;
+        ctx.fillText(r.reservation_token, W / 2, y + 50);
+        y += 64;
+
+        const rule = () => {
+            ctx.strokeStyle = line;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(PAD, y);
+            ctx.lineTo(W - PAD, y);
+            ctx.stroke();
+        };
+        const heading = (text) => {
+            y += 46;
+            ctx.textAlign = "left";
+            ctx.fillStyle = gold;
+            ctx.font = `600 12px ${body}`;
+            ctx.fillText(text.toUpperCase(), PAD, y);
+            y += 12;
+            rule();
+        };
+        const row = (label, value, strong = false) => {
+            y += 34;
+            ctx.textAlign = "left";
+            ctx.fillStyle = strong ? ink : muted;
+            ctx.font = `${strong ? 600 : 400} 15px ${body}`;
+            ctx.fillText(label, PAD, y);
+            ctx.textAlign = "right";
+            ctx.fillStyle = ink;
+            ctx.font = `${strong ? 700 : 500} 15px ${body}`;
+            let text = String(value);
+            while (ctx.measureText(text).width > W - 2 * PAD - 230 && text.length > 4) text = text.slice(0, -2);
+            ctx.fillText(text === String(value) ? text : text + "…", W - PAD, y);
+        };
+
+        heading("Booking details");
+        details.forEach(([l, v]) => row(l, v));
+        heading("Price breakdown");
+        items.forEach(([l, v]) => row(l, v));
+        heading("Payment");
+        payment.forEach(([l, v], i) => row(l, v, i > 0));
+        row("GCash Ref No.", r.payment_id);
+        row("Submitted on", when);
+
+        y += 50;
+        ctx.textAlign = "center";
+        ctx.fillStyle = muted;
+        ctx.font = `400 13px ${body}`;
+        ctx.fillText("Your downpayment will be checked against our GCash records.", W / 2, y);
+        ctx.fillText("Please show this receipt or your reservation ID when you arrive.", W / 2, (y += 20));
+
+        const link = document.createElement("a");
+        link.download = `receipt-${r.reservation_token}.png`;
+        link.href = canvas.toDataURL("image/png");
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    }
+    document.querySelectorAll(".receiptBtn").forEach((btn) =>
+        btn.addEventListener("click", () => downloadReceipt().catch((err) => {
+            console.error(err);
+            showError("Could not create the receipt. Please take a screenshot instead.", false);
+        }))
+    );
 
     /* init */
     closeAllModals();
