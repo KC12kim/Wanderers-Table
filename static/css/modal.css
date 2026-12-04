@@ -1072,3 +1072,56 @@ html.bk-locked {
 #seatsText {
     margin-top: 10px;
 }
+
+/* Elements hidden with the [hidden] attribute must stay hidden even when
+   their class sets display (e.g. .bk-field, .bk-small) */
+.bk-modal [hidden] {
+    display: none !important;
+}
+.bk-check:has(input:disabled) {
+    cursor: default;
+    opacity: 0.85;
+}
+
+.bk-modal .bk-field-hint {
+    display: block;
+    margin-top: 4px;
+    font-size: 12px;
+    color: #6b7a73;
+}
+
+.bk-badge--pending { background: #fbf0d9; color: #8a6116; }
+
+/* Stacked footer buttons keep their normal height */
+.bk-foot--stack .bk-btn {
+    flex: none;
+}
+
+/* My Booking: make the status stand out */
+.bk-lookup-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b7a73;
+}
+.bk-modal .bk-state--big {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 18px;
+    font-size: 18px;
+    font-weight: 700;
+    border: 1.5px solid currentColor;
+}
+.bk-lookup-status {
+    border: 1.5px solid transparent;
+}
+.bk-lookup-status--pending   { background: #fdf6e7; border-color: #ecd3a0; }
+.bk-lookup-status--confirmed { background: #eef7f1; border-color: #b9dcc6; }
+.bk-lookup-status--completed { background: #eef7f1; border-color: #b9dcc6; }
+.bk-lookup-status--cancelled { background: #fbefef; border-color: #ecc3c3; }
+.bk-lookup-status--pending p   { color: #6e5420; }
+.bk-lookup-status--cancelled p { color: #8a3330; }

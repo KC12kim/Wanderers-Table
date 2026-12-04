@@ -18,22 +18,9 @@ def repo():
     return r
 
 
-class FakeMailer:
-    def __init__(self):
-        self.sent = []  # (to, subject, text)
-
-    def send(self, to, subject, text):
-        self.sent.append((to, subject, text))
-
-
 @pytest.fixture
-def mailer():
-    return FakeMailer()
-
-
-@pytest.fixture
-def app(repo, mailer):
-    return create_app(repo=repo, mailer=mailer, config={"SECRET_KEY": "test-secret", "TESTING": True})
+def app(repo):
+    return create_app(repo=repo, config={"SECRET_KEY": "test-secret", "TESTING": True})
 
 
 @pytest.fixture

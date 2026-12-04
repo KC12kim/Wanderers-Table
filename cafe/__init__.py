@@ -10,7 +10,7 @@ from werkzeug.exceptions import HTTPException
 SITE_THEMES = ("green", "cream")
 
 
-def create_app(repo=None, config=None, mailer=None):
+def create_app(repo=None, config=None):
     load_dotenv()
     app = Flask(__name__, static_folder="../static", template_folder="../templates")
 
@@ -37,12 +37,6 @@ def create_app(repo=None, config=None, mailer=None):
             raise RuntimeError("DATABASE_URL is not set. Use your Supabase connection string.")
         repo = PostgresRepository(database_url)
     app.extensions["repo"] = repo
-
-    if mailer is None:
-        from .mailer import mailer_from_env
-
-        mailer = mailer_from_env()
-    app.extensions["mailer"] = mailer
 
     # Render sits behind a proxy; trust its X-Forwarded-* headers so
     # request.scheme is https and secure cookies work.

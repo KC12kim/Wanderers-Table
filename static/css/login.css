@@ -1,5 +1,5 @@
 /* =========================================================
-   Staff login, forgot password and reset password pages
+   Staff login page
    ========================================================= */
 
 html,
@@ -123,10 +123,6 @@ body {
     backdrop-filter: blur(3px);
 }
 
-.modal.is-open {                   /* reset page: shown straight away */
-    display: flex;
-}
-
 .modal-box,
 .modal-box *,
 .modal-box *::before,
@@ -201,12 +197,6 @@ body {
     height: 52px;
 }
 
-.auth-emblem--icon {
-    background: #f4efe4;
-    color: var(--wt-gold-dark);
-    font-size: 24px;
-}
-
 .admin-title {
     margin: 0;
     font-size: 28px;
@@ -226,13 +216,6 @@ body {
 .auth-field {
     display: block;
     margin-bottom: 16px;
-}
-
-.auth-label-row {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 10px;
 }
 
 .auth-label {
@@ -318,19 +301,6 @@ body {
     color: var(--wt-ink);
 }
 
-.forgot {
-    padding: 2px 0 6px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--wt-gold-dark);
-    text-decoration: none;
-    white-space: nowrap;
-}
-
-.forgot:hover {
-    text-decoration: underline;
-}
-
 /* Error under the fields (log in) */
 .auth-alert {
     display: flex;
@@ -354,32 +324,6 @@ body {
 
 .auth-alert[hidden] {
     display: none;
-}
-
-/* Status message (forgot / reset) */
-.form-message {
-    margin: 0 0 14px;
-    padding: 10px 12px;
-    border-radius: 10px;
-    background: #e3f1e8;
-    color: #2e7d4f;
-    font-size: 14px;
-    line-height: 1.4;
-    text-align: center;
-    overflow-wrap: anywhere;
-}
-
-.form-message:empty {
-    display: none;
-}
-
-.form-message.is-error {
-    background: #f7e4e4;
-    color: #a63434;
-}
-
-#resetMessage {
-    margin: 14px 0 0;
 }
 
 /* Main button */
@@ -419,23 +363,6 @@ body {
     text-align: center;
     font-size: 13px;
     color: #6b7a73;
-}
-
-.back-link {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 16px;
-    padding: 6px 0;
-    font-size: 14px;
-    font-weight: 500;
-    color: var(--wt-ink);
-    text-decoration: none;
-}
-
-.back-link:hover {
-    text-decoration: underline;
 }
 
 /* ---------- Phones ---------- */

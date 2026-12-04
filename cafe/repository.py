@@ -249,57 +249,6 @@ class PostgresRepository:
         with self.pool.connection() as conn:
             conn.execute(f"update users set {field} = %s where id = %s", [value, user_id])
 
-    # --------------------------------------------------- password resets
-
-    def create_password_reset(self, user_id, token_hash, lifetime_minutes, cooldown_seconds):
-        """Store a reset token (its hash). Returns False without storing it if
-        one was already issued for this user in the last ``cooldown_seconds``."""
-        with self.pool.connection() as conn:
-            with conn.transaction():
-                conn.execute("select 1 from users where id = %s for update", [user_id])
-                recent = conn.execute(
-                    """select 1 from password_resets
-                       where user_id = %s and created_at > now() - make_interval(secs => %s)""",
-                    [user_id, cooldown_seconds],
-                ).fetchone()
-                if recent:
-                    return False
-                conn.execute(
-                    """insert into password_resets (user_id, token_hash, expires_at)
-                       values (%s, %s, now() + make_interval(mins => %s))""",
-                    [user_id, token_hash, lifetime_minutes],
-                )
-        return True
-
-    def get_password_reset_user(self, token_hash):
-        """The username a valid (unused, unexpired) reset token belongs to, or None."""
-        with self.pool.connection() as conn:
-            row = conn.execute(
-                """select u.username from password_resets r join users u on u.id = r.user_id
-                   where r.token_hash = %s and r.used_at is null and r.expires_at > now() and u.active""",
-                [token_hash],
-            ).fetchone()
-        return row["username"] if row else None
-
-    def use_password_reset(self, token_hash, password_hash):
-        """Set a new password with a valid reset token. Every outstanding token
-        for that user is used up. Returns False if the token is not valid."""
-        with self.pool.connection() as conn:
-            with conn.transaction():
-                row = conn.execute(
-                    """select r.user_id from password_resets r join users u on u.id = r.user_id
-                       where r.token_hash = %s and r.used_at is null and r.expires_at > now() and u.active
-                       for update of r""",
-                    [token_hash],
-                ).fetchone()
-                if row is None:
-                    return False
-                conn.execute("update users set password_hash = %s where id = %s",
-                             [password_hash, row["user_id"]])
-                conn.execute("update password_resets set used_at = now() where user_id = %s and used_at is null",
-                             [row["user_id"]])
-        return True
-
     # -------------------------------------------------------------- menu
 
     MENU_COLUMNS = """

@@ -7,7 +7,8 @@ The restaurant is open 10:00 AM - 11:00 PM, so valid offsets run from 0 (10:00 A
 to 780 (11:00 PM).
 
 The restaurant has 10 tables. Each table comes with 4 chairs and can take up to
-2 more (6 max) for a fee. Regular bookings take 1-2 tables and share the room;
+2 more (6 max) for a fee. Guests beyond the included chairs are given
+additional chairs automatically (and charged for them). Regular bookings take 1-2 tables and share the room;
 an event books the whole restaurant.
 """
 
@@ -25,7 +26,7 @@ TOTAL_TABLES = 10                          # tables in the restaurant
 MAX_TABLES = {"regular": 2, "event": 10}   # tables one booking can take
 INCLUDED_CHAIRS = 4                        # chairs that come with each table
 MAX_CHAIRS_PER_TABLE = 6                   # so up to 2 additional chairs per table
-EVENT_MAX_GUESTS = 50                      # pax limit for a whole-restaurant event
+EVENT_MAX_GUESTS = 60                      # pax limit for a whole-restaurant event
 EVENT_MIN_DAYS_AHEAD = 7                   # events must be booked a week ahead
 
 # Start times and lengths go in steps of SLOT_MINUTES, and guests may stay up to
@@ -200,10 +201,13 @@ def validate_reservation(payload, now=None):
         errors["number_of_guests"] = "Guests must be a whole number, at least 1."
     elif rtype == "event" and guests > EVENT_MAX_GUESTS:
         errors["number_of_guests"] = f"Events are limited to {EVENT_MAX_GUESTS} guests."
-    elif tables is not None and extra_chairs is not None and guests > tables * INCLUDED_CHAIRS + extra_chairs:
-        seats = tables * INCLUDED_CHAIRS + extra_chairs
-        errors["number_of_guests"] = (f"{guests} guests need more seats than the {seats} booked. "
-                                      "Add chairs or tables.")
+    elif tables is not None and extra_chairs is not None:
+        # Guests beyond the included chairs get additional chairs automatically.
+        extra_chairs = max(extra_chairs, guests - tables * INCLUDED_CHAIRS)
+        if guests > tables * MAX_CHAIRS_PER_TABLE:
+            errors["number_of_guests"] = (
+                f"{tables} table(s) seat at most {tables * MAX_CHAIRS_PER_TABLE} guests "
+                f"({MAX_CHAIRS_PER_TABLE} chairs per table). Please add tables.")
 
     occasion = payload.get("occasion") or None
     if occasion is not None and occasion not in OCCASIONS:

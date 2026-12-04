@@ -71,13 +71,13 @@ def test_regular_takes_one_or_two_tables():
         assert "tables" in exc.value.errors
 
 
-def test_event_takes_up_to_ten_tables_and_fifty_guests():
-    assert validate_reservation(event_payload(tables=10, extra_chairs=10, number_of_guests=50), now=NOW)
+def test_event_takes_up_to_ten_tables_and_sixty_guests():
+    assert validate_reservation(event_payload(tables=10, extra_chairs=20, number_of_guests=60), now=NOW)
     with pytest.raises(BookingError) as exc:
         validate_reservation(event_payload(tables=11), now=NOW)
     assert "tables" in exc.value.errors
     with pytest.raises(BookingError) as exc:
-        validate_reservation(event_payload(tables=10, extra_chairs=20, number_of_guests=51), now=NOW)
+        validate_reservation(event_payload(tables=10, extra_chairs=20, number_of_guests=61), now=NOW)
     assert "number_of_guests" in exc.value.errors
 
 
@@ -88,12 +88,19 @@ def test_up_to_two_additional_chairs_per_table():
     assert "extra_chairs" in exc.value.errors
 
 
-def test_guests_must_fit_the_seats():
-    assert validate_reservation(payload(tables=1, number_of_guests=4), now=NOW)
+def test_extra_guests_get_additional_chairs_automatically():
+    data = validate_reservation(event_payload(tables=10, extra_chairs=0, number_of_guests=60), now=NOW)
+    assert data["extra_chairs"] == 20                                # 60 guests - 40 included chairs
+    assert data["estimated_price"] == 10 * 200 + 10 * 2 * 100 + 20 * 50
+    assert validate_reservation(payload(tables=1, number_of_guests=5), now=NOW)["extra_chairs"] == 1
+    # asking for more chairs than needed is fine; fewer is topped up
+    assert validate_reservation(payload(tables=2, extra_chairs=3, number_of_guests=4), now=NOW)["extra_chairs"] == 3
+
+
+def test_guests_cannot_exceed_six_per_table():
     with pytest.raises(BookingError) as exc:
-        validate_reservation(payload(tables=1, number_of_guests=5), now=NOW)
-    assert "number_of_guests" in exc.value.errors
-    assert validate_reservation(payload(tables=1, extra_chairs=1, number_of_guests=5), now=NOW)
+        validate_reservation(payload(tables=1, number_of_guests=7), now=NOW)
+    assert "number_of_guests" in exc.value.errors and "add tables" in exc.value.errors["number_of_guests"]
 
 
 # ---------------- times ----------------
@@ -182,7 +189,7 @@ def test_too_far_ahead_rejected():
     ("contact_number", "0917123456"),
     ("contact_number", "08171234567"),
     ("number_of_guests", 0),
-    ("number_of_guests", 5),
+    ("number_of_guests", 7),
     ("number_of_guests", True),
     ("tables", True),
     ("extra_chairs", -1),

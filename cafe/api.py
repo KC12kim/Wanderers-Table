@@ -8,7 +8,6 @@ Status codes used:
   413 Payload Too Large (image upload), 503 (database down).
 """
 
-import hashlib
 import re
 import secrets
 
@@ -23,8 +22,6 @@ api = Blueprint("api", __name__, url_prefix="/api")
 USERNAME_RE = re.compile(r"^[A-Za-z0-9_.-]{3,30}$")
 MIN_PASSWORD = 8
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-RESET_LINK_MINUTES = 30
-RESET_COOLDOWN_SECONDS = 60
 
 
 def error(message, code, **extra):
@@ -55,10 +52,6 @@ def validate_email(email):
     if not isinstance(email, str) or len(email.strip()) > 254 or not EMAIL_RE.match(email.strip()):
         return "Enter a valid email address."
     return None
-
-
-def hash_reset_token(token):
-    return hashlib.sha256(token.encode()).hexdigest()
 
 
 # ------------------------------------------------------------------ health
@@ -326,59 +319,6 @@ def update_me():
         return error("field must be 'username', 'name', 'email', or 'password'.", 400)
 
     return jsonify(status="updated", user=public_user(repo().get_user(user["id"]))), 200
-
-
-@api.post("/auth/forgot-password")
-def forgot_password():
-    """Email a one-time password reset link: {"email": ...}
-
-    Always answers the same way, so it can't be used to find out which
-    email addresses have accounts."""
-    body = json_body()
-    if body is None:
-        return error("Request body must be a JSON object.", 400)
-    email = body.get("email")
-    problem = validate_email(email)
-    if problem:
-        return error(problem, 400)
-
-    user = repo().get_user_by_email(email.strip())
-    if user is not None and user.get("active", True):
-        token = secrets.token_urlsafe(32)
-        if repo().create_password_reset(user["id"], hash_reset_token(token),
-                                        RESET_LINK_MINUTES, RESET_COOLDOWN_SECONDS):
-            link = url_for("pages.reset_password", token=token, _external=True)
-            current_app.extensions["mailer"].send(
-                user["email"],
-                "Reset your password - The Wanderer's Table",
-                f"Hi {user['name']},\n\n"
-                f"Someone asked to reset the password for your admin account ({user['username']}).\n"
-                f"Open this link to choose a new password:\n\n{link}\n\n"
-                f"The link works once and expires in {RESET_LINK_MINUTES} minutes.\n"
-                "If you didn't ask for this, you can ignore this email; your password stays the same.\n\n"
-                "- The Wanderer's Table",
-            )
-    return jsonify(status="ok", message=(
-        "If an admin account uses that email, a password reset link has been sent. "
-        f"It expires in {RESET_LINK_MINUTES} minutes.")), 200
-
-
-@api.post("/auth/reset-password")
-def reset_password():
-    """Set a new password with the token from the emailed link: {"token": ..., "password": ...}"""
-    body = json_body()
-    if body is None:
-        return error("Request body must be a JSON object.", 400)
-    token, password = body.get("token"), body.get("password")
-    if not isinstance(token, str) or not token:
-        return error("Reset token is required.", 400)
-    problem = validate_password(password)
-    if problem:
-        return error(problem, 400)
-    if not repo().use_password_reset(hash_reset_token(token), generate_password_hash(password)):
-        return error("This reset link is invalid or has expired. Please request a new one.", 400)
-    session.clear()
-    return jsonify(status="updated", redirect=url_for("pages.login")), 200
 
 
 # ------------------------------------------------------- menu items (admin)

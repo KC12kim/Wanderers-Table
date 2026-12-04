@@ -424,7 +424,7 @@ def test_add_item_needs_existing_category(client):
     assert r.status_code == 400 and "category" in r.json["errors"]
 
 
-# ---------------- email + forgot password ----------------
+# ---------------- email ----------------
 
 def test_update_own_email(client, repo):
     repo.create_user("other", "Other Admin", generate_password_hash("otherpass1"), "admin", "other@example.com")
@@ -433,61 +433,6 @@ def test_update_own_email(client, repo):
     assert client.patch("/api/auth/me", json={"field": "email", "value": "Other@example.com"}).status_code == 409
     r = client.patch("/api/auth/me", json={"field": "email", "value": "boss@example.com"})
     assert r.status_code == 200 and r.json["user"]["email"] == "boss@example.com"
-
-
-def _reset_token(mailer):
-    import re
-    text = mailer.sent[-1][2]
-    return re.search(r"/reset-password\?token=([\w-]+)", text).group(1)
-
-
-def test_forgot_password_full_flow(client, mailer):
-    assert client.post("/api/auth/forgot-password", json={"email": "not-an-email"}).status_code == 400
-    assert client.post("/api/auth/forgot-password", data="x").status_code == 400
-
-    # unknown email: same answer, nothing sent
-    unknown = client.post("/api/auth/forgot-password", json={"email": "nobody@example.com"})
-    assert unknown.status_code == 200 and mailer.sent == []
-
-    r = client.post("/api/auth/forgot-password", json={"email": "Admin@Example.com"})
-    assert r.status_code == 200 and r.json["message"] == unknown.json["message"]
-    assert len(mailer.sent) == 1 and mailer.sent[0][0] == "admin@example.com"
-    token = _reset_token(mailer)
-
-    # asking again right away doesn't send another email
-    client.post("/api/auth/forgot-password", json={"email": "admin@example.com"})
-    assert len(mailer.sent) == 1
-
-    page = client.get(f"/reset-password?token={token}")
-    assert page.status_code == 200 and b"admin" in page.data and b'id="resetForm"' in page.data
-    assert page.headers["Referrer-Policy"] == "no-referrer"
-    assert b"invalid or has expired" in client.get("/reset-password?token=wrong").data
-
-    assert client.post("/api/auth/reset-password", json={"token": token, "password": "short"}).status_code == 400
-    assert client.post("/api/auth/reset-password", json={"token": "wrong", "password": "brandnew123"}).status_code == 400
-    assert client.post("/api/auth/reset-password", json={"token": token, "password": "brandnew123"}).status_code == 200
-
-    # the link works only once
-    assert client.post("/api/auth/reset-password", json={"token": token, "password": "another123"}).status_code == 400
-    assert b"invalid or has expired" in client.get(f"/reset-password?token={token}").data
-
-    assert login(client, "admin", "adminpass1").status_code == 401
-    assert login(client, "admin", "brandnew123").status_code == 200
-
-
-def test_reset_link_expires(client, repo, mailer):
-    from datetime import datetime, timedelta, timezone
-    client.post("/api/auth/forgot-password", json={"email": "admin@example.com"})
-    token = _reset_token(mailer)
-    repo.resets[-1]["expires_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
-    assert client.post("/api/auth/reset-password", json={"token": token, "password": "brandnew123"}).status_code == 400
-
-
-def test_deactivated_account_gets_no_reset_link(client, repo, mailer):
-    repo.users[1]["active"] = False
-    client.post("/api/auth/forgot-password", json={"email": "admin@example.com"})
-    assert mailer.sent == []
-
 
 
 def test_rename_menu_category(client):

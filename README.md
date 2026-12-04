@@ -22,11 +22,13 @@ Browser ──HTTPS──▶ Render (Flask app) ──SQL over TLS──▶ Supa
 ## Pricing rules
 
 The restaurant has **10 tables**. Each table comes with 4 chairs and can take up to 2 more (6 max).
+If there are more guests than included chairs, the additional chairs are added (and charged)
+automatically, e.g. an event for 60 guests at 10 tables = 40 included + 20 additional chairs.
 
 | | Regular | Event (whole restaurant) |
 |---|---|---|
 | Tables | 1–2 per booking (10 in use at once, max) | 1–10 |
-| Guests | up to the seats booked | up to 50 |
+| Guests | up to 6 per table | up to 60 (10 tables × 6) |
 | Length | 30 min – 2 hours, in 30-minute steps | 1 – 6 hours, in 1-hour steps |
 | Start times | every 30 minutes | on the hour |
 | Booking ahead | any time | at least 1 week |
@@ -67,8 +69,6 @@ All request and response bodies are JSON.
 | POST | `/api/auth/login` | anyone | 200 | 400, 401 |
 | POST | `/api/auth/logout` | anyone | 200 | |
 | GET / PATCH | `/api/auth/me` | admin | 200 | 400, 401, 409 |
-| POST | `/api/auth/forgot-password` `{"email"}` | anyone | 200 (same reply whether or not the email exists) | 400 |
-| POST | `/api/auth/reset-password` `{"token", "password"}` | anyone with an emailed link | 200 | 400 |
 
 Example `POST /api/reservations` body:
 
@@ -181,32 +181,14 @@ render.yaml             Render blueprint
 
 ---
 
-## Forgot password (email)
+## Forgotten admin password
 
-The admin account has an email address. On the login page, **Forgot password?** emails a link
-that lets the person choose a new password. Links work once and expire after 30 minutes.
+There is no "Forgot password" email. To reset an admin password, run this from the project
+folder (with `.env` filled in), then enter the new password when asked:
 
-**Option A: Brevo (recommended, works on Render's free plan).** Create a free account at
-<https://www.brevo.com>, verify a sender email under *Senders, Domains & Dedicated IPs → Senders*,
-create an API key under *SMTP & API → API Keys*, then set:
-
-| Variable | Example |
-|---|---|
-| `BREVO_API_KEY` | `xkeysib-...` |
-| `MAIL_FROM` | `The Wanderer's Table <yourrestaurant@gmail.com>` (must be the verified sender) |
-
-**Option B: SMTP** (used when `BREVO_API_KEY` is not set). Set these environment variables
-(in `.env` locally, and in Render → Environment):
-
-| Variable | Example |
-|---|---|
-| `SMTP_HOST` | `smtp.gmail.com` |
-| `SMTP_PORT` | `587` |
-| `SMTP_USERNAME` | `yourrestaurant@gmail.com` |
-| `SMTP_PASSWORD` | a Gmail **App Password** (Google Account → Security → 2-Step Verification → App passwords) |
-| `MAIL_FROM` | `The Wanderer's Table <yourrestaurant@gmail.com>` |
-
-If neither `BREVO_API_KEY` nor `SMTP_HOST` is set, no email is sent and the reset link is printed in the server log instead.
+```
+python scripts/reset_password.py <username>
+```
 
 ---
 

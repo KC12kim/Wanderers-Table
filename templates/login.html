@@ -40,10 +40,7 @@
                     </span>
                 </label>
                 <label class="auth-field">
-                    <span class="auth-label-row">
-                        <span class="auth-label">Password</span>
-                        <a href="#" class="forgot" id="openForgot">Forgot password?</a>
-                    </span>
+                    <span class="auth-label">Password</span>
                     <span class="input-group">
                         <i class="icon fa-solid fa-lock" aria-hidden="true"></i>
                         <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
@@ -53,32 +50,7 @@
                 <p class="auth-alert" id="errorMessage" role="alert" hidden></p>
                 <button type="submit" class="submit-btn">Log In</button>
             </form>
-            <p class="auth-foot">Admin only. Forgot your password? Use the link above.</p>
-        </div>
-    </div>
-
-    <!-- FORGOT PASSWORD -->
-    <div id="forgotModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
-        <div class="modal-box">
-            <button type="button" class="close" id="closeForgot" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-            <header class="auth-head">
-                <span class="auth-emblem auth-emblem--icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
-                <h2 class="admin-title" id="forgotTitle">Forgot Password</h2>
-                <p class="modal-note">Enter the email on your admin account. We’ll send you a link to choose a new password.</p>
-            </header>
-
-            <form id="forgotForm">
-                <label class="auth-field">
-                    <span class="auth-label">Email</span>
-                    <span class="input-group">
-                        <i class="icon fa-solid fa-envelope" aria-hidden="true"></i>
-                        <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
-                    </span>
-                </label>
-                <p class="form-message" id="forgotMessage" role="status" aria-live="polite"></p>
-                <button type="submit" class="submit-btn">Send Reset Link</button>
-            </form>
-            <a href="#" class="back-link" id="backToLogin"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to log in</a>
+            <p class="auth-foot">Admin only.</p>
         </div>
     </div>
 

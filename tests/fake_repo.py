@@ -1,7 +1,7 @@
 """In-memory stand-in for PostgresRepository, used only by the tests."""
 
 import copy
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
 PUBLIC_RES_FIELDS = (
     "reservation_token", "reservation_type", "name", "email", "contact_number",
@@ -23,7 +23,6 @@ class FakeRepository:
         self.categories = [{"id": 1, "name": "Coffee", "sort_order": 1},
                            {"id": 2, "name": "Pastries", "sort_order": 2}]
         self._next_user_id = 1
-        self.resets = []  # {"user_id", "token_hash", "expires_at", "used", "created_at"}
 
     def ping(self):
         return True
@@ -113,40 +112,6 @@ class FakeRepository:
         self.users[uid] = {"id": uid, "username": username, "name": name, "email": email,
                            "password_hash": password_hash, "role": role, "active": True}
         return {"id": uid, "username": username, "name": name, "email": email, "role": role}
-
-    # password resets
-    def _now(self):
-        return datetime.now(timezone.utc)
-
-    def _valid_reset(self, token_hash):
-        for r in self.resets:
-            if (r["token_hash"] == token_hash and not r["used"] and r["expires_at"] > self._now()
-                    and self.users[r["user_id"]]["active"]):
-                return r
-        return None
-
-    def create_password_reset(self, user_id, token_hash, lifetime_minutes, cooldown_seconds):
-        cutoff = self._now() - timedelta(seconds=cooldown_seconds)
-        if any(r["user_id"] == user_id and r["created_at"] > cutoff for r in self.resets):
-            return False
-        self.resets.append({"user_id": user_id, "token_hash": token_hash, "used": False,
-                            "created_at": self._now(),
-                            "expires_at": self._now() + timedelta(minutes=lifetime_minutes)})
-        return True
-
-    def get_password_reset_user(self, token_hash):
-        r = self._valid_reset(token_hash)
-        return self.users[r["user_id"]]["username"] if r else None
-
-    def use_password_reset(self, token_hash, password_hash):
-        r = self._valid_reset(token_hash)
-        if r is None:
-            return False
-        self.users[r["user_id"]]["password_hash"] = password_hash
-        for other in self.resets:
-            if other["user_id"] == r["user_id"]:
-                other["used"] = True
-        return True
 
     def update_user_field(self, user_id, field, value):
         self.users[user_id][field] = value

@@ -21,7 +21,7 @@
     const SLOT_MINUTES = { regular: 30, event: 60 };  // start-time step, length step, overtime allowance
     const INCLUDED_CHAIRS = 4;
     const EXTRA_CHAIRS_PER_TABLE = 2;
-    const EVENT_MAX_GUESTS = 50;
+    const EVENT_MAX_GUESTS = 60;
     const EVENT_MIN_DAYS_AHEAD = 7;
 
     const $ = (id) => document.getElementById(id);
@@ -150,16 +150,21 @@
 
     /* ---------------- business-rule preview ---------------- */
     const tableCount = () => parseInt(tablesInput.value, 10) || 1;
-    const extraChairCount = () => (addChairs.checked ? parseInt(chairsInput.value, 10) || 0 : 0);
+    const guestCount = () => parseInt(guestsInput.value, 10) || 0;
+    // Chairs the guests need beyond the 4 included per table (added automatically).
+    const neededChairs = () => Math.max(0, guestCount() - tableCount() * INCLUDED_CHAIRS);
+    const extraChairCount = () =>
+        Math.max(neededChairs(), addChairs.checked ? parseInt(chairsInput.value, 10) || 0 : 0);
 
     function previewPrice() {
-        // Show a fee only once the customer has picked when they're coming.
-        if (!dateInput.value || !startInput.value || !hoursInput.value) {
+        // The fee depends on tables, guests (chairs) and length, so show it as
+        // soon as the guests are entered; date and start time don't change it.
+        if (!(guestCount() >= 1)) {
             priceText.textContent = peso(0);
             return;
         }
         const tables = tableCount();
-        const hours = parseFloat(hoursInput.value);
+        const hours = parseFloat(hoursInput.value) || 0;     // no length chosen yet = 0 hours
         const total = RATES.table * tables + RATES.tableHourly * tables * hours + RATES.extraChair * extraChairCount();
         priceText.textContent = peso(total);
     }
@@ -172,19 +177,76 @@
         const minutes = h * 60 + m + Math.round(parseFloat(hoursInput.value) * 60);
         endInput.value = toAMPM(`${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`);
     }
+    // Chairs the customer picked themselves (null = none). Chairs added only
+    // because of the guest count follow the guests up and down.
+    let chosenChairs = null;
     function refreshSeats() {
         const tables = tableCount();
         const maxExtra = tables * EXTRA_CHAIRS_PER_TABLE;
+        const needed = Math.min(neededChairs(), maxExtra);
         chairsInput.max = maxExtra;
+        chairsInput.min = Math.max(1, needed);
         if (parseInt(chairsInput.value, 10) > maxExtra) chairsInput.value = maxExtra;
+        // Chairs = what the guests need, or more if the customer asked for more.
+        const chairs = Math.min(Math.max(needed, chosenChairs || 0), maxExtra);
+        addChairs.checked = chairs > 0 || (chosenChairs !== null && addChairs.checked);
+        const typed = parseInt(chairsInput.value, 10) || 0;
+        // don't overwrite the number while the customer is typing it (unless it's below what's needed)
+        if (chairs > 0 && (document.activeElement !== chairsInput || typed < needed)) chairsInput.value = chairs;
+        addChairs.disabled = needed > 0;
         $("chairCountField").hidden = !addChairs.checked;
         const extra = extraChairCount();
         $("seatsText").textContent = `Seats: ${tables * INCLUDED_CHAIRS + extra} ` +
-            `(${INCLUDED_CHAIRS} per table${extra ? `, +${extra} added` : ""}). Each table holds up to 6 chairs.`;
-        guestsInput.max = typeInput.value === "event"
-            ? EVENT_MAX_GUESTS : tables * (INCLUDED_CHAIRS + EXTRA_CHAIRS_PER_TABLE);
+            `(${tables * INCLUDED_CHAIRS} included${extra ? ` + ${extra} additional` : ""}). Each table holds up to 6 chairs.` +
+            (needed > 0 ? ` ${needed} additional chair${needed === 1 ? " was" : "s were"} added for your ${guestCount()} guests.` : "");
+        $("guestsHint").textContent = `1–${maxGuests()} guests` +
+            (typeInput.value === "event" ? " for an event." : ` (${plural(MAX_TABLES.regular, "table")} max).`);
         document.querySelectorAll(".overtimeNote").forEach((el) => (el.textContent = overtimeText(typeInput.value, tables)));
     }
+    /* Guests and chairs accept digits only, within the allowed range.
+       Too many guests for the chosen tables is reported on submit ("Please add tables"). */
+    const seatsPerTable = INCLUDED_CHAIRS + EXTRA_CHAIRS_PER_TABLE;
+    function maxGuests() {
+        const type = typeInput.value;
+        return type === "event" ? Math.min(EVENT_MAX_GUESTS, MAX_TABLES.event * seatsPerTable)
+                                : MAX_TABLES.regular * seatsPerTable;
+    }
+    function digitsOnly(input) {
+        const clean = input.value.replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+        if (clean !== input.value) input.value = clean;
+        return clean === "" ? null : parseInt(clean, 10);
+    }
+    function limitGuests() {
+        const guests = digitsOnly(guestsInput);
+        if (guests === null) return;                 // still typing; checked on blur / submit
+        const most = maxGuests();
+        if (guests > most) guestsInput.value = most;
+    }
+    guestsInput.addEventListener("input", limitGuests);
+    guestsInput.addEventListener("blur", () => {
+        if (!(parseInt(guestsInput.value, 10) >= 1)) guestsInput.value = 1;
+        refreshPreview();
+    });
+    addChairs.addEventListener("change", () => {
+        chosenChairs = addChairs.checked ? Math.max(1, parseInt(chairsInput.value, 10) || 1) : null;
+    });
+    function rememberChosenChairs() {
+        const chairs = parseInt(chairsInput.value, 10) || 0;
+        if (chairs > 0) chosenChairs = chairs > neededChairs() ? chairs : null;  // only extras beyond what's needed
+    }
+    chairsInput.addEventListener("input", rememberChosenChairs);
+    chairsInput.addEventListener("change", rememberChosenChairs);
+    chairsInput.addEventListener("input", () => {
+        const chairs = digitsOnly(chairsInput);
+        const most = tableCount() * EXTRA_CHAIRS_PER_TABLE;
+        if (chairs !== null && chairs > most) chairsInput.value = most;
+    });
+    chairsInput.addEventListener("blur", () => {
+        const least = Math.max(1, neededChairs());
+        if (!(parseInt(chairsInput.value, 10) >= least)) chairsInput.value = Math.min(least, tableCount() * EXTRA_CHAIRS_PER_TABLE);
+        refreshPreview();
+    });
+
     function refreshPreview() {
         refreshSeats();
         previewEndTime();
@@ -208,9 +270,9 @@
             starts.push([hhmm, toAMPM(hhmm)]);
         }
         fillSelect(startInput, starts, startInput.value);
-        const lengths = [];
+        const lengths = [["", "0 hours"]];
         for (let h = step / 60; h <= MAX_HOURS[type]; h += step / 60) lengths.push([h, hoursLabel(h)]);
-        fillSelect(hoursInput, lengths, hoursInput.value || 1);
+        fillSelect(hoursInput, lengths, hoursInput.value);
     }
     function isoDate(d) {
         return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -238,6 +300,7 @@
             : `1–${MAX_TABLES.regular} tables, ${MAX_HOURS.regular} hours max. ` +
               `PHP ${RATES.table} per table + PHP ${RATES.tableHourly} per table per hour.`;
         fillChoices(type);
+        limitGuests();
         setDateLimit(type);
         refreshPreview();
     }
@@ -272,20 +335,22 @@
             fail("date", type === "event" ? "Events must be booked at least 1 week in advance." : "Please pick a future date.");
         }
 
-        if (addChairs.checked && !(extra >= 1 && extra <= tables * EXTRA_CHAIRS_PER_TABLE)) {
+        const tooManyGuests = guests > tables * (INCLUDED_CHAIRS + EXTRA_CHAIRS_PER_TABLE);
+        if (addChairs.checked && !tooManyGuests && !(extra >= 1 && extra <= tables * EXTRA_CHAIRS_PER_TABLE)) {
             fail("extra_chairs", `Add 1 to ${tables * EXTRA_CHAIRS_PER_TABLE} chairs (up to 2 per table).`);
         }
         if (!(guests >= 1)) {
             fail("number_of_guests", "Enter the number of guests.");
         } else if (type === "event" && guests > EVENT_MAX_GUESTS) {
             fail("number_of_guests", `Events are limited to ${EVENT_MAX_GUESTS} guests.`);
-        } else if (guests > tables * INCLUDED_CHAIRS + extra) {
-            fail("number_of_guests", `${guests} guests need more than ${tables * INCLUDED_CHAIRS + extra} seats. Add chairs or tables.`);
+        } else if (guests > tables * (INCLUDED_CHAIRS + EXTRA_CHAIRS_PER_TABLE)) {
+            fail("number_of_guests", `${plural(tables, "table")} seat at most ${tables * (INCLUDED_CHAIRS + EXTRA_CHAIRS_PER_TABLE)} guests (6 chairs per table). Please add tables.`);
         }
 
+        if (!hoursInput.value) fail("hours", "Please choose how long you'll stay.");
         if (!startInput.value) {
             fail("start_time", "Please choose a start time.");
-        } else {
+        } else if (hoursInput.value) {
             const [h, m] = startInput.value.split(":").map(Number);
             const offset = h * 60 + m - OPEN_MINUTE;
             if (offset + parseFloat(hoursInput.value) * 60 > CLOSE_OFFSET) {
@@ -305,6 +370,14 @@
         el.addEventListener("change", refreshPreview);
     });
 
+    // Clear a field's old error message as soon as the customer changes it.
+    [[dateInput, ["date"]], [startInput, ["start_time", "hours"]], [hoursInput, ["hours"]],
+     [tablesInput, ["tables", "number_of_guests"]], [guestsInput, ["number_of_guests"]],
+     [addChairs, ["extra_chairs", "number_of_guests"]], [chairsInput, ["extra_chairs", "number_of_guests"]],
+     [emailInput, ["email"]]].forEach(([el, fields]) =>
+        el.addEventListener("change", () => fields.forEach((f) => setFieldError(f, "")))
+    );
+
     /* ---------------- API ---------------- */
     function buildPayload() {
         return {
@@ -320,6 +393,26 @@
             tables: tableCount(),
             extra_chairs: extraChairCount(),
         };
+    }
+
+    /* Price breakdown rows (from the server quote): label + detail, amount */
+    function renderBreakdown(list, breakdown) {
+        if (!list) return;
+        list.replaceChildren(...(breakdown || []).map((item) => {
+            const row = document.createElement("div");
+            row.className = "pay-row";
+            const text = document.createElement("span");
+            const label = document.createElement("strong");
+            label.textContent = item.label;
+            const detail = document.createElement("small");
+            detail.textContent = item.detail.replace(/Php /g, "PHP ");
+            text.append(label, detail);
+            const value = document.createElement("span");
+            value.className = "pay-amount";
+            value.textContent = peso(item.amount);
+            row.append(text, value);
+            return row;
+        }));
     }
 
     async function postJSON(url, body) {
@@ -374,6 +467,7 @@
             $("sumStart").textContent = toAMPM(data.start_time);
             $("sumEnd").textContent = toAMPM(data.end_time);
             $("sumEquip").textContent = tablesText(payload);
+            renderBreakdown($("sumBreakdown"), data.breakdown);
             $("sumPrice").textContent = peso(data.estimated_price);
             priceText.textContent = peso(data.estimated_price);
             showModal("summaryModal");
@@ -393,23 +487,7 @@
         $("pd_guests").textContent = currentPayload.number_of_guests;
         $("pd_hours").textContent = currentQuote.hours;
 
-        const list = $("pd_breakdown_list");
-        list.replaceChildren();
-        currentQuote.breakdown.forEach((item) => {
-            const row = document.createElement("div");
-            row.className = "pay-row";
-            const text = document.createElement("span");
-            const label = document.createElement("strong");
-            label.textContent = item.label;
-            const detail = document.createElement("small");
-            detail.textContent = item.detail.replace(/Php /g, "PHP ");
-            text.append(label, detail);
-            const value = document.createElement("span");
-            value.className = "pay-amount";
-            value.textContent = peso(item.amount);
-            row.append(text, value);
-            list.appendChild(row);
-        });
+        renderBreakdown($("pd_breakdown_list"), currentQuote.breakdown);
         $("pd_total").textContent = peso(currentQuote.estimated_price);
         $("pd_balance").textContent = peso(currentQuote.balance);
         $("pd_downpayment").textContent = peso(currentQuote.downpayment);
@@ -427,8 +505,25 @@
     if ($("gcashQrImg").complete && $("gcashQrImg").naturalWidth === 0) showQrPlaceholder();
 
     const referenceInput = $("payment_reference");
-    const cleanReference = () => referenceInput.value.replace(/\s+/g, "");
-    referenceInput.addEventListener("input", () => ($("referenceError").textContent = ""));
+    const cleanReference = () => referenceInput.value.replace(/\D/g, "");
+    // GCash Ref No. is 13 digits, shown as "1234 567 890123" while typing.
+    function formatReference(digits) {
+        return [digits.slice(0, 4), digits.slice(4, 7), digits.slice(7, 13)].filter(Boolean).join(" ");
+    }
+    referenceInput.addEventListener("input", () => {
+        $("referenceError").textContent = "";
+        const caret = referenceInput.selectionStart;
+        const digitsBeforeCaret = referenceInput.value.slice(0, caret).replace(/\D/g, "").length;
+        const formatted = formatReference(cleanReference().slice(0, 13));
+        if (formatted === referenceInput.value) return;
+        referenceInput.value = formatted;
+        // keep the cursor after the same digit it was after
+        let pos = 0;
+        for (let seen = 0; pos < formatted.length && seen < digitsBeforeCaret; pos++) {
+            if (/\d/.test(formatted[pos])) seen++;
+        }
+        referenceInput.setSelectionRange(pos, pos);
+    });
 
     /* Step 3: customer paid by QR -> save the reservation with the GCash reference number */
     $("payContinueBtn").addEventListener("click", async () => {
@@ -471,7 +566,7 @@
         $("pc_date").textContent = new Date(savedReservation.created_at).toLocaleString(undefined, {
             weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
         });
-        $("pc_trans_id").textContent = savedReservation.payment_id;
+        $("pc_trans_id").textContent = formatReference(String(savedReservation.payment_id || ""));
         showModal("paymentConfirmedModal");
     }
 
@@ -493,6 +588,7 @@
         showModal("reservationSuccessModal");
 
         form.reset();
+        chosenChairs = null;
         referenceInput.value = "";
         setType("regular");
         clearErrors();
@@ -540,7 +636,7 @@
         const items = (r.breakdown || []).map((b) => [b.label, peso(b.amount)]);
         const payment = [
             ["Total amount", peso(r.estimated_price)],
-            ["Downpayment paid (GCash)", peso(r.downpayment)],
+            ["Downpayment sent (GCash, to be confirmed)", peso(r.downpayment)],
             ["Balance due at the restaurant", peso(r.balance)],
         ];
         const H = 330 + (details.length + items.length + payment.length) * 34 + 3 * 70 + 170;
@@ -616,7 +712,7 @@
         items.forEach(([l, v]) => row(l, v));
         heading("Payment");
         payment.forEach(([l, v], i) => row(l, v, i > 0));
-        row("GCash Ref No.", r.payment_id);
+        row("GCash Ref No.", formatReference(String(r.payment_id || "")));
         row("Submitted on", when);
 
         y += 50;
@@ -690,8 +786,14 @@
             if (!res.ok) throw new Error(`HTTP ${res.status}`);
             const r = await res.json();
             const status = statusInfo(r);
-            $("lk_state").textContent = status.label;
-            $("lk_state").className = "bk-state bk-state--" + status.kind;
+            const icons = { pending: "fa-hourglass-half", confirmed: "fa-circle-check",
+                            completed: "fa-flag-checkered", cancelled: "fa-circle-xmark" };
+            const icon = document.createElement("i");
+            icon.className = "fa-solid " + (icons[status.kind] || "fa-circle-info");
+            icon.setAttribute("aria-hidden", "true");
+            $("lk_state").replaceChildren(icon, document.createTextNode(" " + status.label));
+            $("lk_state").className = "bk-state bk-state--big bk-state--" + status.kind;
+            $("lk_status_box").className = "bk-lookup-status bk-lookup-status--" + status.kind;
             $("lk_note").textContent = status.note;
             $("lk_token").textContent = r.reservation_token;
             $("lk_name").textContent = r.name;

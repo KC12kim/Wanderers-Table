@@ -4,7 +4,7 @@ from itertools import groupby
 
 import hashlib
 
-from flask import Blueprint, Response, abort, make_response, redirect, render_template, request
+from flask import Blueprint, Response, abort, redirect, render_template, request
 
 from .auth import current_user, dashboard_for, page_login_required, repo
 
@@ -45,20 +45,6 @@ def login():
     if user is not None:
         return redirect(dashboard_for(user))
     return render_template("login.html")
-
-
-@pages.get("/reset-password")
-def reset_password():
-    """Page the emailed "Forgot password" link opens."""
-    from .api import hash_reset_token
-
-    token = request.args.get("token", "")
-    username = repo().get_password_reset_user(hash_reset_token(token)) if token else None
-    response = make_response(render_template("reset_password.html", token=token, username=username))
-    # keep the token out of Referer headers and caches
-    response.headers["Referrer-Policy"] = "no-referrer"
-    response.headers["Cache-Control"] = "no-store"
-    return response
 
 
 @pages.get("/admin")
