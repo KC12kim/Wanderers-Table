@@ -6,3 +6,6 @@ __pycache__/
 .pytest_cache/
 .DS_Store
 Thumbs.db
+
+# Menu backups made by scripts/reset_menu.py
+backups/

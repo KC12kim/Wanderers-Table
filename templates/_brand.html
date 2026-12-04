@@ -1,0 +1,49 @@
+{#
+  The Wanderer's Table logo.
+  Colors come from static/css/theme.css, so the logo matches
+  whichever theme (green or cream) SITE_THEME selects.
+
+  Usage:
+    {% from "_brand.html" import logo %}
+    {{ logo() }}                                  inline: emblem + name
+    {{ logo("stacked", tagline=True) }}           emblem above name
+    {{ logo("stacked hero", tagline=True, dark=True) }}   big, on a dark photo
+#}
+
+{% macro mark() -%}
+<svg class="wt-brand__mark" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+    <!-- rings -->
+    <circle cx="100" cy="100" r="94" fill="none" stroke="var(--wt-logo-gold)" stroke-width="4"/>
+    <circle cx="100" cy="100" r="86" fill="none" stroke="var(--wt-logo-gold)" stroke-width="1.2"/>
+
+    <!-- knife (blade towards top-left) -->
+    <g transform="rotate(-45 100 100)" fill="var(--wt-logo-ink)">
+        <path d="M96.5 100 L96.5 52 Q96.5 36 105 32 Q107.5 64 103.5 100 Z"/>
+        <rect x="96" y="104" width="7.5" height="58" rx="3.75"/>
+    </g>
+
+    <!-- fork (tines towards top-right) -->
+    <g transform="rotate(45 100 100)" fill="var(--wt-logo-ink)">
+        <path d="M90 36 v24 q0 13 7 17 v27 h6 v-27 q7 -4 7 -17 v-24 h-3.5 v22 h-2.5 v-22 h-3 v22 h-2 v-22 h-3 v22 h-2.5 v-22 Z"/>
+        <rect x="96.75" y="104" width="6.5" height="58" rx="3.25"/>
+    </g>
+
+    <!-- compass star -->
+    <path fill="var(--wt-logo-gold)" d="M100 10 L106 94 L190 100 L106 106 L100 190 L94 106 L10 100 L94 94 Z"/>
+    <path fill="var(--wt-logo-shade)" d="M100 10 L106 94 L100 100 Z M190 100 L106 106 L100 100 Z M100 190 L94 106 L100 100 Z M10 100 L94 94 L100 100 Z"/>
+
+    <!-- center -->
+    <circle cx="100" cy="100" r="7.5" fill="var(--wt-logo-ink)"/>
+</svg>
+{%- endmacro %}
+
+{% macro logo(variant="", tagline=False, dark=False) -%}
+<span class="wt-brand{% for v in variant.split() %} wt-brand--{{ v }}{% endfor %}{{ ' wt-on-dark' if dark }}" role="img" aria-label="The Wanderer’s Table">
+    {{ mark() }}
+    <span class="wt-brand__text" aria-hidden="true">
+        <span class="wt-brand__the">The</span>
+        <span class="wt-brand__name">Wanderer’s Table</span>
+        {% if tagline %}<span class="wt-brand__tag">Fine Dining · By Reservation</span>{% endif %}
+    </span>
+</span>
+{%- endmacro %}

@@ -1,87 +1,157 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ site_theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Malvar Bat Cave Cafe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <title>The Wanderer’s Table</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/home.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
 
 {% include "_header.html" %}
 
-<!-- HERO SECTION -->
-<section class="hero">
-    <div class="hero-content">
-        <h1>Discover the <br><span class="highlight">Den of Deep Work</span></h1>
-        <p>a cozy and modern space designed for studying, socializing, and relaxing.</p>
+<main class="home">
 
-        <div class="hero-buttons">
-            <button class="btn book-header bookTableBtn">BOOK NOW</button>
-            <a href="#missionVision" class="btn outline">EXPLORE MORE</a>
+<!-- HERO -->
+<section class="h-hero">
+    <div class="h-hero__inner">
+        <p class="h-eyebrow">Fine Dining · By Reservation</p>
+        <h1>A Table Worth <span class="h-accent">the Journey</span></h1>
+        <p class="h-hero__lead">Fine dining for curious palates — thoughtfully prepared, unhurried, and served by reservation.</p>
+
+        <div class="h-actions">
+            <button type="button" class="h-btn h-btn--gold bookTableBtn"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book a Table</button>
+            <a href="{{ url_for('pages.menu') }}" class="h-btn h-btn--ghost">View the Menu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
+
+        <ul class="h-facts">
+            <li><i class="fa-regular fa-clock" aria-hidden="true"></i> Open daily, 1 PM – 1 AM</li>
+            <li><i class="fa-solid fa-utensils" aria-hidden="true"></i> Dinners &amp; private events</li>
+            <li><i class="fa-solid fa-mobile-screen" aria-hidden="true"></i> Book online, pay with GCash</li>
+        </ul>
+    </div>
+    <a href="#about" class="h-scroll" aria-label="Scroll to Our Story"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a>
+</section>
+
+<!-- OUR STORY -->
+<section class="h-section h-about" id="about">
+    <div class="h-about__photo">
+        <img src="{{ url_for('static', filename='images/resto/dining-room.jpg') }}" alt="Our dining room set for dinner" loading="lazy">
+    </div>
+    <div class="h-about__text">
+        <p class="h-eyebrow">Our Story</p>
+        <h2>A Room for Good Company</h2>
+        <p class="h-lead">An intimate dining room made for long conversations, special occasions, and unhurried meals.</p>
+
+        <div class="h-pillars">
+            <article class="h-pillar">
+                <span class="h-pillar__icon"><i class="fa-solid fa-utensils" aria-hidden="true"></i></span>
+                <div>
+                    <h3>Our Mission</h3>
+                    <p>To serve honest, beautifully prepared food in a warm and welcoming dining room. We source with care, cook with intention, and offer a seamless experience from reservation to dessert, so every guest leaves having discovered something worth coming back for.</p>
+                </div>
+            </article>
+            <article class="h-pillar">
+                <span class="h-pillar__icon"><i class="fa-regular fa-compass" aria-hidden="true"></i></span>
+                <div>
+                    <h3>Our Vision</h3>
+                    <p>To be Malvar’s most memorable dining destination, the table people gather around for celebrations, quiet dinners, and everything in between, known for food that tells a story and hospitality that feels like home.</p>
+                </div>
+            </article>
         </div>
     </div>
 </section>
 
-<!-- MISSION & VISION -->
-<section class="mission-vision" id="missionVision">
-    <div class="mv-box">
-        <h2>OUR MISSION</h2>
-        <p>
-            The Malvar Bat Cave Cafe is dedicated to providing a consistently comfortable, secure, and inspiring environment where students can focus and socialize. We commit to serving high-quality coffee and nourishment, and offering a seamless, professional experience through functional services like our dedicated reservation system, ensuring every visit lights up the path to their next achievement.
-        </p>
-    </div>
+<!-- FROM OUR KITCHEN -->
+<section class="h-section h-kitchen">
+    <header class="h-head">
+        <p class="h-eyebrow">From Our Kitchen</p>
+        <h2>Crafted with Care</h2>
+        <p class="h-lead">From the first sip to the last bite, every dish is made fresh in our kitchen.</p>
+    </header>
 
-    <div class="mv-box">
-        <h2>OUR VISION</h2>
-        <p>
-            To be the undisputed sanctuary and second home for the BSU community, recognized as the best late-night establishment that fuels academic success, fosters genuine connection, and elevates the local coffee culture in Malvar.
-        </p>
+    <div class="h-cards">
+        <a class="h-card" href="{{ url_for('pages.menu', _anchor='cat-starters') }}">
+            <span class="h-card__img"><img src="{{ url_for('static', filename='images/resto/small-plates.jpg') }}" alt="" loading="lazy"></span>
+            <span class="h-card__body">
+                <h3>Small Plates</h3>
+                <span class="h-card__text">Starters made for sharing.</span>
+                <span class="h-card__link">See the menu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </span>
+        </a>
+        <a class="h-card" href="{{ url_for('pages.menu', _anchor='cat-desserts') }}">
+            <span class="h-card__img"><img src="{{ url_for('static', filename='images/resto/desserts.jpg') }}" alt="" loading="lazy"></span>
+            <span class="h-card__body">
+                <h3>Desserts</h3>
+                <span class="h-card__text">Sweet endings, made in-house.</span>
+                <span class="h-card__link">See the menu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </span>
+        </a>
+        <a class="h-card" href="{{ url_for('pages.menu', _anchor='cat-drinks') }}">
+            <span class="h-card__img"><img src="{{ url_for('static', filename='images/resto/beverages.jpg') }}" alt="" loading="lazy"></span>
+            <span class="h-card__body">
+                <h3>Drinks</h3>
+                <span class="h-card__text">Wine, cocktails and alcohol-free drinks.</span>
+                <span class="h-card__link">See the menu <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+            </span>
+        </a>
     </div>
 </section>
 
-<!-- FEATURE SECTION -->
-<section class="feature-dark">
-    <div class="feature-content">
-        <h2>A Space for <span class="highlight">Learning and Comfort</span></h2>
-        <p>We offer a comfortable space designed for focused study and ultimate relaxation.</p>
-    </div>
+<!-- HOW TO BOOK -->
+<section class="h-section h-steps">
+    <header class="h-head">
+        <p class="h-eyebrow">Reservations</p>
+        <h2>Booking Takes a Minute</h2>
+    </header>
+
+    <ol class="h-step-list">
+        <li class="h-step">
+            <span class="h-step__n">1</span>
+            <h3>Choose your visit</h3>
+            <p>A regular table, or an event with projector and microphone.</p>
+        </li>
+        <li class="h-step">
+            <span class="h-step__n">2</span>
+            <h3>Pick date &amp; time</h3>
+            <p>Tell us when you’re coming and how many guests.</p>
+        </li>
+        <li class="h-step">
+            <span class="h-step__n">3</span>
+            <h3>Check the summary</h3>
+            <p>See your booking details and total before paying.</p>
+        </li>
+        <li class="h-step">
+            <span class="h-step__n">4</span>
+            <h3>Pay with GCash</h3>
+            <p>Your table is reserved once payment goes through.</p>
+        </li>
+    </ol>
 </section>
 
-<!-- PRODUCTS -->
-<section class="products">
-    <h2>Focus, Brewed &amp; Baked.</h2>
-    <p>Our specialty coffee and pastries deliver the energy needed to master the material.</p>
-
-    <div class="product-grid">
-        <div class="product-card">
-            <img src="{{ url_for('static', filename='images/specialcoffee.png') }}" alt="">
-            <span>SPECIALTY COFFEE</span>
+<!-- VISIT US -->
+<section class="h-visit">
+    <div class="h-visit__inner">
+        <div class="h-visit__card">
+            <span class="h-pillar__icon"><i class="fa-regular fa-clock" aria-hidden="true"></i></span>
+            <h3>Opening Hours</h3>
+            <p class="h-visit__big">Monday – Sunday</p>
+            <p>1:00 PM – 1:00 AM</p>
         </div>
-        <div class="product-card">
-            <img src="{{ url_for('static', filename='images/pastries.png') }}" alt="">
-            <span>PASTRIES</span>
-        </div>
-        <div class="product-card">
-            <img src="{{ url_for('static', filename='images/snacks.png') }}" alt="">
-            <span>SNACKS</span>
+        <div class="h-visit__cta">
+            <p class="h-eyebrow">Your Table Is Waiting</p>
+            <h2>Reserve Your Table Now</h2>
+            <p class="h-lead">Celebrations, quiet dinners and everything in between.</p>
+            <button type="button" class="h-btn h-btn--gold bookTableBtn"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book a Table</button>
         </div>
     </div>
 </section>
 
-<!-- RESERVE -->
-<section class="reserve">
-    <div class="a">
-        <h2>Working Hours</h2>
-        <h3>Mon-Sun: 1:00pm-1:00am</h3>
-    </div>
-    <div class="b">
-        <h2>Reserve your spot now!</h2>
-        <button class="btn book-header bookTableBtn">BOOK NOW</button>
-    </div>
-</section>
+</main>
 
 {% include "_footer.html" %}
 {% include "_booking_modals.html" %}

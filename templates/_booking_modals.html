@@ -1,208 +1,372 @@
-<!-- RESERVATION FORM MODAL -->
-<div class="modal" id="reservationFormModal">
-    <div class="modal-box wide">
-        <div id="reservationFormContainer">
-            <h1><span class="close" data-close="reservationFormModal">❌</span></h1>
-            <h1>Make a Reservation</h1>
-            <h3>Plan your perfect café moment — reserve a table below.</h3>
+{% from "_brand.html" import mark %}
+{#
+  Booking flow (home + menu pages). booking.js drives it:
+  Book a Table -> Review -> Payment (GCash QR) -> Processing -> Payment received -> Booked.
+  Every dialog uses the same parts: .bk-head, .bk-body, .bk-foot.
+#}
 
-            <div class="tabs">
-                <div id="slider"></div>
-                <button type="button" class="tab active" id="regularTab">Regular Reservation</button>
-                <button type="button" class="tab" id="eventTab">Event Reservation</button>
+{% macro steps(current) -%}
+<ol class="bk-steps" aria-label="Booking steps">
+    {% for label in ["Details", "Review", "Payment"] %}
+    <li class="bk-step {{ 'is-done' if loop.index < current }} {{ 'is-current' if loop.index == current }}"
+        {% if loop.index == current %}aria-current="step"{% endif %}>
+        <span class="bk-step__n">{% if loop.index < current %}<i class="fa-solid fa-check" aria-hidden="true"></i>{% else %}{{ loop.index }}{% endif %}</span>
+        <span class="bk-step__label">{{ label }}</span>
+    </li>
+    {% endfor %}
+</ol>
+{%- endmacro %}
+
+{% macro close_btn(target=None, id=None) -%}
+<button type="button" class="bk-close" aria-label="Close"
+        {% if target %}data-close="{{ target }}"{% endif %} {% if id %}id="{{ id }}"{% endif %}>
+    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+</button>
+{%- endmacro %}
+
+<!-- 1. BOOKING FORM -->
+<div class="modal bk-modal" id="reservationFormModal" role="dialog" aria-modal="true" aria-labelledby="bkFormTitle">
+    <div class="bk-dialog bk-dialog--wide" id="reservationFormContainer">
+        <form id="reservationForm" class="bk-form" novalidate>
+            <div class="bk-head">
+                {{ close_btn("reservationFormModal") }}
+                <h2 class="bk-title" id="bkFormTitle">Book a Table</h2>
+                <p class="bk-note">Tell us when you're coming. You'll review everything before paying.</p>
+                {{ steps(1) }}
             </div>
 
-            <form id="reservationForm" novalidate>
+            <div class="bk-body">
                 <input type="hidden" name="reservation_type" id="type" value="regular">
 
-                <label for="name">Name</label>
-                <input type="text" name="name" id="name" placeholder="Enter your Name..." required minlength="2" maxlength="100">
-                <span id="nameError" class="error" style="color: red"></span>
-
-                <label for="email">Email</label>
-                <input type="email" name="email" id="email" placeholder="Enter your Email...." required maxlength="254">
-                <span id="emailError" class="error" style="color: red"></span>
-
-                <label for="contact_number">Contact Number</label>
-                <input type="tel" name="contact_number" id="contact_number" placeholder="Enter your Contact Number..." required pattern="09\d{9}" maxlength="11" title="Enter a valid 11-digit number starting with 09">
-                <span id="contactError" class="error" style="color: red"></span>
-
-                <div class="row">
-                    <div>
-                        <label for="guests">Guests</label>
-                        <select name="number_of_guests" id="guests" required>
-                            {% for i in range(1, 21) %}<option value="{{ i }}">{{ i }}</option>{% endfor %}
-                        </select>
-                    </div>
-                    <div>
-                        <label for="occasion">Occasion (optional)</label>
-                        <select name="occasion" id="occasion">
-                            <option value="">None</option>
-                            <option>Birthday</option>
-                            <option>Meeting</option>
-                            <option>Anniversary</option>
-                        </select>
-                    </div>
+                <div class="bk-type" role="group" aria-label="Reservation type">
+                    <div id="slider" aria-hidden="true"></div>
+                    <button type="button" class="tab active" id="regularTab" aria-pressed="true">
+                        <i class="fa-solid fa-utensils" aria-hidden="true"></i>
+                        <span><strong>Regular</strong><small>Dining for 1–20 guests</small></span>
+                    </button>
+                    <button type="button" class="tab" id="eventTab" aria-pressed="false">
+                        <i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i>
+                        <span><strong>Event</strong><small>Private celebration</small></span>
+                    </button>
                 </div>
+                <p class="bk-hint" id="typeHint"></p>
 
-                <label for="date">Date</label>
-                <input type="date" name="date" id="date" required>
-                <span id="dateError" class="error" style="color: red"></span>
+                <fieldset class="bk-group">
+                    <legend>Your details</legend>
 
-                <div class="row">
-                    <div>
-                        <label for="start">Start Time</label>
-                        <input type="time" name="start_time" id="start" required>
-                        <span id="startTimeError" class="error" style="color: red"></span>
-                    </div>
-                    <div>
-                        <label for="hours">Hour/s</label>
-                        <input type="number" id="hours" name="hours" min="0.5" max="12" step="0.5" value="1" required>
-                    </div>
-                    <div>
-                        <label for="end">End Time</label>
-                        <input type="text" id="end" readonly>
-                        <span id="endTimeError" class="error" style="color: red"></span>
-                    </div>
-                </div>
+                    <label class="bk-field">
+                        <span class="bk-label">Full name</span>
+                        <span class="bk-input">
+                            <i class="fa-regular fa-user" aria-hidden="true"></i>
+                            <input type="text" name="name" id="name" placeholder="Juan Dela Cruz" autocomplete="name"
+                                   required minlength="2" maxlength="100" aria-describedby="nameError">
+                        </span>
+                        <span id="nameError" class="error" role="alert"></span>
+                    </label>
 
-                <div id="eventOptions" style="display:none;">
-                    <label>Additional Equipment</label>
-                    <div class="equip-option">
-                        <label class="custom-checkbox">
+                    <div class="bk-grid bk-grid--2">
+                        <label class="bk-field">
+                            <span class="bk-label">Email</span>
+                            <span class="bk-input">
+                                <i class="fa-regular fa-envelope" aria-hidden="true"></i>
+                                <input type="email" name="email" id="email" placeholder="you@example.com" autocomplete="email"
+                                       required maxlength="254" aria-describedby="emailError">
+                            </span>
+                            <span id="emailError" class="error" role="alert"></span>
+                        </label>
+
+                        <label class="bk-field">
+                            <span class="bk-label">Contact number</span>
+                            <span class="bk-input">
+                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
+                                <input type="tel" name="contact_number" id="contact_number" placeholder="09XXXXXXXXX" autocomplete="tel"
+                                       inputmode="numeric" required pattern="09\d{9}" maxlength="11"
+                                       title="Enter a valid 11-digit number starting with 09" aria-describedby="contactError">
+                            </span>
+                            <span id="contactError" class="error" role="alert"></span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <fieldset class="bk-group">
+                    <legend>Your visit</legend>
+
+                    <div class="bk-grid bk-grid--3">
+                        <label class="bk-field">
+                            <span class="bk-label">Date</span>
+                            <span class="bk-input">
+                                <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+                                <input type="date" name="date" id="date" required aria-describedby="dateError">
+                            </span>
+                            <span id="dateError" class="error" role="alert"></span>
+                        </label>
+
+                        <label class="bk-field">
+                            <span class="bk-label">Guests</span>
+                            <span class="bk-input">
+                                <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+                                <select name="number_of_guests" id="guests" required>
+                                    {% for i in range(1, 21) %}<option value="{{ i }}">{{ i }} {{ 'guest' if i == 1 else 'guests' }}</option>{% endfor %}
+                                </select>
+                            </span>
+                        </label>
+
+                        <label class="bk-field">
+                            <span class="bk-label">Occasion <em>(optional)</em></span>
+                            <span class="bk-input">
+                                <i class="fa-solid fa-gift" aria-hidden="true"></i>
+                                <select name="occasion" id="occasion">
+                                    <option value="">None</option>
+                                    <option>Birthday</option>
+                                    <option>Meeting</option>
+                                    <option>Anniversary</option>
+                                </select>
+                            </span>
+                        </label>
+                    </div>
+
+                    <div class="bk-grid bk-grid--3">
+                        <label class="bk-field">
+                            <span class="bk-label">Start time</span>
+                            <span class="bk-input">
+                                <i class="fa-regular fa-clock" aria-hidden="true"></i>
+                                <input type="time" name="start_time" id="start" required aria-describedby="startTimeError">
+                            </span>
+                            <span id="startTimeError" class="error" role="alert"></span>
+                        </label>
+
+                        <label class="bk-field">
+                            <span class="bk-label">Hours</span>
+                            <span class="bk-input">
+                                <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
+                                <input type="number" id="hours" name="hours" min="0.5" max="12" step="0.5" value="1"
+                                       required aria-describedby="endTimeError">
+                            </span>
+                        </label>
+
+                        <label class="bk-field">
+                            <span class="bk-label">Ends at</span>
+                            <span class="bk-input bk-input--readonly">
+                                <i class="fa-solid fa-flag-checkered" aria-hidden="true"></i>
+                                <input type="text" id="end" readonly tabindex="-1" placeholder="—">
+                            </span>
+                        </label>
+                    </div>
+                    <span id="endTimeError" class="error bk-error--wide" role="alert"></span>
+                    <p class="bk-small"><i class="fa-regular fa-clock" aria-hidden="true"></i> Open daily, 1:00 PM – 1:00 AM.</p>
+                </fieldset>
+
+                <fieldset class="bk-group" id="eventOptions" hidden>
+                    <legend>Add-ons <em>(PHP 150 per hour each)</em></legend>
+                    <div class="bk-grid bk-grid--2">
+                        <label class="bk-check equip-option">
                             <input type="checkbox" name="projector" id="projector">
-                            <span>Projector (+150/hr)</span>
+                            <span class="bk-check__box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                            <i class="fa-solid fa-video bk-check__icon" aria-hidden="true"></i>
+                            <span>Projector</span>
                         </label>
-                    </div>
-                    <div class="equip-option">
-                        <label class="custom-checkbox">
+                        <label class="bk-check equip-option">
                             <input type="checkbox" name="mic" id="mic">
-                            <span>Speaker with Microphone (+150/hr)</span>
+                            <span class="bk-check__box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                            <i class="fa-solid fa-microphone bk-check__icon" aria-hidden="true"></i>
+                            <span>Speaker with microphone</span>
                         </label>
                     </div>
-                </div>
+                </fieldset>
+            </div>
 
-                <div class="priceContainer">
-                    <p class="priceBox">Estimated Fee:</p>
-                    <p class="price" id="priceText">Php 0.00</p>
+            <div class="bk-foot bk-foot--price">
+                <div class="bk-price">
+                    <span>Estimated fee</span>
+                    <strong id="priceText">PHP 0.00</strong>
                 </div>
-
-                <button type="submit" class="submit">Submit Reservation</button>
-            </form>
-        </div>
+                <button type="submit" class="bk-btn bk-btn--primary submit">
+                    Review Booking <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 
-<!-- RESERVATION SUMMARY MODAL -->
-<div class="modal" id="summaryModal">
-    <div class="modal-box">
-        <h2><span class="close" data-close="summaryModal">❌</span></h2>
-        <h2 class="rs">RESERVATION SUMMARY</h2>
-        <div class="details">
-            <p><b>Name:</b> <span id="sumName"></span></p>
-            <p><b>Contact:</b> <span id="sumContact"></span></p>
-            <p><b>Date:</b> <span id="sumDate"></span></p>
-            <p><b>Guests:</b> <span id="sumGuests"></span></p>
-            <p><b>Start Time:</b> <span id="sumStart"></span></p>
-            <p><b>End Time:</b> <span id="sumEnd"></span></p>
-            <p><b>Equipment:</b> <span id="sumEquip"></span></p>
-            <p><b>Total:</b> <span id="sumPrice"></span></p>
+<!-- 2. REVIEW -->
+<div class="modal bk-modal" id="summaryModal" role="dialog" aria-modal="true" aria-labelledby="bkSumTitle">
+    <div class="bk-dialog">
+        <div class="bk-head">
+            {{ close_btn("summaryModal") }}
+            <h2 class="bk-title" id="bkSumTitle">Review Your Booking</h2>
+            <p class="bk-note">Please check these details before paying.</p>
+            {{ steps(2) }}
         </div>
-        <div class="modal-btns">
-            <button type="button" class="cl" id="summaryCancelBtn">Cancel</button>
-            <button type="button" id="goToPaymentBtn">Proceed to Payment</button>
-        </div>
-    </div>
-</div>
-
-<!-- PAYMENT DETAILS MODAL -->
-<div class="modal" id="paymentDetailsModal">
-    <div class="payment-box-new">
-        <div class="payment-header">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" class="payment-header-logo" alt="">
-            <h2><span class="close" data-close="paymentDetailsModal">❌</span></h2>
-            <h2 class="paymentdetailscolor">PAYMENT DETAILS</h2>
-        </div>
-
-        <div class="pay-section">
-            <div class="pay-row"><span class="label">Date &amp; Time</span><span id="pd_time"></span></div>
-            <div class="pay-row"><span class="label">Guests</span><span id="pd_guests"></span></div>
-            <div class="pay-row"><span class="label">Hours</span><span id="pd_hours"></span></div>
-        </div>
-
-        <h3 class="subtitle">Breakdown</h3>
-        <div id="pd_breakdown_list"></div>
-
-        <div class="pay-total-area">
-            <div class="total-row">
-                <span>Total Amount</span>
-                <span id="pd_total" class="total-num"></span>
+        <div class="bk-body">
+            <dl class="bk-list">
+                <div><dt><i class="fa-solid fa-tag" aria-hidden="true"></i> Type</dt><dd id="sumType"></dd></div>
+                <div><dt><i class="fa-regular fa-user" aria-hidden="true"></i> Name</dt><dd id="sumName"></dd></div>
+                <div><dt><i class="fa-regular fa-envelope" aria-hidden="true"></i> Email</dt><dd id="sumEmail"></dd></div>
+                <div><dt><i class="fa-solid fa-phone" aria-hidden="true"></i> Contact</dt><dd id="sumContact"></dd></div>
+                <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> Date</dt><dd id="sumDate"></dd></div>
+                <div><dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Time</dt><dd><span id="sumStart"></span> – <span id="sumEnd"></span></dd></div>
+                <div><dt><i class="fa-solid fa-user-group" aria-hidden="true"></i> Guests</dt><dd id="sumGuests"></dd></div>
+                <div><dt><i class="fa-solid fa-video" aria-hidden="true"></i> Add-ons</dt><dd id="sumEquip"></dd></div>
+            </dl>
+            <div class="bk-total">
+                <span>Total</span>
+                <strong id="sumPrice"></strong>
             </div>
         </div>
+        <div class="bk-foot">
+            <button type="button" class="bk-btn bk-btn--ghost" id="summaryCancelBtn">
+                <i class="fa-solid fa-pen" aria-hidden="true"></i> Edit Details
+            </button>
+            <button type="button" class="bk-btn bk-btn--primary" id="goToPaymentBtn">
+                Continue to Payment <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</div>
 
-        <div class="payment-method">
-            <p><b>Payment Method</b></p>
-            <label>
+<!-- 3. PAYMENT -->
+<div class="modal bk-modal" id="paymentDetailsModal" role="dialog" aria-modal="true" aria-labelledby="bkPayTitle">
+    <div class="bk-dialog">
+        <div class="bk-head">
+            {{ close_btn("paymentDetailsModal") }}
+            <h2 class="bk-title" id="bkPayTitle">Payment</h2>
+            <p class="bk-note">Pay the reservation fee to confirm your table.</p>
+            {{ steps(3) }}
+        </div>
+        <div class="bk-body">
+            <dl class="bk-list">
+                <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> When</dt><dd id="pd_time"></dd></div>
+                <div><dt><i class="fa-solid fa-user-group" aria-hidden="true"></i> Guests</dt><dd id="pd_guests"></dd></div>
+                <div><dt><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i> Hours</dt><dd id="pd_hours"></dd></div>
+            </dl>
+
+            <h3 class="bk-subhead">Price breakdown</h3>
+            <div class="bk-breakdown" id="pd_breakdown_list"></div>
+
+            <div class="bk-total">
+                <span>Total amount</span>
+                <strong id="pd_total"></strong>
+            </div>
+
+            <h3 class="bk-subhead">Payment method</h3>
+            <label class="bk-method">
                 <input type="radio" name="pd_method" value="gcash" checked>
-                <div class="method-option">GCASH</div>
+                <span class="bk-method__icon"><i class="fa-solid fa-wallet" aria-hidden="true"></i></span>
+                <span class="bk-method__text"><strong>GCash</strong><small>Scan the QR code below with your GCash app.</small></span>
+                <i class="fa-solid fa-circle-check bk-method__tick" aria-hidden="true"></i>
+            </label>
+            <div class="bk-qr" id="gcashQr">
+                {# Put the cafe's GCash QR at static/images/gcash-qr.png #}
+                <img src="{{ url_for('static', filename='images/gcash-qr.png') }}" alt="GCash QR code"
+                     id="gcashQrImg" width="220" height="220">
+                <div class="bk-qr__missing" id="gcashQrMissing" hidden>
+                    <i class="fa-solid fa-qrcode" aria-hidden="true"></i>
+                    <span>QR code coming soon</span>
+                </div>
+                <p class="bk-small">Pay exactly <strong id="pd_qr_amount"></strong>, then enter the reference number from your GCash receipt.</p>
+            </div>
+            <label class="bk-field">
+                <span class="bk-label">GCash reference number</span>
+                <span class="bk-input">
+                    <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                    <input type="text" id="payment_reference" inputmode="numeric" autocomplete="off"
+                           maxlength="20" placeholder="13-digit Ref No." aria-describedby="referenceError">
+                </span>
+                <span id="referenceError" class="error" role="alert"></span>
             </label>
         </div>
-
-        <button type="button" class="pay-btn" id="payContinueBtn">Continue →</button>
-    </div>
-</div>
-
-<!-- PROCESSING MODAL -->
-<div id="reservationModal" class="modal">
-    <div class="modal-box">
-        <h2>Processing Your Reservation…</h2>
-        <p><strong>Name:</strong> <span id="proc_name"></span></p>
-        <p><strong>Total Guests:</strong> <span id="proc_guests"></span></p>
-        <p><strong>Date &amp; Time:</strong> <span id="proc_when"></span></p>
-        <p>Confirming your simulated GCash payment…</p>
-        <div class="spinner"></div>
-    </div>
-</div>
-
-<!-- PAYMENT CONFIRMATION MODAL -->
-<div class="modal" id="paymentConfirmedModal">
-    <div class="modal-box">
-        <h2>Payment Confirmed! <span class="close" id="paymentConfirmedClose">❌</span></h2>
-        <div class="details">
-            <p><b>Amount:</b> <span id="pc_amount"></span></p>
-            <p><b>Date &amp; Time:</b> <span id="pc_date"></span></p>
-            <p><b>Transaction ID:</b> <span id="pc_trans_id"></span></p>
+        <div class="bk-foot">
+            <button type="button" class="bk-btn bk-btn--primary bk-btn--full" id="payContinueBtn">
+                <i class="fa-solid fa-check" aria-hidden="true"></i> I've Paid
+            </button>
         </div>
-        <button type="button" class="done" id="paymentConfirmedDone">Done</button>
     </div>
 </div>
 
-<!-- BOOKING SUCCESS MODAL -->
-<div class="modal" id="reservationSuccessModal">
-    <div class="modal-box">
-        <h2>Success Booking! <span class="close" data-close="reservationSuccessModal">❌</span></h2>
-        <p>Your booking has been confirmed. Kindly present this reservation ID at the counter.</p>
-        <div class="details">
-            <p><b>RESERVATION ID:</b> <span id="rs_token"></span></p>
-            <p><b>Name:</b> <span id="rs_name"></span></p>
-            <p><b>Date:</b> <span id="rs_date"></span></p>
-            <p><b>Guests:</b> <span id="rs_guests"></span></p>
-            <p><b>Start Time:</b> <span id="rs_start"></span></p>
-            <p><b>End Time:</b> <span id="rs_end"></span></p>
-            <p><b>Additional Equipment:</b> <span id="rs_equip"></span></p>
-            <p><b>Status:</b> <span id="rs_state"></span></p>
+<!-- 4. PROCESSING -->
+<div class="modal bk-modal" id="reservationModal" role="dialog" aria-modal="true" aria-labelledby="bkProcTitle" aria-busy="true">
+    <div class="bk-dialog bk-dialog--narrow">
+        <div class="bk-head bk-head--center">
+            <div class="spinner" aria-hidden="true"></div>
+            <h2 class="bk-title" id="bkProcTitle">Processing Your Booking…</h2>
+            <p class="bk-note">Please keep this page open.</p>
         </div>
-        <button type="button" class="done" data-close="reservationSuccessModal">Done</button>
+        <div class="bk-body">
+            <dl class="bk-list">
+                <div><dt>Name</dt><dd id="proc_name"></dd></div>
+                <div><dt>Guests</dt><dd id="proc_guests"></dd></div>
+                <div><dt>Date &amp; time</dt><dd id="proc_when"></dd></div>
+            </dl>
+        </div>
     </div>
 </div>
 
-<!-- ERROR MODAL -->
-<div class="modal" id="errorModal">
-    <div class="modal-box">
-        <h2>Error</h2>
-        <p id="errorMessage"></p>
-        <div class="modal-btns">
-            <button type="button" class="done" id="errorOkBtn">OK</button>
+<!-- 5. PAYMENT CONFIRMED -->
+<div class="modal bk-modal" id="paymentConfirmedModal" role="dialog" aria-modal="true" aria-labelledby="bkPcTitle">
+    <div class="bk-dialog bk-dialog--narrow">
+        <div class="bk-head bk-head--center">
+            {{ close_btn(id="paymentConfirmedClose") }}
+            <span class="bk-badge bk-badge--ok"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+            <h2 class="bk-title" id="bkPcTitle">Payment Received</h2>
+            <p class="bk-note">Thank you! Our staff will match this reference number with our GCash records.</p>
+        </div>
+        <div class="bk-body">
+            <dl class="bk-list">
+                <div><dt>Amount</dt><dd id="pc_amount"></dd></div>
+                <div><dt>Submitted on</dt><dd id="pc_date"></dd></div>
+                <div><dt>GCash Ref No.</dt><dd id="pc_trans_id" class="bk-mono"></dd></div>
+            </dl>
+        </div>
+        <div class="bk-foot">
+            <button type="button" class="bk-btn bk-btn--primary bk-btn--full" id="paymentConfirmedDone">
+                View My Booking <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 6. BOOKED -->
+<div class="modal bk-modal" id="reservationSuccessModal" role="dialog" aria-modal="true" aria-labelledby="bkOkTitle">
+    <div class="bk-dialog">
+        <div class="bk-head bk-head--center">
+            {{ close_btn("reservationSuccessModal") }}
+            <span class="bk-emblem wt-on-dark">{{ mark() }}</span>
+            <h2 class="bk-title" id="bkOkTitle">You're Booked!</h2>
+            <p class="bk-note">Show this reservation ID to our staff when you arrive.</p>
+        </div>
+        <div class="bk-body">
+            <div class="bk-token">
+                <span>Reservation ID</span>
+                <strong id="rs_token" class="bk-mono"></strong>
+                <button type="button" class="bk-copy" id="rsCopyBtn">
+                    <i class="fa-regular fa-copy" aria-hidden="true"></i> <span>Copy</span>
+                </button>
+            </div>
+            <dl class="bk-list">
+                <div><dt><i class="fa-regular fa-user" aria-hidden="true"></i> Name</dt><dd id="rs_name"></dd></div>
+                <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> Date</dt><dd id="rs_date"></dd></div>
+                <div><dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Time</dt><dd><span id="rs_start"></span> – <span id="rs_end"></span></dd></div>
+                <div><dt><i class="fa-solid fa-user-group" aria-hidden="true"></i> Guests</dt><dd id="rs_guests"></dd></div>
+                <div><dt><i class="fa-solid fa-video" aria-hidden="true"></i> Add-ons</dt><dd id="rs_equip"></dd></div>
+                <div><dt><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Status</dt><dd><span id="rs_state" class="bk-state"></span></dd></div>
+            </dl>
+        </div>
+        <div class="bk-foot">
+            <button type="button" class="bk-btn bk-btn--primary bk-btn--full" data-close="reservationSuccessModal">Done</button>
+        </div>
+    </div>
+</div>
+
+<!-- 7. ERROR -->
+<div class="modal bk-modal" id="errorModal" role="alertdialog" aria-modal="true" aria-labelledby="bkErrTitle" aria-describedby="errorMessage">
+    <div class="bk-dialog bk-dialog--narrow">
+        <div class="bk-head bk-head--center">
+            <span class="bk-badge bk-badge--error"><i class="fa-solid fa-exclamation" aria-hidden="true"></i></span>
+            <h2 class="bk-title" id="bkErrTitle">Something Went Wrong</h2>
+            <p class="bk-note" id="errorMessage"></p>
+        </div>
+        <div class="bk-foot">
+            <button type="button" class="bk-btn bk-btn--primary bk-btn--full" id="errorOkBtn">OK</button>
         </div>
     </div>
 </div>

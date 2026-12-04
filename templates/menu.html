@@ -1,52 +1,110 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ site_theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Menu - The Malvar Bat Cave Cafe</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <title>Menu - The Wanderer’s Table</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/modal.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
 </head>
 <body>
 
 {% include "_header.html" %}
 
-<section class="hero">
-    <div class="hero-content">
-        <h1 class="hero-title">MENU</h1>
-    </div>
-</section>
+{# Short line and icon for the usual categories; any category the admin adds gets the default. #}
+{% set cat_info = {
+    "Starters": ("fa-leaf", "Light plates to open the evening."),
+    "Mains":    ("fa-utensils", "Hearty dishes at the heart of the meal."),
+    "Desserts": ("fa-ice-cream", "A sweet note to end on."),
+    "Drinks":   ("fa-wine-glass", "Wines, cocktails and alcohol-free pours."),
+} %}
 
-<div class="menu-wrapper">
-    {% for category, items in categories %}
-        <h2 class="section-title">{{ category }}</h2>
-        <div class="line"></div>
-        <table class="menu-table">
-            {% for item in items %}
-            <tr class="menu-card">
-                <td class="img-cell">
-                    <img src="{{ url_for('pages.menu_image', item_id=item.id) if item.has_upload else url_for('static', filename=item.image) }}" class="item-img" alt="{{ item.name }}">
-                </td>
-                <td class="info-cell">
-                    <div class="info-wrapper">
-                        <h3>{{ item.name }}</h3>
-                        <p>{{ item.description }}</p>
-                        <span class="price-tag">PHP {{ '%.2f' | format(item.price) }}</span>
-                    </div>
-                </td>
-            </tr>
+<main class="m-page">
+    <section class="m-hero">
+        <div class="m-hero__inner">
+            <p class="m-eyebrow">Our Menu</p>
+            <h1>Seasonal Plates, <span class="m-accent">Thoughtful Pours</span></h1>
+            <p class="m-hero__lead">Everything is made in our kitchen and served at your table. Prices are per serving.</p>
+        </div>
+    </section>
+
+    {% if categories %}
+    <nav class="m-tabs" aria-label="Menu sections">
+        <div class="m-tabs__inner">
+            {% for category, items in categories %}
+            <a href="#cat-{{ category | lower | replace(' ', '-') }}" class="m-tab" data-target="cat-{{ category | lower | replace(' ', '-') }}">
+                <i class="fa-solid {{ cat_info.get(category, ('fa-utensils', ''))[0] }}" aria-hidden="true"></i>
+                {{ category }}
+                <span class="m-tab__n">{{ items | length }}</span>
+            </a>
             {% endfor %}
-        </table>
-    {% else %}
-        <p class="section-title">The menu is being updated. Please check back soon.</p>
-    {% endfor %}
-</div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="m-wrapper">
+        {% for category, items in categories %}
+        <section class="m-section" id="cat-{{ category | lower | replace(' ', '-') }}" aria-labelledby="cat-{{ category | lower | replace(' ', '-') }}-title">
+            <header class="m-head">
+                <span class="m-head__icon" aria-hidden="true">
+                    <i class="fa-solid {{ cat_info.get(category, ('fa-utensils', ''))[0] }}"></i>
+                </span>
+                <div>
+                    <h2 id="cat-{{ category | lower | replace(' ', '-') }}-title">{{ category }}</h2>
+                    <p class="m-head__note">
+                        {{ cat_info.get(category, ('', ''))[1] or 'From our kitchen.' }}
+                        · {{ items | length }} {{ 'dish' if items | length == 1 else 'dishes' }}
+                    </p>
+                </div>
+            </header>
+
+            <ul class="m-grid">
+                {% for item in items %}
+                <li class="m-item">
+                    <div class="m-item__img">
+                        <img src="{{ url_for('pages.menu_image', item_id=item.id) if item.has_upload else url_for('static', filename=item.image) }}"
+                             alt="{{ item.name }}" loading="lazy">
+                    </div>
+                    <div class="m-item__body">
+                        <div class="m-item__top">
+                            <h3>{{ item.name }}</h3>
+                            <span class="m-item__price">PHP {{ '{:,.2f}'.format(item.price | float) }}</span>
+                        </div>
+                        <p>{{ item.description }}</p>
+                    </div>
+                </li>
+                {% endfor %}
+            </ul>
+        </section>
+        {% else %}
+        <div class="m-empty">
+            <span class="m-head__icon" aria-hidden="true"><i class="fa-solid fa-utensils"></i></span>
+            <h2>The menu is being updated</h2>
+            <p>Please check back soon, or book a table and ask our staff about tonight's dishes.</p>
+        </div>
+        {% endfor %}
+    </div>
+
+    <section class="m-cta">
+        <div class="m-cta__inner">
+            <p class="m-eyebrow m-eyebrow--center">Reservations</p>
+            <h2>Found Something You Like?</h2>
+            <p>Book your table online in a minute and pay with GCash.</p>
+            <button type="button" class="m-btn bookTableBtn">
+                <i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Book a Table
+            </button>
+        </div>
+    </section>
+</main>
 
 {% include "_footer.html" %}
 {% include "_booking_modals.html" %}
 
 <script src="{{ url_for('static', filename='js/booking.js') }}"></script>
 <script src="{{ url_for('static', filename='js/slide.js') }}"></script>
+<script src="{{ url_for('static', filename='js/menu.js') }}"></script>
 </body>
 </html>

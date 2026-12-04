@@ -1,6 +1,6 @@
-# The Malvar Bat Cave Cafe — Reservation System
+# The Wanderer's Table — Reservation System
 
-A cafe website with table and event reservations, built for **IT 412 Platform Technologies**.
+A restaurant website with table and event reservations, built for **IT 412 Platform Technologies**.
 
 | Layer | Technology |
 |---|---|
@@ -15,7 +15,7 @@ Browser ──HTTPS──▶ Render (Flask app) ──SQL over TLS──▶ Supa
 
 ## Features
 
-- **Customers:** browse the menu (loaded from the database), book a regular table or the whole cafe for an event, see the live price, pay through a simulated GCash step, and get a reservation ID.
+- **Customers:** browse the menu (loaded from the database), book a regular table or the whole restaurant for an event, see the live price, pay by scanning the cafe's GCash QR code and entering the GCash reference number, and get a reservation ID.
 - **Business rules (checked on the server):** open 1:00 PM–1:00 AM, no past dates, at most 20 regular guests at a time, events need an empty slot, and prices are calculated on the server.
 - **Employees:** log in, view active reservations and history, search, and mark bookings Completed or Cancelled.
 - **Admins:** everything employees can do, plus add or delete employees and reset their passwords.
@@ -26,10 +26,21 @@ Browser ──HTTPS──▶ Render (Flask app) ──SQL over TLS──▶ Supa
 |---|---|
 | Regular, under 2 hours | Php 75 per guest (flat) |
 | Regular, 2 hours or more | Php 50 per guest per hour (hours rounded up) |
-| Event (whole cafe) | Php 1,000 per hour (hours rounded up) |
+| Event (whole restaurant) | Php 1,000 per hour (hours rounded up) |
 | Projector / speaker with mic (events only) | +Php 150 per hour each |
 
 ---
+
+## Theme (green or cream)
+
+The site has two color themes that share the same logo. Pick one in `.env` (or in Render's environment variables):
+
+```
+SITE_THEME=green   # deep green background, cream text (default)
+SITE_THEME=cream   # cream background, green text
+```
+
+Restart the server after changing it. All brand colors live in `static/css/theme.css`, and the logo is drawn by `templates/_brand.html`, so it changes color with the theme.
 
 ## REST API
 
@@ -68,7 +79,8 @@ Example `POST /api/reservations` body:
   "start_time": "18:00",
   "hours": 2,
   "projector": true,
-  "mic": false
+  "mic": false,
+  "payment_reference": "1234567890123"
 }
 ```
 
@@ -101,7 +113,7 @@ Edit `.env`:
 Create the staff accounts (you'll be asked for each password):
 
 ```bash
-python scripts/create_user.py admin admin "Cafe Admin"
+python scripts/create_user.py admin admin "Restaurant Admin"
 python scripts/create_user.py employee staff1 "First Employee"
 ```
 
@@ -177,7 +189,7 @@ create an API key under *SMTP & API → API Keys*, then set:
 | Variable | Example |
 |---|---|
 | `BREVO_API_KEY` | `xkeysib-...` |
-| `MAIL_FROM` | `The Malvar Bat Cave Cafe <yourcafe@gmail.com>` (must be the verified sender) |
+| `MAIL_FROM` | `The Wanderer's Table <yourrestaurant@gmail.com>` (must be the verified sender) |
 
 **Option B: SMTP** (used when `BREVO_API_KEY` is not set). Set these environment variables
 (in `.env` locally, and in Render → Environment):
@@ -186,8 +198,20 @@ create an API key under *SMTP & API → API Keys*, then set:
 |---|---|
 | `SMTP_HOST` | `smtp.gmail.com` |
 | `SMTP_PORT` | `587` |
-| `SMTP_USERNAME` | `yourcafe@gmail.com` |
+| `SMTP_USERNAME` | `yourrestaurant@gmail.com` |
 | `SMTP_PASSWORD` | a Gmail **App Password** (Google Account → Security → 2-Step Verification → App passwords) |
-| `MAIL_FROM` | `The Malvar Bat Cave Cafe <yourcafe@gmail.com>` |
+| `MAIL_FROM` | `The Wanderer's Table <yourrestaurant@gmail.com>` |
 
 If neither `BREVO_API_KEY` nor `SMTP_HOST` is set, no email is sent and the reset link is printed in the server log instead.
+
+---
+
+## GCash payment (QR code)
+
+Customers pay by scanning the cafe's GCash QR code in the payment step, then type the
+13-digit reference number from their GCash receipt. It is saved as the booking's
+payment ID, so staff can match it against the cafe's GCash app.
+
+To add the QR code: in the GCash app, open **QR → Generate QR** (or download your
+GCash QR), save the image as **`static/images/gcash-qr.png`**, and redeploy.
+Until then the payment step shows "QR code coming soon".

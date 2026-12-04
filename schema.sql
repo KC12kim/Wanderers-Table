@@ -1,4 +1,4 @@
--- The Malvar Bat Cave Cafe - Supabase (PostgreSQL) schema
+-- The Wanderer's Table - Supabase (PostgreSQL) schema
 -- Run this once in Supabase: Dashboard -> SQL Editor -> New query -> paste -> Run.
 -- Safe to re-run: tables are only created if missing, and menu items are only
 -- inserted when the menu is empty.
@@ -17,8 +17,8 @@ create table if not exists users (
 
 -- ---------------------------------------------------------------
 -- Reservations
--- start_offset / end_offset = minutes since the cafe opens (1:00 PM).
--- They make overlap checks correct across midnight (cafe closes 1:00 AM).
+-- start_offset / end_offset = minutes since the restaurant opens (1:00 PM).
+-- They make overlap checks correct across midnight (restaurant closes 1:00 AM).
 -- ---------------------------------------------------------------
 create table if not exists reservations (
     id                 bigint generated always as identity primary key,
@@ -74,18 +74,18 @@ alter table menu_items   enable row level security;
 -- ---------------------------------------------------------------
 insert into menu_items (category, name, description, price, image, sort_order)
 select * from (values
-    ('Coffee',   'Cappuccino',        'Espresso with steamed milk and a thick layer of foam.',      140.00, 'images/Cappucinno.png',    1),
-    ('Coffee',   'Cafe Latte',        'Smooth espresso with steamed milk.',                         140.00, 'images/Latte.jpg',         2),
-    ('Coffee',   'Iced Americano',    'Espresso over ice and cold water.',                          120.00, 'images/IcedAmericano.png', 3),
-    ('Coffee',   'Hot Chocolate',     'Rich cocoa with steamed milk.',                              130.00, 'images/HotChocolate.png',  4),
-    ('Pastries', 'Butter Croissant',  'Flaky, buttery, baked fresh daily.',                          95.00, 'images/Croissant.jpg',     1),
-    ('Pastries', 'Cinnamon Roll',     'Soft roll with cinnamon sugar and glaze.',                    95.00, 'images/Cinnamon.png',      2),
-    ('Pastries', 'Chocolate Cake',    'Moist chocolate cake slice.',                                135.00, 'images/ChocolateCake.png', 3),
-    ('Pastries', 'Red Velvet Cake',   'Red velvet slice with cream cheese frosting.',               135.00, 'images/RedVelvet.png',     4),
-    ('Snacks',   'Nachos',            'Tortilla chips with cheese sauce and toppings.',             150.00, 'images/Nachos.jpg',        1),
-    ('Snacks',   'Criss-Cut Fries',   'Seasoned waffle-cut fries.',                                 120.00, 'images/CrissCutFries.jpg', 2),
-    ('Snacks',   'Clubhouse Sandwich','Triple-decker sandwich served with chips.',                  160.00, 'images/Sandwich.jpg',      3),
-    ('Snacks',   'Charcuterie Board', 'Cold cuts, cheeses and crackers to share.',                  350.00, 'images/Charcutterie.jpg',  4)
+    ('Starters', 'Burrata & Heirloom Tomato', 'Creamy burrata, heirloom tomatoes, basil oil and toasted pine nuts.', 420.00, 'images/resto/menu/burrata.jpg', 1),
+    ('Starters', 'Beef Carpaccio', 'Thinly sliced beef tenderloin, shaved parmesan, capers and lemon.', 480.00, 'images/resto/menu/carpaccio.jpg', 2),
+    ('Starters', 'Seared Scallops', 'Pan-seared scallops with brown butter and herb crumb.', 560.00, 'images/resto/menu/scallops.jpg', 3),
+    ('Mains', 'Grilled Steak', 'Char-grilled beef, cooked to your liking, with garden greens and red wine jus.', 1450.00, 'images/resto/menu/steak.jpg', 1),
+    ('Mains', 'Catch of the Day', 'Pan-seared fish fillet, olive oil, charred onions and wild rocket.', 890.00, 'images/resto/menu/fish.jpg', 2),
+    ('Mains', 'Wild Mushroom Risotto', 'Slow-cooked grains, roasted mushrooms, parmesan and fresh herbs.', 680.00, 'images/resto/menu/risotto.jpg', 3),
+    ('Desserts', 'Chocolate Soufflé', 'Warm dark chocolate soufflé with vanilla ice cream.', 360.00, 'images/resto/menu/souffle.jpg', 1),
+    ('Desserts', 'Crème Brûlée', 'Classic vanilla custard with a caramelized sugar crust.', 320.00, 'images/resto/menu/creme-brulee.jpg', 2),
+    ('Desserts', 'Panna Cotta', 'Silky vanilla panna cotta with seasonal fruit compote.', 300.00, 'images/resto/menu/panna-cotta.jpg', 3),
+    ('Drinks', 'House Red Wine', 'A glass of our sommelier''s red of the week.', 280.00, 'images/resto/menu/red-wine.jpg', 1),
+    ('Drinks', 'Classic Negroni', 'Gin, sweet vermouth and bitter aperitivo with an orange twist.', 350.00, 'images/resto/menu/negroni.jpg', 2),
+    ('Drinks', 'Sparkling Orange Spritz', 'Non-alcoholic: fresh orange, sparkling water and a hint of rosemary.', 220.00, 'images/resto/menu/spritz.jpg', 3)
 ) as v(category, name, description, price, image, sort_order)
 where not exists (select 1 from menu_items);
 
@@ -149,3 +149,4 @@ create table if not exists password_resets (
 );
 create index if not exists password_resets_user_idx on password_resets (user_id, created_at);
 alter table password_resets enable row level security;
+

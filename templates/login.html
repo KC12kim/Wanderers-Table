@@ -1,66 +1,84 @@
+{% from "_brand.html" import logo, mark %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ site_theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Staff Login - The Malvar Bat Cave Cafe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <title>Staff Login - The Wanderer’s Table</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 </head>
 <body>
     <div class="hero">
         <div class="overlay"></div>
         <div class="content-center">
-            <a href="{{ url_for('pages.home') }}"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Cafe Logo" class="logo"></a>
-            <button class="login-btn" id="openModal">LOG IN</button>
+            <a href="{{ url_for('pages.home') }}" class="wt-brand-link">{{ logo("stacked hero", tagline=True, dark=True) }}</a>
+            <p class="portal-label">Staff Portal</p>
+            <button type="button" class="login-btn" id="openModal"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Staff Log In</button>
+            <a href="{{ url_for('pages.home') }}" class="site-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to website</a>
         </div>
     </div>
 
-    <!-- LOGIN MODAL -->
-    <div id="loginModal" class="modal">
+    <!-- LOG IN -->
+    <div id="loginModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
         <div class="modal-box">
-            <span class="close" id="closeModal">&times;</span>
-            <div class="user-icon"></div>
-            <h2 class="admin-title">USER</h2>
+            <button type="button" class="close" id="closeModal" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <header class="auth-head">
+                <span class="auth-emblem wt-on-dark">{{ mark() }}</span>
+                <h2 class="admin-title" id="loginTitle">Welcome Back</h2>
+                <p class="modal-note">Log in to manage reservations.</p>
+            </header>
 
-            <form id="loginForm">
-                <div class="input-group">
-                    <span class="icon">👤</span>
-                    <input type="text" name="username" placeholder="Username" autocomplete="username" required>
-                </div>
-                <div class="input-group">
-                    <span class="icon">🔒</span>
-                    <input type="password" name="password" placeholder="Password" autocomplete="current-password" required>
-                </div>
-                <a href="#" class="forgot" id="openForgot">Forgot password?</a>
-                <button type="submit" class="submit-btn">LOG IN</button>
+            <form id="loginForm" novalidate>
+                <label class="auth-field">
+                    <span class="auth-label">Username</span>
+                    <span class="input-group">
+                        <i class="icon fa-solid fa-user" aria-hidden="true"></i>
+                        <input type="text" name="username" placeholder="Your username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+                    </span>
+                </label>
+                <label class="auth-field">
+                    <span class="auth-label-row">
+                        <span class="auth-label">Password</span>
+                        <a href="#" class="forgot" id="openForgot">Forgot password?</a>
+                    </span>
+                    <span class="input-group">
+                        <i class="icon fa-solid fa-lock" aria-hidden="true"></i>
+                        <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+                        <button type="button" class="pw-toggle" aria-label="Show password" aria-pressed="false"><i class="fa-solid fa-eye" aria-hidden="true"></i></button>
+                    </span>
+                </label>
+                <p class="auth-alert" id="errorMessage" role="alert" hidden></p>
+                <button type="submit" class="submit-btn">Log In</button>
             </form>
+            <p class="auth-foot">Staff only. Can’t get in? Ask your administrator.</p>
         </div>
     </div>
 
-    <!-- FORGOT PASSWORD MODAL -->
-    <div id="forgotModal" class="modal">
+    <!-- FORGOT PASSWORD -->
+    <div id="forgotModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
         <div class="modal-box">
-            <span class="close" id="closeForgot">&times;</span>
-            <h2 class="admin-title">Forgot Password</h2>
-            <p class="modal-note">Enter the email address on your staff account. We'll send you a link to choose a new password.</p>
+            <button type="button" class="close" id="closeForgot" aria-label="Close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+            <header class="auth-head">
+                <span class="auth-emblem auth-emblem--icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
+                <h2 class="admin-title" id="forgotTitle">Forgot Password</h2>
+                <p class="modal-note">Enter the email on your staff account. We’ll send you a link to choose a new password.</p>
+            </header>
 
             <form id="forgotForm">
-                <div class="input-group">
-                    <span class="icon">✉️</span>
-                    <input type="email" name="email" placeholder="Email address" autocomplete="email" required>
-                </div>
-                <button type="submit" class="submit-btn">SEND RESET LINK</button>
+                <label class="auth-field">
+                    <span class="auth-label">Email</span>
+                    <span class="input-group">
+                        <i class="icon fa-solid fa-envelope" aria-hidden="true"></i>
+                        <input type="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+                    </span>
+                </label>
+                <p class="form-message" id="forgotMessage" role="status" aria-live="polite"></p>
+                <button type="submit" class="submit-btn">Send Reset Link</button>
             </form>
-            <p class="form-message" id="forgotMessage" role="status" aria-live="polite"></p>
-            <a href="#" class="back-link" id="backToLogin">&larr; Back to log in</a>
-        </div>
-    </div>
-
-    <!-- ERROR MODAL -->
-    <div id="errorModal" class="modal">
-        <div class="modal-box">
-            <span class="close" id="closeError">&times;</span>
-            <p id="errorMessage">Invalid username or password</p>
+            <a href="#" class="back-link" id="backToLogin"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to log in</a>
         </div>
     </div>
 

@@ -20,8 +20,16 @@ document.addEventListener("DOMContentLoaded", () => {
         return node;
     }
 
-    function cell(content) {
+    function icon(cls) {
+        const i = document.createElement("i");
+        i.className = cls;
+        i.setAttribute("aria-hidden", "true");
+        return i;
+    }
+
+    function cell(content, label) {
         const td = document.createElement("td");
+        if (label) td.dataset.label = label;
         if (content instanceof Node) td.appendChild(content);
         else td.textContent = content;
         return td;
@@ -59,9 +67,11 @@ document.addEventListener("DOMContentLoaded", () => {
     --------------------------------------------------------------- */
     function editableCell(item, field, opts) {
         const td = el("td", { className: `editable-cell ${opts.className || ""}` });
+        td.dataset.label = opts.title;
 
         function showView() {
-            const edit = el("button", { type: "button", className: "btn-edit-price", title: `Edit ${opts.label}`, textContent: "Edit" });
+            const edit = el("button", { type: "button", className: "mi-icon-btn", title: `Edit ${opts.label}` }, [icon("fa-solid fa-pen")]);
+            edit.setAttribute("aria-label", `Edit ${opts.label} of ${item.name}`);
             edit.addEventListener("click", showEdit);
             const text = opts.format(item[field]);
             td.replaceChildren(el("span", { className: "editable-value", textContent: text, title: text }), edit);
@@ -70,12 +80,12 @@ document.addEventListener("DOMContentLoaded", () => {
         function showEdit() {
             const input = opts.createInput
                 ? opts.createInput()
-                : el("input", { className: `price-input ${opts.inputClass || ""}`, ...opts.input });
+                : el("input", { className: `price-input mi-input ${opts.inputClass || ""}`, ...opts.input });
             input.value = opts.toInput(item[field]);
             input.setAttribute("aria-label", `New ${opts.label} for ${item.name}`);
             if (opts.afterCreate) opts.afterCreate(input);
-            const save = el("button", { type: "button", className: "btn-activate", textContent: "Save" });
-            const cancel = el("button", { type: "button", className: "btn-cancel-edit", textContent: "Cancel" });
+            const save = el("button", { type: "button", className: "mi-save", textContent: "Save" });
+            const cancel = el("button", { type: "button", className: "mi-cancel", textContent: "Cancel" });
 
             const setBusy = (busy) => (save.disabled = cancel.disabled = input.disabled = busy);
 
@@ -111,7 +121,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (e.key === "Escape") showView();
             });
 
-            td.replaceChildren(el("div", { className: "price-edit" }, [input, save, cancel]));
+            td.replaceChildren(el("div", { className: "price-edit mi-edit-row" }, [input, save, cancel]));
             input.focus();
             if (input.select) input.select();
         }
@@ -122,6 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const nameOptions = {
         label: "name",
+        title: "Name",
         className: "name-cell",
         inputClass: "name-input",
         input: { type: "text", maxLength: 80 },
@@ -137,9 +148,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const categoryOptions = {
         label: "category",
+        title: "Category",
         className: "category-cell",
         createInput: () => {
-            const select = el("select", { className: "price-input category-input" });
+            const select = el("select", { className: "price-input mi-input category-input" });
             select.append(...categories.map((c) => el("option", { value: c.name, textContent: c.name })));
             return select;
         },
@@ -151,6 +163,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const descriptionOptions = {
         label: "description",
+        title: "Description",
         className: "description-cell",
         inputClass: "description-input",
         input: { type: "text", maxLength: 200, placeholder: "Short description" },
@@ -164,6 +177,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const priceOptions = {
         label: "price",
+        title: "Price",
         className: "price-cell",
         input: { type: "number", min: "0", max: "100000", step: "0.01" },
         format: peso,
@@ -187,7 +201,10 @@ document.addEventListener("DOMContentLoaded", () => {
         photoImgs.set(item.id, img);
 
         const picker = el("input", { type: "file", accept: PHOTO_TYPES.join(","), className: "visually-hidden" });
-        const change = el("button", { type: "button", className: "btn-edit-price", textContent: "Change" });
+        const change = el("button", { type: "button", className: "mi-photo-btn" });
+        const setChangeLabel = (text) => change.replaceChildren(icon("fa-solid fa-camera"), " " + text);
+        setChangeLabel("Change");
+        change.setAttribute("aria-label", `Change photo of ${item.name}`);
         change.addEventListener("click", () => picker.click());
 
         picker.addEventListener("change", async () => {
@@ -198,7 +215,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (problem) return notify(problem);
 
             change.disabled = true;
-            change.textContent = "Uploading…";
+            setChangeLabel("Uploading…");
             try {
                 const body = new FormData();
                 body.append("image", file);
@@ -212,11 +229,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 notify("Network error. Please try again.");
             } finally {
                 change.disabled = false;
-                change.textContent = "Change";
+                setChangeLabel("Change");
             }
         });
 
-        return el("td", { className: "photo-cell" }, [el("div", { className: "photo-wrap" }, [img, change, picker])]);
+        const td = el("td", { className: "photo-cell" }, [el("div", { className: "photo-wrap" }, [img, change, picker])]);
+        td.dataset.label = "Photo";
+        return td;
     }
 
     /* ---------------------------------------------------------------
@@ -275,15 +294,16 @@ document.addEventListener("DOMContentLoaded", () => {
         const row = el("li", { className: "category-row" + (c.shown_count ? "" : " category-empty") });
         if (!c.shown_count) row.title = "Not shown on the customer menu until it has a visible item.";
 
-        const up = el("button", { type: "button", className: "btn-move btn-move-up", textContent: "↑", title: "Move up", disabled: index === 0 });
-        const down = el("button", { type: "button", className: "btn-move btn-move-down", textContent: "↓", title: "Move down", disabled: index === categories.length - 1 });
+        const up = el("button", { type: "button", className: "btn-move btn-move-up mi-move", title: "Move up", disabled: index === 0 }, [icon("fa-solid fa-arrow-up")]);
+        const down = el("button", { type: "button", className: "btn-move btn-move-down mi-move", title: "Move down", disabled: index === categories.length - 1 }, [icon("fa-solid fa-arrow-down")]);
         up.setAttribute("aria-label", `Move ${c.name} up`);
         down.setAttribute("aria-label", `Move ${c.name} down`);
         up.addEventListener("click", () => moveCategory(index, -1));
         down.addEventListener("click", () => moveCategory(index, +1));
 
         function showView() {
-            const rename = el("button", { type: "button", className: "btn-edit-price", textContent: "Rename" });
+            const rename = el("button", { type: "button", className: "mi-icon-btn", title: "Rename" }, [icon("fa-solid fa-pen")]);
+            rename.setAttribute("aria-label", `Rename ${c.name}`);
             rename.addEventListener("click", showEdit);
             row.replaceChildren(
                 el("span", { className: "category-position", textContent: index + 1 }),
@@ -294,10 +314,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         function showEdit() {
-            const input = el("input", { type: "text", className: "price-input category-rename-input", value: c.name, maxLength: 40 });
+            const input = el("input", { type: "text", className: "price-input mi-input category-rename-input", value: c.name, maxLength: 40 });
             input.setAttribute("aria-label", `New name for ${c.name}`);
-            const save = el("button", { type: "button", className: "btn-activate", textContent: "Save" });
-            const cancel = el("button", { type: "button", className: "btn-cancel-edit", textContent: "Cancel" });
+            const save = el("button", { type: "button", className: "mi-save", textContent: "Save" });
+            const cancel = el("button", { type: "button", className: "mi-cancel", textContent: "Cancel" });
 
             async function submit() {
                 const name = input.value.trim().replace(/\s+/g, " ");
@@ -332,7 +352,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             row.replaceChildren(
                 el("span", { className: "category-position", textContent: index + 1 }),
-                el("span", { className: "category-rename" }, [input, save, cancel])
+                el("span", { className: "category-rename mi-edit-row" }, [input, save, cancel])
             );
             input.focus();
             input.select();
@@ -397,9 +417,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         photoImgs.clear();
         tbody.replaceChildren();
+        const shown = items.filter((i) => i.available).length;
+        $("count-menu").textContent = items.length
+            ? `${items.length} item${items.length === 1 ? "" : "s"} · ${shown} shown on the menu`
+            : "No items yet";
         if (!items.length) {
-            const td = cell("No menu items yet.");
+            const td = cell("No menu items yet. Add one above.");
             td.colSpan = 7;
+            td.className = "rl-empty";
             tbody.appendChild(el("tr", {}, [td]));
             return;
         }
@@ -409,15 +434,14 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!item.available) tr.classList.add("row-inactive");
 
             const pill = el("span", {
-                className: "status-pill " + (item.available ? "status-on" : "status-off"),
+                className: "rl-badge " + (item.available ? "rl-badge--completed" : "rl-badge--active"),
                 textContent: item.available ? "Shown" : "Hidden",
             });
 
             const toggle = el("button", {
                 type: "button",
-                className: item.available ? "btn-delete" : "btn-activate",
-                textContent: item.available ? "Hide" : "Show",
-            });
+                className: item.available ? "emp-btn emp-btn--danger" : "emp-btn emp-btn--primary",
+            }, [icon(item.available ? "fa-regular fa-eye-slash" : "fa-regular fa-eye"), item.available ? " Hide" : " Show"]);
             toggle.addEventListener("click", async () => {
                 toggle.disabled = true;
                 const updated = await patchItem(item, { available: !item.available }).catch(() => null);
@@ -425,15 +449,15 @@ document.addEventListener("DOMContentLoaded", () => {
                 else toggle.disabled = false;
             });
 
-            const actions = cell(toggle);
-            actions.className = "action-cell";
+            const actions = cell(toggle, "Action");
+            actions.className = "emp-actions";
             tr.append(
                 photoCell(item),
                 editableCell(item, "name", nameOptions),
                 editableCell(item, "category", categoryOptions),
                 editableCell(item, "description", descriptionOptions),
                 editableCell(item, "price", priceOptions),
-                cell(pill),
+                cell(pill, "Status"),
                 actions
             );
             tbody.appendChild(tr);

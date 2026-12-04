@@ -22,6 +22,7 @@ def reservation(**overrides):
         "date": future_date(),
         "start_time": "18:00",
         "hours": 2,
+        "payment_reference": "1234567890123",
     }
     body.update(overrides)
     return body
@@ -65,6 +66,19 @@ def test_create_reservation_201(client, repo):
     assert res["estimated_price"] == 50 * 2 * 4
     assert r.headers["Location"].endswith(res["reservation_token"])
     assert len(repo.reservations) == 1
+
+
+def test_create_reservation_saves_gcash_reference(client):
+    r = client.post("/api/reservations", json=reservation(payment_reference="1234 567 890123"))
+    assert r.status_code == 201
+    assert r.json["reservation"]["payment_id"] == "1234567890123"
+
+
+def test_create_reservation_400_without_valid_reference(client, repo):
+    for bad in (None, "", "12345", "12345678901234", "abcdefghijklm"):
+        r = client.post("/api/reservations", json=reservation(payment_reference=bad))
+        assert r.status_code == 400 and "payment_reference" in r.json["errors"]
+    assert repo.reservations == []
 
 
 def test_server_ignores_client_supplied_price(client):

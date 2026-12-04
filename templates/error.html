@@ -1,16 +1,19 @@
+{% from "_brand.html" import logo %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ site_theme }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ code }} - The Malvar Bat Cave Cafe</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <title>{{ code }} - The Wanderer’s Table</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 </head>
 <body>
     <div class="hero">
         <div class="overlay"></div>
         <div class="content-center" style="color:#fff;text-align:center;">
-            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Cafe Logo" class="logo">
+            {{ logo("stacked hero", tagline=True, dark=True) }}
             <h1>{{ code }}</h1>
             <p>{{ message }}</p>
             <p><a href="{{ url_for('pages.home') }}" style="color:#fff;">Back to home</a></p>

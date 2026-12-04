@@ -1,9 +1,9 @@
-"""Reservation business rules for The Malvar Bat Cave Cafe.
+"""Reservation business rules for The Wanderer's Table.
 
 Pure functions only (no Flask, no database) so the rules are easy to test.
 
-Times are handled as "offsets": minutes since the cafe opens at 1:00 PM.
-The cafe is open 1:00 PM - 1:00 AM, so valid offsets run from 0 (1:00 PM)
+Times are handled as "offsets": minutes since the restaurant opens at 1:00 PM.
+The restaurant is open 1:00 PM - 1:00 AM, so valid offsets run from 0 (1:00 PM)
 to 720 (1:00 AM). Using offsets keeps overlap checks correct across midnight.
 """
 
@@ -265,7 +265,7 @@ def find_conflict(new, overlapping):
     if not overlapping:
         return None
     if new["reservation_type"] == "event":
-        return "This time slot is already booked. Events need the whole cafe."
+        return "This time slot is already booked. Events need the whole restaurant."
     if any(r["reservation_type"] == "event" for r in overlapping):
         return "This time slot is reserved for a private event."
     booked = sum(int(r["number_of_guests"]) for r in overlapping)

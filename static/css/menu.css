@@ -1,696 +1,593 @@
+/* =========================================================
+   MENU PAGE
+   Colors come from theme.css (green or cream theme).
+   ========================================================= */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: "Poppins", sans-serif;
+    font-family: var(--wt-font-body);
 }
 
-body {
-    background: #03172E !important;
-    color: #fff;
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 150px;     /* sections land below the header and tab bar */
 }
 
-/* ===== HEADER ===== */
+html body {
+    background: var(--wt-surface);
+    color: var(--wt-on-surface);
+}
+
+/* ---------- Header (same on every public page) ---------- */
 .header {
-    width: 100%;
-    padding: 10px 60px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 2000;
-    height: 60px;
-    background: #03172E;
-   
+    width: 100%;
+    height: 80px;
+    padding: 10px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--wt-surface);
 }
 
 .header .logo {
     display: flex;
     align-items: center;
-    gap: 10px;
 }
 
-.header .logo img {
-    width: 150px;
-    height: auto;
-}
-
-.nav{
-   background:transparent;
-   padding: 10px;
-   position: relative; /* REQUIRED */
-   display: flex;
-   margin-right: -820px;
-   padding-right: 0;
+.nav {
+    position: relative;
+    display: flex;
+    margin: 0 0 0 auto;
+    padding: 10px 0;
 }
 
 .nav a {
-    color: #fff;
-    text-decoration: none;
+    position: relative;
     margin: 0 30px;
-    position: relative; /* safe for hitbox */
-    flex-wrap: nowrap;
+    color: var(--wt-on-surface);
+    text-decoration: none;
 }
 
-/* Sliding underline */
 .nav-underline {
     position: absolute;
     bottom: 0;
-    height: 3px;
-    background-color: #ff6600;
-    border-radius: 3px;
-    transition: all 0.3s ease;
     width: 0;
-    transform: translateY(-5px); 
-}
-
-
-
-
-.btn {
-    padding: 12px 26px;
-    border-radius: 6px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    margin-left: -30px;
-}
-
-.btn.gold {
-    background: linear-gradient(90deg, #c79a3a, #d8a94a);
-    color: #000;
-}
-
-.btn.outline {
-    border: 2px solid #d8a94a;
-    color: #ffffff;
-    margin-left: 40px;
-    
+    height: 3px;
+    border-radius: 3px;
+    background-color: var(--wt-gold);
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
 }
 
 .btn.book-header {
-    background-color: #b87333;
-    color: #ffffff;
-    height: 60px;
+    padding: 12px 26px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--wt-gold);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s;
 }
 
+.btn.book-header:hover {
+    background-color: var(--wt-gold-dark);
+}
 
-.hero {
-    height: 100vh;
-    background: url("../images/menubg.png") top center/cover no-repeat;
+/* ---------- Shared pieces ---------- */
+.m-page h1,
+.m-page h2,
+.m-page h3 {
+    text-shadow: none !important;
+}
+
+.m-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--wt-gold-light);
+}
+
+.m-eyebrow::before,
+.m-eyebrow--center::after {
+    content: "";
+    width: 32px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
+}
+
+.m-head__icon {
+    flex: none;
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(176, 138, 62, 0.16);
+    color: var(--wt-gold-light);
+    font-size: 20px;
+}
+
+.m-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 30px;
+    border: none;
+    border-radius: 999px;
+    background: var(--wt-gold);
+    color: #172c26;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background-color 0.2s, transform 0.2s;
+}
+
+.m-btn:hover {
+    background: #c9a55c;
+    transform: translateY(-1px);
+}
+
+.m-btn:focus-visible,
+.m-tab:focus-visible {
+    outline: 2px solid var(--wt-gold-light);
+    outline-offset: 3px;
+}
+
+/* ---------- Hero ---------- */
+.m-hero {
     position: relative;
-    margin-top: -90px;
-    padding-top: 90px;
+    min-height: 62vh;
+    display: flex;
+    align-items: flex-end;
+    padding: 140px 6% 70px;
+    background: url("../images/resto/menu-header.jpg") center / cover no-repeat;
+    color: #f4efe4;
 }
 
-.hero::after {
+.m-hero::before {
     content: "";
     position: absolute;
-    bottom: 0;
-    height: 260px;
-    width: 100%;
-    background: linear-gradient(to bottom, rgba(0,0,0,0), #03172E);
+    inset: 0;
+    background:
+        linear-gradient(to right, rgba(15, 28, 24, 0.85) 0%, rgba(15, 28, 24, 0.5) 55%, rgba(15, 28, 24, 0.2) 100%),
+        linear-gradient(to bottom, rgba(15, 28, 24, 0) 60%, var(--wt-surface) 100%);
 }
 
-.hero-content {
-    position: absolute;
-    bottom: 50px;  /* distance from the bottom */
-    left: 50px;    /* distance from the left */
-    width: auto;   /* adjust width if needed */
-    z-index: 10;
+.m-hero__inner {
+    position: relative;
+    max-width: 640px;
 }
 
-.hero-content h1 {
-    font-size: 100px;
-    line-height: 1.2;
-    margin: 0;
-    font-family: Rozha One;
+.m-hero .m-eyebrow {
+    color: #c9a55c;
 }
 
-
-/* ================================
-   MENU WRAPPER + SECTION TITLES
-================================ */
-.menu-wrapper {
-    width: 85%;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding-bottom: 60px;
-    padding-top: 100px; /* fixes hidden title under hero */
+.m-hero h1 {
+    text-align: left;
+    font-size: clamp(40px, 5.6vw, 70px);
+    font-weight: 600;
+    line-height: 1.04;
+    color: #f4efe4;
 }
 
-.section-title {
-    font-size: 26px;
-    font-weight: 700;
-    color: #ffffff;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-top: 80px;
-    margin-bottom: 20px;
-    text-align: center;
+.m-accent {
+    display: block;
+    font-family: var(--wt-font-display);
+    font-style: italic;
+    color: #c9a55c;
 }
 
-.line {
-    width: 100%;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.2);
-    margin-bottom: 25px;
+.m-hero__lead {
+    max-width: 480px;
+    margin-top: 18px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(244, 239, 228, 0.88);
 }
 
-/* ================================
-   MENU TABLE
-================================ */
-.menu-table {
-    width: 100%;
-    border-collapse: separate;
-    border-spacing: 0 25px;
+/* ---------- Category tabs (stick under the header) ---------- */
+.m-tabs {
+    position: sticky;
+    top: 80px;
+    z-index: 1500;
+    background: var(--wt-surface);
+    border-bottom: 1px solid rgba(176, 138, 62, 0.25);
 }
 
-.menu-table tr {
-    background: linear-gradient(to right, #041224, #03172E);
-    overflow: hidden;
-    transition: background 0.3s ease, box-shadow 0.3s ease;
+.m-tabs__inner {
     display: flex;
-    align-items: stretch;
-    margin-bottom: 25px;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+    justify-content: center;
+    gap: 10px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px 6%;
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
-.menu-table tr:hover {
-    background: linear-gradient(to right, #041224, #03172E);
-    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+.m-tabs__inner::-webkit-scrollbar {
+    display: none;
 }
 
-
-
-/* Optional: remove last row margin */
-.menu-table tr:last-child {
-    margin-bottom: 0;
+.m-tab {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid rgba(176, 138, 62, 0.35);
+    border-radius: 999px;
+    color: var(--wt-on-surface);
+    font-size: 15px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color 0.2s, color 0.2s, border-color 0.2s;
 }
 
-
-
-/* ================================
-   IMAGE SIDE
-================================ */
-.img-cell {
-    width: 250px;
-    padding: 0;
+.m-tab i {
+    color: var(--wt-gold-light);
+    font-size: 13px;
 }
 
-.item-img {
-    width: 250px;
+.m-tab:hover {
+    background: rgba(176, 138, 62, 0.12);
+}
+
+.m-tab__n {
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: rgba(176, 138, 62, 0.18);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.m-tab.is-active {
+    background: var(--wt-gold);
+    border-color: var(--wt-gold);
+    color: #172c26;
+}
+
+.m-tab.is-active i {
+    color: #172c26;
+}
+
+.m-tab.is-active .m-tab__n {
+    background: rgba(23, 44, 38, 0.18);
+}
+
+/* ---------- Sections ---------- */
+.m-wrapper {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 30px 6% 90px;
+}
+
+.m-section {
+    padding-top: 50px;
+}
+
+.m-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 26px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(176, 138, 62, 0.25);
+}
+
+.m-head h2 {
+    text-align: left;
+    font-size: clamp(30px, 3.6vw, 40px);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--wt-on-surface);
+}
+
+.m-head__note {
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--wt-on-surface);
+    opacity: 0.72;
+}
+
+/* ---------- Dish cards ---------- */
+.m-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    list-style: none;
+}
+
+.m-item {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(176, 138, 62, 0.28);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--wt-card);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.14);
+    transition: transform 0.25s, box-shadow 0.25s, background-color 0.25s, border-color 0.25s;
+}
+
+.m-item:hover {
+    transform: translateY(-4px);
+    background: var(--wt-card-hover);
+    border-color: rgba(176, 138, 62, 0.6);
+    box-shadow: 0 16px 34px rgba(0, 0, 0, 0.24);
+}
+
+.m-item__img {
+    flex: none;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+}
+
+.m-item__img img {
+    width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: transform 0.5s;
 }
 
-/* ================================
-   INFO + PRICE SIDE
-================================ */
-
-
-.info-cell h3 {
-    font-size: 20px;
-    font-weight: 600;
-    margin-bottom: 6px;
+.m-item:hover .m-item__img img {
+    transform: scale(1.06);
 }
 
-.info-cell p {
-    font-size: 14px;
-    opacity: 0.85;
-    line-height: 1.4;
-}
-
-.info-cell {
-    position: relative;
-    padding: 25px;
-    width: 100%;
-    
-    /* NEW: center content vertically */
+.m-item__body {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    gap: 8px;
+    padding: 20px 22px 22px;
 }
 
-/* PRICE IN BOTTOM-RIGHT INSIDE CARD */
-.info-cell .price-tag {
-    position: absolute;
-    right: 25px;
-    bottom: 30px;
-    font-size: 18px;
-    font-weight: 700;
-    color: #d8a94a;
-}
-
-/* =======================================
-   FOOTER 
-======================================= */
-/* Centered line above footer without breaking spacing */
-.footer-line {
-    width: 85%;                  /* control line length */
-    max-width: 1100px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.25);
-    margin: 0 auto 35px auto;    /* space below the line only */
-}
-
-.footer {
-    padding: 40px 5% 20px 5%;
-    background: linear-gradient(
-        to bottom,
-        #000000 0%,     /* top black */
-        #000000 80%,    /* keep black until near bottom */
-        #03172E 100%    /* subtle fade to body color at very bottom */
-    );
-}
-
-.footer-inner {
+.m-item__top {
     display: flex;
+    align-items: baseline;
     justify-content: space-between;
-    align-items: flex-start;
+    gap: 14px;
 }
 
-/* Left: Logo + Name */
-.footer-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
+.m-item h3 {
+    font-family: var(--wt-font-display);
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--wt-on-surface);
 }
 
-.footer-left img {
-    width: 250px;   /* enlarged */
-}
-
-
-
-
-/* Footer Columns */
-.footer-links,
-.footer-hours,
-.footer-contact {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.footer h4 {
-    color: #d8a94a;
-    font-size: 14px;
-    font-weight: 700;
-    margin-bottom: 5px;
-    letter-spacing: 0.5px;
-}
-
-.footer a {
-    color: #ffffff;
-    font-size: 13px;
-    text-decoration: none;
-    font-weight: 500;
-}
-
-.footer a:hover {
-    color: #d8a94a;
-}
-
-.footer p {
-    color: #cccccc;
-    font-size: 13px;
-    font-weight: 400;
-}
-
-.footer-contact {
-    text-align: center;
-    padding: 20px;
-}
-
-.image-button {
-    background-color: transparent; /* Make the button background invisible */
-    border: none;                  /* Remove default button border */
-    padding: 0;                     /* Remove any padding */
-    cursor: pointer;               /* Ensure the button is clickable */
-}
-
-.image-button img {
-    width: 50px;                    /* Set the size of the image */
-    height: auto;                   /* Maintain aspect ratio of the image */
-    opacity: 0;                     /* Hidden staff login: invisible but still clickable */
-}
-
-/* ============================================================
-   RESPONSIVE DESIGN — TABLETS (max-width: 992px)
-============================================================ */
-@media (max-width: 992px) {
-
-    /* HEADER */
-    .header {
-        padding: 10px 25px;
-    }
-
-    .header .logo img {
-        width: 120px;
-    }
-
-    .nav {
-        margin-right: 0;
-        gap: 15px;
-    }
-
-    .nav a {
-        margin: 0 15px;
-    }
-
-    .btn.book-header {
-        height: auto;
-        padding: 10px 18px;
-    }
-
-    /* HERO */
-    .hero-content h1 {
-        font-size: 60px;
-    }
-
-    /* MENU IMAGE */
-    .img-cell,
-    .item-img {
-        width: 180px;
-    }
-
-    /* FOOTER */
-    .footer-inner {
-        flex-wrap: wrap;
-        gap: 40px;
-        justify-content: center;
-        text-align: center;
-    }
-
-    .footer-left img {
-        width: 180px;
-    }
-}
-
-/* ============================================================
-   RESPONSIVE DESIGN — MOBILE (max-width: 768px)
-============================================================ */
-@media (max-width: 768px) {
-
-    /* HEADER turns into stacked layout */
-    .header {
-        flex-direction: column;
-        height: auto;
-        padding: 15px;
-        gap: 12px;
-        position: relative;
-    }
-
-    .nav {
-        margin: 0;
-        width: 100%;
-        justify-content: center;
-        padding: 0;
-    }
-
-    .nav a {
-        margin: 0 10px;
-    }
-
-    /* HERO */
-    .hero {
-        margin-top: 0;
-        padding-top: 130px;
-        height: 80vh;
-    }
-
-    .hero-content {
-        left: 20px;
-        right: 20px;
-        width: calc(100% - 40px);
-        bottom: 30px;
-    }
-
-    .hero-content h1 {
-        font-size: 40px;
-        line-height: 1.1;
-    }
-
-    /* MENU WRAPPER */
-    .menu-wrapper {
-        width: 90%;
-        padding-top: 40px;
-    }
-
-    /* MENU TABLE → cards stack vertically */
-    .menu-table tr {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-    }
-
-    .img-cell,
-    .item-img {
-        width: 100%;
-        height: 220px;
-    }
-
-    .info-cell {
-        padding: 20px;
-        width: 100%;
-        align-items: center;
-    }
-
-    .info-cell .price-tag {
-        position: static; /* remove absolute positioning */
-        margin-top: 15px;
-    }
-
-    /* FOOTER */
-    .footer-inner {
-        flex-direction: column;
-        text-align: center;
-        gap: 20px;
-    }
-}
-
-/* ============================================================
-   EXTRA SMALL DEVICES (max-width: 480px)
-============================================================ */
-@media (max-width: 480px) {
-
-    /* HEADER */
-    .header .logo img {
-        width: 100px;
-    }
-
-    .nav a {
-        font-size: 14px;
-        margin: 0 6px;
-    }
-
-    /* HERO TITLE */
-    .hero-content h1 {
-        font-size: 32px;
-    }
-
-    /* MENU CARDS */
-    .img-cell,
-    .item-img {
-        height: 180px;
-    }
-
-    .info-cell h3 {
-        font-size: 18px;
-    }
-
-    .info-cell p {
-        font-size: 13px;
-    }
-
-    .info-cell .price-tag {
-        font-size: 16px;
-    }
-
-    /* FOOTER LOGO */
-    .footer-left img {
-        width: 150px;
-    }
-}
-
-/* =======================================
-   ROUNDED CORNERS (no sharp edges)
-======================================= */
-.menu-table tr {
-    border-radius: 18px;
-    overflow: hidden;
-}
-.img-cell,
-.item-img {
-    border-radius: 18px 0 0 18px;
-}
-.btn,
-.btn.book-header,
-.btn.bookTableBtn {
-    border-radius: 12px;
-}
-@media (max-width: 768px) {
-    .img-cell,
-    .item-img {
-        border-radius: 18px 18px 0 0;
-    }
-}
-
-/* =======================================
-   HEADER LOGO + COMPACT FOOTER
-======================================= */
-/* Bigger header logo (uses the trimmed logo file) */
-.header .logo img {
-    width: auto;
-    height: 48px;
-}
-
-/* Compact footer */
-.footer {
-    padding: 24px 6% 16px 6%;
-}
-.footer-line {
-    margin: 0 auto 20px auto;
-}
-.footer-inner {
-    max-width: 1100px;
-    margin: 0 auto;
-    align-items: center;
-    gap: 30px;
-}
-.footer-left img {
-    width: auto;
-    height: 52px;
-}
-.footer h4 {
-    margin: 0 0 6px 0;
-}
-.footer p {
-    margin: 0;
-}
-.footer-links,
-.footer-hours,
-.footer-contact {
-    gap: 4px;
-}
-.footer-contact {
-    padding: 0;
-    text-align: left;
-    align-items: flex-start;
-}
-
-
-@media (max-width: 768px) {
-    .header .logo img {
-        height: 40px;
-    }
-    .footer-inner {
-        flex-wrap: wrap;
-        justify-content: center;
-        text-align: center;
-    }
-    .footer-contact {
-        align-items: center;
-        text-align: center;
-    }
-}
-
-
-/* Hidden staff login: keep it out of the layout flow so the
-   Contact column lines up with the other footer columns */
-.footer-contact {
-    position: relative;
-}
-.footer-contact .image-button {
-    position: absolute;
-    top: 100%;
-    left: 0;
-}
-@media (max-width: 768px) {
-    .footer-contact .image-button {
-        left: 50%;
-        transform: translateX(-50%);
-    }
-}
-
-/* =======================================================
-   RESPONSIVE HEADER (same as the home page)
-   ======================================================= */
-.header {
-    gap: 16px;
-    box-sizing: border-box;
-}
-.header .nav {
-    margin: 0 0 0 auto;
-    padding: 10px 0;
-    width: auto;
-}
-.header .btn.book-header {
-    margin-left: 0;
-    height: auto;
+.m-item__price {
+    flex: none;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--wt-gold-light);
     white-space: nowrap;
 }
 
+.m-item p {
+    font-size: 15px;
+    line-height: 1.55;
+    color: var(--wt-on-surface);
+    opacity: 0.8;
+}
+
+/* ---------- Empty menu ---------- */
+.m-empty {
+    max-width: 520px;
+    margin: 40px auto 0;
+    padding: 44px 30px;
+    border: 1px solid rgba(176, 138, 62, 0.28);
+    border-radius: 16px;
+    background: var(--wt-card);
+    text-align: center;
+}
+
+.m-empty .m-head__icon {
+    margin: 0 auto 16px;
+}
+
+.m-empty h2 {
+    font-size: 30px;
+    color: var(--wt-on-surface);
+}
+
+.m-empty p {
+    margin-top: 10px;
+    font-size: 15px;
+    line-height: 1.6;
+    opacity: 0.8;
+}
+
+/* ---------- Book a table ---------- */
+.m-cta {
+    position: relative;
+    padding: 96px 6%;
+    background: url("../images/resto/reserve.jpg") center / cover no-repeat;
+    color: #f4efe4;
+    text-align: center;
+}
+
+.m-cta::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 28, 24, 0.74);
+}
+
+.m-cta__inner {
+    position: relative;
+    max-width: 560px;
+    margin: 0 auto;
+}
+
+.m-cta .m-eyebrow {
+    color: #c9a55c;
+}
+
+.m-cta h2 {
+    font-size: clamp(32px, 4vw, 44px);
+    font-weight: 600;
+    line-height: 1.1;
+    color: #f4efe4;
+}
+
+.m-cta p:not(.m-eyebrow) {
+    margin-top: 12px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: rgba(244, 239, 228, 0.88);
+}
+
+.m-cta .m-btn {
+    margin-top: 28px;
+}
+
+/* ---------- Tablet ---------- */
 @media (max-width: 1024px) {
+    html {
+        scroll-padding-top: 134px;
+    }
     .header {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        position: fixed;
         height: 64px;
         padding: 8px 20px;
     }
-    .header .nav {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        justify-content: flex-end;
-        gap: 0;
-        width: auto;
-        margin: 0 0 0 auto;
-        padding: 10px 0;
-    }
-    .header .nav a {
+    .nav a {
         margin: 0 12px;
     }
-    .hero {
-        margin-top: 0;
-        padding-top: 64px;
+    .m-tabs {
+        top: 64px;
+    }
+    .m-tabs__inner {
+        justify-content: flex-start;
+    }
+    .m-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
     }
 }
 
+/* ---------- Phone ---------- */
 @media (max-width: 600px) {
+    html {
+        scroll-padding-top: 118px;
+    }
     .header {
         height: 56px;
         padding: 6px 12px;
         gap: 8px;
     }
-    .header .logo img {
-        height: 32px;
-        width: auto;
-    }
-    .header .nav a {
+    .nav a {
         margin: 0 7px;
         font-size: 14px;
     }
-    .header .btn.book-header {
+    .btn.book-header {
         padding: 8px 12px;
         font-size: 12px;
     }
-    .hero {
-        padding-top: 56px;
+    .m-hero {
+        min-height: 420px;
+        padding: 110px 6% 44px;
+    }
+    .m-hero__lead {
+        font-size: 16px;
+    }
+    .m-tabs {
+        top: 56px;
+    }
+    .m-tabs__inner {
+        gap: 8px;
+        padding: 10px 4%;
+    }
+    .m-tab {
+        height: 38px;
+        padding: 0 14px;
+        font-size: 14px;
+    }
+    .m-wrapper {
+        padding: 10px 5% 64px;
+    }
+    .m-section {
+        padding-top: 36px;
+    }
+    .m-head {
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+    .m-head__icon {
+        width: 44px;
+        height: 44px;
+        font-size: 17px;
+    }
+    .m-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+    }
+    .m-item__img {
+        aspect-ratio: 16 / 10;
+    }
+    .m-item__body {
+        padding: 18px 18px 20px;
+    }
+    .m-item h3 {
+        font-size: 22px;
+    }
+    .m-cta {
+        padding: 72px 6%;
+    }
+    .m-cta .m-btn {
+        width: 100%;
     }
 }
 
 @media (max-width: 360px) {
-    .header .nav a {
+    .nav a {
         margin: 0 5px;
         font-size: 13px;
     }
-    .header .btn.book-header {
+    .btn.book-header {
         padding: 7px 9px;
         font-size: 11px;
     }
+    .m-item__top {
+        flex-direction: column;
+        gap: 4px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .m-btn,
+    .m-tab,
+    .m-item,
+    .m-item__img img { transition: none; }
+    .m-item:hover,
+    .m-item:hover .m-item__img img { transform: none; }
 }

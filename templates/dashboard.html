@@ -1,175 +1,209 @@
+{% from "_brand.html" import logo %}
+{% macro details_body(kind) -%}
+            <header class="rd-head">
+                <h3>Reservation Details</h3>
+                <div class="rd-head-meta">
+                    <span class="rd-id" id="detail-id-{{ kind }}"></span>
+                    <span class="rd-type" id="detail-type-{{ kind }}"></span>
+                </div>
+            </header>
+            {% if kind == "history" %}
+            <div class="rh-status" id="detail-status-history">
+                <i class="rh-status-icon fa-solid fa-circle-check" id="detail-stateicon-history" aria-hidden="true"></i>
+                <div>
+                    <strong id="detail-state-history"></strong>
+                    <span id="detail-statenote-history"></span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="rd-group">
+                <h4 class="rd-group-title">Guest</h4>
+                <dl class="rd-list">
+                    <div><dt>Name</dt><dd id="detail-name-{{ kind }}"></dd></div>
+                    <div><dt>Phone</dt><dd id="detail-phone-{{ kind }}"></dd></div>
+                    <div><dt>Email</dt><dd id="detail-email-{{ kind }}"></dd></div>
+                </dl>
+            </div>
+
+            <div class="rd-group">
+                <h4 class="rd-group-title">Booking</h4>
+                <dl class="rd-list">
+                    <div><dt>Date</dt><dd id="detail-date-{{ kind }}"></dd></div>
+                    <div><dt>Time</dt><dd><span id="detail-start-{{ kind }}"></span> – <span id="detail-end-{{ kind }}"></span></dd></div>
+                    <div><dt>Guests</dt><dd id="detail-guests-{{ kind }}"></dd></div>
+                    <div><dt>Equipment</dt><dd id="detail-equip-{{ kind }}"></dd></div>
+                </dl>
+            </div>
+
+            <div class="rd-payment">
+                <div class="rd-total">
+                    <span>Total</span>
+                    <strong id="detail-price-{{ kind }}"></strong>
+                </div>
+                <dl class="rd-list rd-list--small">
+                    <div><dt>Payment</dt><dd id="detail-payment-{{ kind }}"></dd></div>
+                    <div><dt>Payment ID</dt><dd id="detail-paymentid-{{ kind }}"></dd></div>
+                </dl>
+            </div>
+{%- endmacro %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="{{ site_theme }}">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The Malvar Bat Cave Cafe - {{ 'Admin' if is_admin else 'Employee' }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
+    <title>The Wanderer’s Table - {{ 'Admin' if is_admin else 'Employee' }}</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css' if is_admin else 'css/employee.css') }}" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
 <body data-role="{{ user.role }}" data-username="{{ user.username }}">
     <header class="header">
         <div class="logo">
-            <img src="{{ url_for('static', filename='images/logo-trim.png') }}" alt="Bat Logo" />
+            {{ logo() }}
         </div>
     </header>
 
     <main class="container">
         <aside class="sidebar">
-            <button type="button" id="logoutBtn" class="logout-btn" aria-label="Log out">
-                <img src="{{ url_for('static', filename='images/logout.png') }}" alt="Log out">
-            </button>
-
             <div class="user-profile">
-                <i class="fa-regular fa-user-circle user-icon"></i>
-                <p class="username">{{ user.username }}</p>
+                <div class="sb-avatar" aria-hidden="true">{{ (user.name or user.username)[:1] | upper }}</div>
+                <div class="sb-who">
+                    <p class="username">{{ user.name or user.username }}</p>
+                    <p class="sb-role">{{ 'Administrator' if is_admin else 'Employee' }} · @{{ user.username }}</p>
+                </div>
             </div>
-            <nav class="sidebar-nav">
-                <button class="sidebar-btn active" data-section="reservation-list-section">Reservations <i class="fa-solid fa-chevron-right"></i></button>
-                <button class="sidebar-btn" data-section="reservation-history-section">History <i class="fa-solid fa-chevron-right"></i></button>
-                <button class="sidebar-btn" data-section="user-section">User <i class="fa-solid fa-chevron-right"></i></button>
+
+            <nav class="sidebar-nav" aria-label="Dashboard">
+                <p class="sb-label">Bookings</p>
+                <button class="sidebar-btn active" data-section="reservation-list-section"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Reservations</span></button>
+                <button class="sidebar-btn" data-section="reservation-history-section"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>History</span></button>
                 {% if is_admin %}
-                <button class="sidebar-btn" data-section="employee-section">Employees <i class="fa-solid fa-chevron-right"></i></button>
-                <button class="sidebar-btn" data-section="menu-section">Menu <i class="fa-solid fa-chevron-right"></i></button>
+                <p class="sb-label">Manage</p>
+                <button class="sidebar-btn" data-section="employee-section"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Employees</span></button>
+                <button class="sidebar-btn" data-section="menu-section"><i class="fa-solid fa-utensils" aria-hidden="true"></i><span>Menu</span></button>
                 {% endif %}
+                <p class="sb-label">Account</p>
+                <button class="sidebar-btn" data-section="user-section"><i class="fa-regular fa-user" aria-hidden="true"></i><span>My Account</span></button>
             </nav>
+
+            <button type="button" id="logoutBtn" class="logout-btn sb-logout">
+                <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i><span>Log out</span>
+            </button>
         </aside>
 
         <!-- Active Reservations -->
         <section id="reservation-list-section" class="reservation-list">
-            <h2>Reservation List</h2>
-            <div class="search-box">
-                <input type="text" placeholder="Search..." id="search-input-list" />
+            <div class="rl-head">
+                <div>
+                    <h2>Reservation List</h2>
+                    <p class="rl-count" id="count-list"></p>
+                </div>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" placeholder="Search name, date, type…" id="search-input-list" aria-label="Search reservations" />
+                </div>
             </div>
-            <table>
+            <table class="rl-table">
                 <thead>
-                    <tr><th>Name</th><th>Date</th><th>Time</th></tr>
+                    <tr><th>Name</th><th>Date</th><th>Time</th><th>Guests</th><th>Type</th></tr>
                 </thead>
                 <tbody id="reservation-table-body-list">
-                    <tr><td colspan="3">Loading…</td></tr>
+                    <tr><td colspan="5">Loading…</td></tr>
                 </tbody>
             </table>
+            <p class="rl-nomatch" id="nomatch-list" hidden>No reservations match your search.</p>
         </section>
 
         <section id="reservation-details-section" class="reservation-details" style="display:none;">
-            <h3>Reservation Details</h3>
-            <p><strong>Reservation ID</strong> <span id="detail-id-list"></span></p>
-            <p><strong>Name</strong> <span id="detail-name-list"></span></p>
-            <p><strong>Contact</strong> <span id="detail-contact-list"></span></p>
-            <p><strong>Type</strong> <span id="detail-type-list"></span></p>
-            <p><strong>Date</strong> <span id="detail-date-list"></span></p>
-            <p><strong>Guest</strong> <span id="detail-guests-list"></span></p>
-            <p><strong>Start Time</strong> <span id="detail-start-list"></span></p>
-            <p><strong>End Time</strong> <span id="detail-end-list"></span></p>
-            <p><strong>Additional Equipment</strong> <span id="detail-equip-list"></span></p>
-            <div class="total">
-                <div class="total-price">
-                    <h4>Total:</h4>
-                    <p><span id="detail-price-list"></span></p>
-                </div>
-                <div class="payment-method">
-                    <small>Payment Method: <span id="detail-payment-list"></span></small>
-                </div>
-                <div class="payment-id">
-                    <small>Payment ID: <span id="detail-paymentid-list"></span></small>
-                </div>
-            </div>
+            {{ details_body("list") }}
 
             <div class="action-buttons">
-                <button class="btn-cancel" id="btn-cancel-list">Cancel</button>
-                <button class="btn-complete" id="btn-complete-list">Complete</button>
+                <button class="btn-cancel" id="btn-cancel-list">Cancel Reservation</button>
+                <button class="btn-complete" id="btn-complete-list">Mark Complete</button>
             </div>
         </section>
 
         <!-- Reservation History -->
         <section id="reservation-history-section" class="reservation-history" style="display:none;">
-            <h2>Reservation History</h2>
-            <div class="search-box">
-                <input type="text" placeholder="Search..." id="search-input-history" />
+            <div class="rl-head">
+                <div>
+                    <h2>Reservation History</h2>
+                    <p class="rl-count" id="count-history"></p>
+                </div>
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <input type="text" placeholder="Search name, date, status…" id="search-input-history" aria-label="Search reservation history" />
+                </div>
             </div>
-            <table>
+            <div class="rh-filters" role="group" aria-label="Show reservations by status">
+                <button type="button" class="rh-filter is-active" data-filter="all" aria-pressed="true">All <span class="rh-filter-n" id="filter-n-all">0</span></button>
+                <button type="button" class="rh-filter" data-filter="completed" aria-pressed="false"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completed <span class="rh-filter-n" id="filter-n-completed">0</span></button>
+                <button type="button" class="rh-filter" data-filter="cancelled" aria-pressed="false"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Cancelled <span class="rh-filter-n" id="filter-n-cancelled">0</span></button>
+            </div>
+            <table class="rl-table">
                 <thead>
-                    <tr><th>Name</th><th>Date</th><th>State</th></tr>
+                    <tr><th>Name</th><th>Date</th><th>Time</th><th>Type</th><th>Status</th></tr>
                 </thead>
-                <tbody id="reservation-table-body-history"></tbody>
+                <tbody id="reservation-table-body-history">
+                    <tr><td colspan="5">Loading…</td></tr>
+                </tbody>
             </table>
+            <p class="rl-nomatch" id="nomatch-history" hidden>No reservations match your search.</p>
         </section>
 
         <section id="reservation-historydetails-section" class="reservation-historydetails" style="display:none;">
-            <h3>Reservation Details</h3>
-            <p><strong>Reservation ID</strong> <span id="detail-id-history"></span></p>
-            <p><strong>Name</strong> <span id="detail-name-history"></span></p>
-            <p><strong>Contact</strong> <span id="detail-contact-history"></span></p>
-            <p><strong>Type</strong> <span id="detail-type-history"></span></p>
-            <p><strong>Date</strong> <span id="detail-date-history"></span></p>
-            <p><strong>Guest</strong> <span id="detail-guests-history"></span></p>
-            <p><strong>Start Time</strong> <span id="detail-start-history"></span></p>
-            <p><strong>End Time</strong> <span id="detail-end-history"></span></p>
-            <p><strong>Additional Equipment</strong> <span id="detail-equip-history"></span></p>
-            <div class="total">
-                <div class="total-price">
-                    <h4>Total:</h4>
-                    <p><span id="detail-price-history"></span></p>
-                </div>
-                <div class="payment-method">
-                    <small>Payment Method: <span id="detail-payment-history"></span></small>
-                </div>
-                <div class="payment-id">
-                    <small>Payment ID: <span id="detail-paymentid-history"></span></small>
-                </div>
-                <div class="reservation-state">
-                    <span id="detail-state-history" class="state-badge"></span>
-                </div>
-            </div>
+            {{ details_body("history") }}
         </section>
 
         <!-- User Account -->
         <section id="user-section" class="user-account-section" style="display:none;">
-            <h2>User Account</h2>
-            <div class="account-content">
-                <div class="account-left">
-                    <div class="big-profile"><span class="icon-large">👤</span></div>
-                    <p class="user-label">{{ user.username }}</p>
+            <header class="ua-head">
+                <div class="sb-avatar ua-avatar" aria-hidden="true">{{ (user.name or user.username)[:1] | upper }}</div>
+                <div>
+                    <h2>My Account</h2>
+                    <p class="ua-sub">{{ user.name }} · {{ 'Administrator' if is_admin else 'Employee' }}</p>
                 </div>
+            </header>
 
-                <div class="divider"></div>
+            <div class="ua-group">
+                <h4 class="rd-group-title">Profile</h4>
+                <div class="field ua-field" id="field-username">
+                    <span class="label">Username</span>
+                    <span class="value" id="value-username">{{ user.username }}</span>
+                    <button type="button" class="change-btn" data-field="username"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+                    <input type="text" class="input-field" id="input-username" value="{{ user.username }}" aria-label="New username" autocomplete="username" style="display: none;" />
+                    <button type="button" class="save-btn" id="save-username" style="display: none;">Save</button>
+                    <button type="button" class="cancel-btn" id="cancel-username" style="display: none;">Cancel</button>
+                </div>
+                <div class="field ua-field" id="field-name">
+                    <span class="label">Name</span>
+                    <span class="value" id="value-name">{{ user.name }}</span>
+                    <button type="button" class="change-btn" data-field="name"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+                    <input type="text" class="input-field" id="input-name" value="{{ user.name }}" aria-label="New name" autocomplete="name" style="display: none;" />
+                    <button type="button" class="save-btn" id="save-name" style="display: none;">Save</button>
+                    <button type="button" class="cancel-btn" id="cancel-name" style="display: none;">Cancel</button>
+                </div>
+                <div class="field ua-field" id="field-email">
+                    <span class="label">Email</span>
+                    <span class="value" id="value-email">{{ user.email or 'Not set' }}</span>
+                    <button type="button" class="change-btn" data-field="email"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+                    <input type="email" class="input-field" id="input-email" value="{{ user.email or '' }}" aria-label="New email" autocomplete="email" style="display: none;" />
+                    <button type="button" class="save-btn" id="save-email" style="display: none;">Save</button>
+                    <button type="button" class="cancel-btn" id="cancel-email" style="display: none;">Cancel</button>
+                </div>
+            </div>
 
-                <div class="account-right">
-                    <div class="field" id="field-username">
-                        <span class="label">Username</span>
-                        <span class="value" id="value-username">{{ user.username }}</span>
-                        <button class="change-btn" data-field="username">change</button>
-                        <input type="text" class="input-field" id="input-username" value="{{ user.username }}" style="display: none;" />
-                        <button class="save-btn" id="save-username" style="display: none;">Save</button>
-                        <button class="cancel-btn" id="cancel-username" style="display: none;">Cancel</button>
-                    </div>
-
-                    <div class="field" id="field-name">
-                        <span class="label">Name</span>
-                        <span class="value" id="value-name">{{ user.name }}</span>
-                        <button class="change-btn" data-field="name">change</button>
-                        <input type="text" class="input-field" id="input-name" value="{{ user.name }}" style="display: none;" />
-                        <button class="save-btn" id="save-name" style="display: none;">Save</button>
-                        <button class="cancel-btn" id="cancel-name" style="display: none;">Cancel</button>
-                    </div>
-
-                    <div class="field" id="field-email">
-                        <span class="label">Email</span>
-                        <span class="value" id="value-email">{{ user.email or 'Not set' }}</span>
-                        <button class="change-btn" data-field="email">change</button>
-                        <input type="email" class="input-field" id="input-email" value="{{ user.email or '' }}" autocomplete="email" style="display: none;" />
-                        <button class="save-btn" id="save-email" style="display: none;">Save</button>
-                        <button class="cancel-btn" id="cancel-email" style="display: none;">Cancel</button>
-                    </div>
-
-                    <div class="field" id="field-password">
-                        <span class="label">Password</span>
-                        <span class="value" id="value-password">**********</span>
-                        <button class="change-btn" data-field="password">change</button>
-                        <input type="password" class="input-field" id="input-password" value="" autocomplete="new-password" style="display: none;" />
-                        <button class="save-btn" id="save-password" style="display: none;">Save</button>
-                        <button class="cancel-btn" id="cancel-password" style="display: none;">Cancel</button>
-                    </div>
+            <div class="ua-group">
+                <h4 class="rd-group-title">Security</h4>
+                <div class="field ua-field" id="field-password">
+                    <span class="label">Password</span>
+                    <span class="value" id="value-password">••••••••••</span>
+                    <button type="button" class="change-btn" data-field="password"><i class="fa-solid fa-pen" aria-hidden="true"></i> Edit</button>
+                    <input type="password" class="input-field" id="input-password" value="" aria-label="New password" autocomplete="new-password" placeholder="At least 8 characters" style="display: none;" />
+                    <button type="button" class="save-btn" id="save-password" style="display: none;">Save</button>
+                    <button type="button" class="cancel-btn" id="cancel-password" style="display: none;">Cancel</button>
                 </div>
             </div>
         </section>
@@ -177,71 +211,103 @@
         {% if is_admin %}
         <!-- Employee Management (admin only) -->
         <section id="employee-section" class="employee-section" style="display:none;">
-            <h2>Employee Accounts</h2>
+            <div class="rl-head">
+                <div>
+                    <h2>Employees</h2>
+                    <p class="rl-count" id="count-employees"></p>
+                </div>
+            </div>
 
-            <div class="employee-add-box">
-                <h3>Add Employee</h3>
-                <form id="addEmployeeForm">
-                    <input type="text" name="username" placeholder="Username" required>
-                    <input type="text" name="name" placeholder="Full Name" required>
-                    <input type="email" name="email" placeholder="Email (used for password resets)" autocomplete="off" required>
-                    <input type="password" name="password" placeholder="Password (min. 8 characters)" autocomplete="new-password" required minlength="8">
-                    <button type="submit" class="btn-add">Add Employee</button>
+            <div class="emp-add">
+                <h4 class="rd-group-title">Add Employee</h4>
+                <form id="addEmployeeForm" class="emp-form">
+                    <label><span>Username</span>
+                        <input type="text" name="username" placeholder="e.g. jdelacruz" autocomplete="off" required>
+                    </label>
+                    <label><span>Full name</span>
+                        <input type="text" name="name" placeholder="e.g. Juan Dela Cruz" autocomplete="off" required>
+                    </label>
+                    <label><span>Email <small>(for password resets)</small></span>
+                        <input type="email" name="email" placeholder="name@example.com" autocomplete="off" required>
+                    </label>
+                    <label><span>Password</span>
+                        <input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8">
+                    </label>
+                    <button type="submit" class="btn-add"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add Employee</button>
                 </form>
             </div>
 
-            <h3>Employee List</h3>
-            <table class="employee-table">
+            <h4 class="rd-group-title emp-team-title">Team</h4>
+            <table class="rl-table emp-table">
                 <thead>
-                    <tr><th>Username</th><th>Name</th><th>Email</th><th>Status</th><th>Action</th></tr>
+                    <tr><th>Employee</th><th>Email</th><th>Status</th><th class="emp-actions-head">Actions</th></tr>
                 </thead>
-                <tbody id="employee-table-body"></tbody>
+                <tbody id="employee-table-body">
+                    <tr><td colspan="4" class="rl-empty">Loading…</td></tr>
+                </tbody>
             </table>
         </section>
 
         <!-- Menu Management (admin only) -->
         <section id="menu-section" class="employee-section menu-admin" style="display:none;">
-            <h2>Menu Items</h2>
-
-            <div class="employee-add-box">
-                <h3>Categories</h3>
-                <form id="addCategoryForm" class="category-form">
-                    <input type="text" name="name" placeholder="New category name (e.g. Rice Meals)" required minlength="2" maxlength="40">
-                    <button type="submit" class="btn-add">Add Category</button>
-                </form>
-                <p class="category-hint">Categories appear on the menu in this order. Use ↑ ↓ to move them, or Rename to change a name. Items move with their category.</p>
-                <ol id="category-list" class="category-list" aria-live="polite"></ol>
+            <div class="rl-head">
+                <div>
+                    <h2>Menu</h2>
+                    <p class="rl-count" id="count-menu"></p>
+                </div>
             </div>
 
-            <div class="employee-add-box">
-                <h3>Add Menu Item</h3>
-                <form id="addMenuItemForm" enctype="multipart/form-data">
-                    <div class="menu-form-grid">
-                        <select name="category" id="menu-category-select" required>
-                            <option value="">Choose category…</option>
-                        </select>
-                        <input type="text" name="name" placeholder="Item name" required maxlength="80">
-                        <input type="number" name="price" placeholder="Price (PHP)" min="0" max="100000" step="0.01" required>
-                    </div>
-                    <input type="text" name="description" placeholder="Short description (optional)" maxlength="200">
+            <div class="mi-top">
+                <div class="emp-add mi-box">
+                    <h4 class="rd-group-title">Categories</h4>
+                    <form id="addCategoryForm" class="mi-inline-form">
+                        <input type="text" name="name" placeholder="New category (e.g. Pasta)" aria-label="New category name" required minlength="2" maxlength="40">
+                        <button type="submit" class="mi-primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add</button>
+                    </form>
+                    <p class="mi-hint">Shown on the menu in this order. Use the arrows to reorder; items move with their category.</p>
+                    <ol id="category-list" class="category-list mi-category-list" aria-live="polite"></ol>
+                </div>
 
-                    <label class="file-picker">
-                        <input type="file" name="image" id="menu-image-input" accept="image/png,image/jpeg,image/webp" required>
-                        <span class="file-picker-btn"><i class="fa-solid fa-image"></i> Choose photo</span>
-                        <span class="file-picker-name" id="menu-image-name">PNG, JPEG or WebP, up to 2 MB</span>
-                    </label>
-                    <img id="menu-image-preview" class="menu-preview" alt="" hidden>
+                <div class="emp-add mi-box">
+                    <h4 class="rd-group-title">Add Menu Item</h4>
+                    <form id="addMenuItemForm" class="mi-form" enctype="multipart/form-data">
+                        <label><span>Category</span>
+                            <select name="category" id="menu-category-select" required>
+                                <option value="">Choose category…</option>
+                            </select>
+                        </label>
+                        <label><span>Price (PHP)</span>
+                            <input type="number" name="price" placeholder="0.00" min="0" max="100000" step="0.01" required>
+                        </label>
+                        <label class="mi-span"><span>Item name</span>
+                            <input type="text" name="name" placeholder="e.g. Grilled Steak" required maxlength="80">
+                        </label>
+                        <label class="mi-span"><span>Description <small>(optional)</small></span>
+                            <input type="text" name="description" placeholder="One short line about the dish" maxlength="200">
+                        </label>
 
-                    <button type="submit" class="btn-add">Add Menu Item</button>
-                </form>
+                        <div class="mi-span mi-photo-row">
+                            <img id="menu-image-preview" class="menu-preview mi-preview" alt="" hidden>
+                            <label class="file-picker mi-file">
+                                <input type="file" name="image" id="menu-image-input" accept="image/png,image/jpeg,image/webp" required>
+                                <span class="file-picker-btn"><i class="fa-solid fa-image" aria-hidden="true"></i> Choose photo</span>
+                                <span class="file-picker-name" id="menu-image-name">PNG, JPEG or WebP, up to 2 MB</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="mi-primary mi-submit"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add Menu Item</button>
+                    </form>
+                </div>
             </div>
 
-            <h3>Current Menu</h3>
-            <table class="employee-table menu-table-admin">
+            <h4 class="rd-group-title emp-team-title">Current Menu</h4>
+            <table class="rl-table mi-table">
                 <thead>
-                    <tr><th>Photo</th><th>Name</th><th>Category</th><th>Description</th><th>Price</th><th>Status</th><th>Action</th></tr>
+                    <tr><th>Photo</th><th>Name</th><th>Category</th><th>Description</th><th>Price</th><th>Status</th><th class="emp-actions-head">Action</th></tr>
                 </thead>
-                <tbody id="menu-table-body"></tbody>
+                <tbody id="menu-table-body">
+                    <tr><td colspan="7" class="rl-empty">Loading…</td></tr>
+                </tbody>
             </table>
         </section>
         {% endif %}
@@ -254,8 +320,22 @@
             <h3 id="action-modal-title">Confirm Action</h3>
             <p id="action-modal-text">Are you sure?</p>
             <div class="modal-buttons">
-                <button type="button" class="btn" data-close="actionModal">Cancel</button>
+                <button type="button" id="action-modal-dismiss" class="btn btn-secondary" data-close="actionModal">Cancel</button>
                 <button type="button" id="action-modal-confirm" class="btn btn-primary">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Log out confirmation -->
+    <div id="logoutModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="logout-modal-title">
+        <div class="modal-content">
+            <span class="close" data-close="logoutModal">&times;</span>
+            <div class="lo-icon" aria-hidden="true"><i class="fa-solid fa-right-from-bracket"></i></div>
+            <h3 id="logout-modal-title">Log Out?</h3>
+            <p id="logout-modal-text">You’ll need your username and password to get back in.</p>
+            <div class="modal-buttons">
+                <button type="button" class="btn btn-secondary" id="logout-modal-dismiss" data-close="logoutModal">Stay Logged In</button>
+                <button type="button" class="btn btn-danger" id="logout-modal-confirm">Log Out</button>
             </div>
         </div>
     </div>
@@ -268,7 +348,7 @@
             <h3 id="status-modal-title">Deactivate Employee</h3>
             <p id="status-modal-text"></p>
             <div class="modal-buttons">
-                <button type="button" class="btn" data-close="statusModal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-close="statusModal">Cancel</button>
                 <button type="button" id="status-modal-confirm" class="btn btn-danger">Confirm</button>
             </div>
         </div>
@@ -280,9 +360,12 @@
             <span class="close" data-close="emailModal">&times;</span>
             <h3>Change Employee Email</h3>
             <p id="email-modal-text"></p>
-            <form id="employeeEmailForm">
-                <input type="email" name="email" placeholder="New email address" autocomplete="off" required>
-                <button type="submit" class="btn btn-primary">Save Email</button>
+            <form id="employeeEmailForm" class="emp-dialog-form">
+                <input type="email" name="email" placeholder="New email address" aria-label="New email address" autocomplete="off" required>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" data-close="emailModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Email</button>
+                </div>
             </form>
         </div>
     </div>
@@ -293,9 +376,12 @@
             <span class="close" data-close="passwordModal">&times;</span>
             <h3>Change Employee Password</h3>
             <p id="password-modal-text"></p>
-            <form id="employeePasswordForm">
-                <input type="password" name="password" placeholder="New Password (min. 8 characters)" autocomplete="new-password" required minlength="8">
-                <button type="submit" class="btn btn-primary">Change Password</button>
+            <form id="employeePasswordForm" class="emp-dialog-form">
+                <input type="password" name="password" placeholder="New password (at least 8 characters)" aria-label="New password" autocomplete="new-password" required minlength="8">
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" data-close="passwordModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                </div>
             </form>
         </div>
     </div>

@@ -1,1165 +1,999 @@
-/* ------------------------------
-   GLOBAL STYLES
------------------------------- */
-body {
-    background: #f2f2f2;
-    font-family: Arial;
+/* =========================================================
+   BOOKING DIALOGS (home + menu pages)
+   Book a Table -> Review -> Payment -> Processing ->
+   Payment confirmed -> Booked, plus the error dialog.
+   Everything is scoped to .bk-modal so it can't affect the page.
+   ========================================================= */
+
+html.bk-locked {
+    overflow: hidden;                      /* page doesn't scroll behind a dialog */
 }
 
-.container {
-    width: 650px;
-    margin: 40px auto;
-    background: white;
-    padding: 35x;
-    border-radius: 20px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
-}
-
-h1 {
-    text-align: center;
-    
-}
-
-h3 {
-    color: #ffffff;
-}
-
-
-
-
-label {
-    font-weight: bold;
-    display: block;
-    margin-top: 15px;
-    font-size: 15px;
-}
-
-input::placeholder {
-    font-style: italic;
-}
-
-input, select {
-    width: 100%;
-    padding: 12px;
-    margin-top: 8px;
-    border: none;
-    border-bottom: 2px solid #ccc;
-    background: transparent;
-    font-size: 14px;
-}
-
-input:focus, select:focus {
-    outline: none;
-    border-bottom-color: #0b3d91;
-}
-
-/* ------------------------------
-   UNIVERSAL MODAL SYSTEM
------------------------------- */
-
-/* Overlay */
-.modal {
+/* ---------- Overlay ---------- */
+.bk-modal {
+    display: none;                         /* booking.js sets display: flex */
     position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;               /* <-- FIXED */
-    background: transparent; /* optional but needed for proper overlay */
-    display: none;              /* start hidden */
+    inset: 0;
+    z-index: 9999;
     justify-content: center;
     align-items: center;
     padding: 20px;
-    z-index: 9999;
+    background: rgba(10, 20, 17, 0.62);
+    backdrop-filter: blur(3px);
+    font-family: var(--wt-font-body);
 }
 
-
-/* Modal Content */
-.modal-box {
-    background: white;
-    width: auto;
-    max-width: 650px;
-    max-height: 80vh;
-    padding: 25px;
-    overflow-y: auto;
-    border-radius: 18px;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.25);
-    animation: pop 0.25s ease-out;
-}
-.modal h2.paymentdetailscolor {
-    color: #ffffff !important;
-}
-.modal h3.subtitle {
-    text-align: center;
-}
-
-.modal label, .modal p, .modal h1, .modal label, .modal h2, .modal h3 {
-    color: #000000 !important;
-}
-
-.modal-content::-webkit-scrollbar {
-  display: none;            /* Chrome, Safari, Edge */
-}
-.modal span{
-    color: #000000;
-}
-.modal h1 {
-    position: relative; 
-    margin: 0 0 1rem 0;
-    padding-right: 2rem; /* space for the X */
-    width: 100%;          /* make h1 take full width of modal */
-    text-align: center;   /* keep title centered */
-}
-.modal p{
-    text-align: center;
-}
-h1 .close {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    font-size: 0.5em;
-}
-.modal h2 {
-    position: relative; 
-    margin: 0 0 1rem 0;
-    padding-right: 2rem; /* space for the X */
-    width: 100%;          /* make h1 take full width of modal */
-    text-align: center;   /* keep title centered */
-}
-
-h2 .close {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    transform: translateY(-50%);
-    cursor: pointer;
-    font-size: 0.5em;
-}
-.rs h2{
-    margin: 0 auto;
-}
-
-.done {
-    background-color: #d28a30;
-    padding: 8px 22px;
-    border: none;            /* Remove border */
-    border-radius: 6px;
-    font-size: 16px;
-    display: block;          /* Allows margin auto to center */
-    margin: 20px auto 0 auto;
-    cursor: pointer;
-}
-
-/* ------------------------------
-   RESERVATION FORM MODAL
------------------------------- */
-
-#reservationFormModal { background: transparent; }
-
-.modal-box#reservationFormModal {
-    max-width: 700px;
-    padding: 30px;
-    border-radius: 20px;
-}
-
-#reservationFormContainer {
-    width: 100%;
-    padding: 20px;
+.bk-modal *,
+.bk-modal *::before,
+.bk-modal *::after {
     box-sizing: border-box;
-    overflow: hidden;
 }
 
-/* Tabs */
-.tabs {
+/* ---------- Dialog box ---------- */
+.bk-dialog {
     position: relative;
     display: flex;
-    background: #ddd;
-    border-radius: 30px;
-    margin-bottom: 25px;
-    margin-top: 15px;
+    flex-direction: column;
+    width: 100%;
+    max-width: 480px;
+    max-height: calc(100dvh - 40px);
+    border-radius: 18px;
+    background: #fff;
+    color: var(--wt-ink);
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    overflow: hidden;
+    animation: bk-pop 0.22s ease-out;
 }
 
-.tab {
+.bk-dialog--wide   { max-width: 680px; }
+.bk-dialog--narrow { max-width: 420px; }
+
+@keyframes bk-pop {
+    from { transform: translateY(8px) scale(0.97); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+}
+
+.bk-dialog:focus {
+    outline: none;
+}
+
+.bk-form {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
     flex: 1;
-    padding: 12px;
-    background: transparent;
+}
+
+/* Header / scrolling body / footer */
+.bk-head {
+    position: relative;
+    flex: none;
+    padding: 26px 28px 18px;
+    border-bottom: 1px solid #ece6d8;
+}
+
+.bk-head--center {
+    text-align: center;
+    border-bottom: none;
+    padding-bottom: 6px;
+}
+
+.bk-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 20px 28px;
+}
+
+.bk-foot {
+    flex: none;
+    display: flex;
+    gap: 12px;
+    padding: 16px 28px 22px;
+    border-top: 1px solid #ece6d8;
+    background: #fbf9f4;
+}
+
+.bk-head--center + .bk-foot {
+    border-top: none;
+    background: #fff;
+}
+
+.bk-modal .bk-title {
+    margin: 0;
+    padding-right: 36px;
+    font-family: var(--wt-font-display) !important;
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--wt-ink);
+    text-align: left;
+    text-shadow: none;
+}
+
+.bk-head--center .bk-title {
+    padding: 0 30px;
+    text-align: center;
+}
+
+.bk-modal .bk-note {
+    margin: 6px 0 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: #5f6f68;
+    text-align: inherit;
+    overflow-wrap: anywhere;
+}
+
+.bk-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
     border: none;
-    font-size: 17px;
+    border-radius: 50%;
+    background: transparent;
+    color: #6b7a73;
+    font-size: 18px;
     cursor: pointer;
-    color: #000;
-    z-index: 100;
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.bk-close:hover {
+    background: #f4efe4;
+    color: var(--wt-ink);
+}
+
+/* ---------- Step indicator ---------- */
+.bk-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 18px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bk-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #8d9a93;
+}
+
+.bk-step:not(:last-child)::after {           /* thin connector between steps */
+    content: "";
+    width: 28px;
+    height: 1px;
+    margin-left: 2px;
+    background: #d9d3c4;
+}
+
+.bk-step__n {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #d9d3c4;
+    border-radius: 50%;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.bk-step.is-current {
+    color: var(--wt-ink);
+    font-weight: 600;
+}
+
+.bk-step.is-current .bk-step__n {
+    border-color: var(--wt-ink);
+    background: var(--wt-ink);
+    color: #f4efe4;
+}
+
+.bk-step.is-done {
+    color: #2e7d4f;
+}
+
+.bk-step.is-done .bk-step__n {
+    border-color: #cfe6d8;
+    background: #e3f1e8;
+    color: #2e7d4f;
+}
+
+/* ---------- Regular / Event switch ---------- */
+.bk-type {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 4px;
+    border-radius: 14px;
+    background: #f1ece0;
 }
 
 #slider {
     position: absolute;
-    width: 50%;
-    height: 100%;
-    background: #03172e;
-    border-radius: 30px;
-    left: 0;
-    transition: 0.3s;
-}
-
-.tab.active {
-    color: white;
-}
-
-/* Event Options */
-#eventOptions {
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    margin-top: 30px;
-}
-
-#eventOptions label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.custom-checkbox input[type="checkbox"] {
-    display: none;
-}
-
-.custom-checkbox span::before {
-    content: "";
-    width: 20px;
-    height: 20px;
-    border: 2px solid #000000;
-    border-radius: 4px;
-    background: white;
-    margin-right: 10px;
-    transition: background 0.2s;
-    display: inline-block;
-}
-
-.custom-checkbox input[type="checkbox"]:checked + span::before {
-    background: #B87333;
-}
-
-.submit {
-    width: 100%;
-    padding: 14px;
-    background: #d28a30;
-    border: none;
-    color: white;
-    font-size: 18px;
-    border-radius: 8px;
-    cursor: pointer;
-    margin-top: 25px;
-}
-
-.submit:hover {
-    background: #c07a20;
-}
-
-/* Form Rows */
-.row {
-    display: flex;
-    justify-content: space-between;
-    gap: 20px;
-}
-
-.row > div {
-    flex: 1;
-}
-
-.priceContainer {
-    display: flex;
-    flex-direction: column; /* stack vertically */
-    align-items: flex-end;   /* right-align inside container */
-    padding: 15px;
-    border-radius: 10px;
-    width: auto;
-    max-width: 200px;       /* optional: fits content nicely */
-    position: relative;
-    margin-left: auto;       /* push container to the right */
-    margin-right: 20px;      /* optional spacing from right edge */
-    margin-top: 50px;
-}
-
-.priceContainer::before {
-    content: '';
-    position: absolute;
-    top: -10px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background-color: #b87333;
-}
-
-.priceBox {
-    font-size: 1em;
-    
-    margin-left: 0;
-    margin-right: auto;
-    text-align: left !important;
-}
-
-.price {
-    font-size: 1em;
-    font-weight: bold;
-    color: #000000 !important;
-    margin: 0;
-    text-align: right !important;
-}
-
-span.close{
-    position: right;
-}
-/* ------------------------------
-   SUMMARY MODAL
------------------------------- */
-#summaryModal { background: transparent; }
-
-.modal-box#summaryModal {
-    max-width: 500px;
-}
-
-.modal-btns {
-    margin-top: 25px;
-    display: flex;
-    justify-content: space-between;
-    gap: 15px;
-    flex-wrap: wrap;
-}
-
-.modal-btns button {
-    padding: 12px 24px;
-    background-color: #d28a30;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-.modal-btns button .cl {
-    padding: 12px 24px;
-    background-color: #c5534b !important;
-    color: white;
-    border: none;
-    border-radius: 8px;
-    cursor: pointer;
-    transition: 0.3s;
-}
-.modal-btns button:hover {
-    background-color: #c07a20;
-}
-
-.details {
-    margin-top: 25px;
-    display: flex;
-    flex-direction: column;
-    
-    margin-right: 15px;
-}
-
-.details p {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px; /* Optional: for spacing between the rows */
-}
-
-.details b {
-    text-align: left;
-    flex-basis: 50%; /* Optional: controls the width of the <b> elements */
-}
-
-.details span {
-    text-align: right;
-    flex-grow: 1; /* Optional: this will let the <span> take the remaining space */
-}
-button .cl{
-    color: #c5534b !important;
-}
-/* ------------------------------
-   PAYMENT DETAILS MODAL
------------------------------- */
-#paymentDetailsModal { background: transparent; }
-
-.payment-box-new {
-    width: 90%;           /* was auto — now bigger */
-    max-width: 750px;     /* was 600px */
-    max-height: 80vh;
-    overflow-y: auto;
-    background: white;
-    padding: 30px;
-    border-radius: 15px;
-}
-
-
-.payment-header {
-    background: #061b35;
-    padding: 10px 20px;  /* reduced height */
-    border-radius: 15px 15px 0 0;
-    text-align: center;
-    margin: -30px -30px 20px -30px;
-    color: white;
-}
-.payment-header h2 {
-    color: white;
-    margin-top: -30px;
-}
-
-.payment-header img {
-    max-height: 70px; /* adjust logo size */
-}
-
-.pay-btn {
-    width: 100%;
-    padding: 12px;
-    background: #b87333;
-    color: white;
-    border: none;
-    font-size: 1.1em;
-    border-radius: 8px;
-    cursor: pointer;
-    margin-top: 20px;
-}
-
-.pay-btn:hover {
-    background: #b87333;
-}
-
-.pay-section { 
-    background: #fafafa; 
-    padding: 12px 15px; 
-    border-radius: 10px; 
-    margin-bottom: 15px; 
-} 
-.pay-row { 
-    display: flex; 
-    justify-content: space-between; 
-    padding: 4px 0; 
-} 
-.label { 
-    opacity: 0.7; 
-    color: #000; 
-} 
-#pd_breakdown_list {
-     background: #f6f6f6; 
-     padding: 12px 15px; 
-     border-radius: 10px; 
-     margin-bottom: 20px; 
-    } 
-.break-item { 
-    display: flex; 
-    justify-content: space-between; 
-    margin: 4px 0; 
-} 
-.pay-total-area {
-     border-top: 2px solid #ccc; 
-     padding-top: 10px; 
-     margin-bottom: 20px; 
-    } 
-.total-row { 
-    display: flex; 
-    justify-content: space-between; 
-    font-size: 1.2em; 
-    font-weight: bold; 
-} 
-.total-num { 
-    color: #d12a2a; 
-} 
-.payment-method {
-     margin-top: 20px; 
-    } 
-.payment-method p { 
-    font-weight: bold; 
-    font-size: 15px; 
-    margin-bottom: 8px; 
-} 
-.payment-method .method-option {
-     background: #f5f5f5; 
-     border: 2px solid #ccc; 
-     padding: 12px; 
-     border-radius: 10px; 
-     margin-top: 10px; 
-     display: flex; 
-     align-items: center; 
-     gap: 12px; 
-     cursor: pointer; 
-     transition: 0.2s; 
-    }
-.payment-method input[type="radio"] { display: none; } 
-.payment-method .method-option:hover { 
-    border-color: #b87333; 
-} 
-.payment-method input[type="radio"]:checked + .method-option { border-color: #d12a2a; background: #ffe5e5; } 
-.pay-btn {
-     width: 100%; 
-     padding: 12px; 
-     background: #d12a2a; 
-     color: white; 
-     border: none; 
-     font-size: 1.1em; 
-     border-radius: 8px; 
-     cursor: pointer; 
-     margin-top: 20px; 
-    } 
-    .pay-btn:hover { 
-        background: #b41f1f; 
-    }
-/* ------------------------------
-   PROCESSING / FAILED / CONFIRMED / SUCCESS
------------------------------- */
-
-.modal-box#reservationModal,
-.modal-box#paymentFailedModal,
-.modal-box#paymentConfirmedModal,
-.modal-box#reservationSuccessModal {
-    width: auto;
-    max-width: 500px;
-    max-height: 80vh;
-    background: white;
-    padding: 30px;
-    border-radius: 12px;
-    overflow-y: auto;
-    
-}
-
-.spinner {
-  border: 4px solid #f3f3f3;
-  border-top: 4px solid #555;
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  animation: spin 1s linear infinite;
-  margin: 10px auto;
-}
-
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
-
-/* ------------------------------
-   RADIO BUTTONS (payment)
------------------------------- */
-
-.payment-method input[type="radio"] { display: none; }
-
-.payment-method .method-option {
-    background: #f5f5f5;
-    border: 2px solid #ccc;
-    padding: 12px;
-    border-radius: 10px;
-    margin-top: 10px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    cursor: pointer;
-    transition: 0.2s;
-}
-
-.payment-method .method-option:hover {
-    border-color: #b87333;
-}
-
-.payment-method input[type="radio"]:checked + .method-option {
-    border-color: #d12a2a;
-    background: #ffe5e5;
-}
-
-/* ------------------------------
-   ANIMATIONS
------------------------------- */
-
-@keyframes pop {
-    from { transform: scale(0.85); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-}
-
-
-/* ============================================================
-   MOBILE RESPONSIVENESS — LARGE TABLETS (max-width: 992px)
-============================================================ */
-@media (max-width: 992px) {
-
-    .container {
-        width: 90%;
-        padding: 20px;
-    }
-
-    .modal-box,
-    .payment-box-new {
-        max-width: 90%;
-    }
-
-    .row {
-        gap: 10px;
-    }
-}
-
-/* ============================================================
-   MOBILE (max-width: 768px)
-============================================================ */
-@media (max-width: 768px) {
-
-    /* Main container */
-    .container {
-        width: 92%;
-        padding: 20px;
-        border-radius: 15px;
-    }
-
-    /* Modal boxes scale down */
-    .modal-box,
-    .payment-box-new {
-        width: 95%;
-        max-width: 95%;
-        padding: 20px;
-        border-radius: 14px;
-    }
-
-    /* Force row fields to stack */
-    .row {
-        flex-direction: column;
-        gap: 15px;
-    }
-
-    /* Inputs full width */
-    input, select {
-        width: 100%;
-        font-size: 15px;
-        padding: 12px;
-    }
-
-    /* H1/H2 inside modal */
-    .modal h1, .modal h2 {
-        font-size: 22px;
-        text-align: center;
-    }
-
-    /* Move close button */
-    h1 .close, h2 .close {
-        font-size: 18px;
-        right: 5px;
-    }
-
-    /* Event options spacing */
-    #eventOptions {
-        gap: 10px;
-    }
-
-    /* Price container moves below fields & centered */
-    .priceContainer {
-        margin: 25px auto 0 auto;
-        max-width: 100%;
-        align-items: center;
-        text-align: center;
-    }
-
-    .priceContainer::before {
-        width: 80%;
-        left: 10%;
-    }
-
-    .priceBox, .price {
-        text-align: center !important;
-    }
-
-    /* Payment modal header */
-    .payment-header img {
-        max-height: 55px;
-    }
-
-    /* Payment method items stack cleanly */
-    .method-option {
-        padding: 10px;
-        font-size: 14px;
-    }
-
-    /* Buttons full width */
-    .submit, .pay-btn, .done {
-        width: 100%;
-        font-size: 16px;
-        padding: 12px;
-    }
-
-    /* Modal button rows stack */
-    .modal-btns {
-        flex-direction: column;
-        gap: 10px;
-    }
-
-    .modal-btns button {
-        width: 100%;
-    }
-}
-
-/* ============================================================
-   SMALL MOBILE (max-width: 480px)
-============================================================ */
-@media (max-width: 480px) {
-
-    /* Container */
-    .container {
-        width: 94%;
-        padding: 15px;
-    }
-
-    /* Modal boxes tighter */
-    .modal-box,
-    .payment-box-new {
-        width: 95%;
-        padding: 18px;
-    }
-
-    .modal h1, .modal h2 {
-        font-size: 20px;
-    }
-
-    /* Reduce label + text */
-    label {
-        font-size: 14px;
-    }
-
-    /* Form fields */
-    input, select {
-        font-size: 14px;
-        padding: 10px;
-    }
-
-    /* Price area */
-    .priceContainer {
-        margin-top: 20px;
-    }
-
-    .price {
-        font-size: 16px;
-    }
-
-    /* Payment sections */
-    .pay-section,
-    #pd_breakdown_list {
-        padding: 10px;
-    }
-
-    .method-option {
-        padding: 10px;
-        font-size: 13px;
-    }
-
-    /* Buttons */
-    .submit, .pay-btn, .done {
-        padding: 10px;
-        font-size: 15px;
-    }
-}
-
-/* =========================================================
-   FORM POLISH
-   - hidden scrollbars (still scrollable)
-   - rounded corners everywhere
-   - every field the same height so rows line up,
-     and text sits level with the calendar/clock/arrow icons
-   ========================================================= */
-
-/* Hide scrollbars but keep scrolling */
-.modal-box,
-.payment-box-new {
-    scrollbar-width: none;          /* Firefox */
-    -ms-overflow-style: none;       /* old Edge */
-    border-radius: 20px;
-    overflow-x: hidden;
-}
-.modal-box::-webkit-scrollbar,
-.payment-box-new::-webkit-scrollbar {
-    display: none;                  /* Chrome, Edge, Safari */
-}
-
-/* Fields: same height, same padding, rounded, soft background */
-#reservationForm input:not([type="checkbox"]),
-#reservationForm select {
-    box-sizing: border-box;
-    height: 46px;
-    padding: 0 14px;
-    margin-top: 8px;
-    border: 1.5px solid #ddd;
-    border-radius: 12px;
-    background: #fafafa;
-    font-family: inherit;
-    font-size: 14px;
-    line-height: 46px;
-    color: #000;
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-#reservationForm input:not([type="checkbox"]):focus,
-#reservationForm select:focus {
-    border-color: #d28a30;
-    box-shadow: 0 0 0 3px rgba(210, 138, 48, 0.15);
+    top: 4px;
+    bottom: 4px;
+    left: 4px;
+    width: calc(50% - 4px);
+    border-radius: 11px;
     background: #fff;
-}
-#reservationForm input[readonly] {
-    background: #f0f0f0;
-    color: #555;
-    cursor: default;
+    box-shadow: 0 2px 8px rgba(31, 58, 50, 0.14);
+    transition: transform 0.25s ease;
 }
 
-/* Center the text with the native date/time icons */
-#reservationForm input[type="date"],
-#reservationForm input[type="time"] {
+#slider.is-right {
+    transform: translateX(100%);
+}
+
+.bk-type .tab {
+    position: relative;
     display: flex;
     align-items: center;
-}
-#reservationForm input::-webkit-datetime-edit {
-    padding: 0;
-    line-height: 1;
-}
-#reservationForm input::-webkit-calendar-picker-indicator {
-    margin: 0 0 0 8px;
+    justify-content: center;
+    gap: 12px;
+    padding: 12px 10px;
+    border: none;
+    border-radius: 11px;
+    background: transparent;
+    color: #6b7a73;
+    font-family: inherit;
+    text-align: left;
     cursor: pointer;
-    opacity: 0.7;
+    transition: color 0.2s;
 }
 
-/* Dropdown arrow: same spot and size on every select */
-#reservationForm select {
-    appearance: none;
-    -webkit-appearance: none;
-    padding-right: 40px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23333' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-    cursor: pointer;
+.bk-type .tab i {
+    font-size: 18px;
 }
 
-/* Labels line up with the text inside the fields */
-#reservationForm > label,
-#reservationForm .row label {
-    margin-top: 18px;
-    padding-left: 4px;
+.bk-type .tab span {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
 }
-#reservationForm .error {
-    display: block;
-    min-height: 16px;
-    padding-left: 4px;
-    margin-top: 4px;
+
+.bk-type .tab strong {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.bk-type .tab small {
     font-size: 12px;
 }
 
-/* Rows: columns start and end at the same line */
-#reservationForm .row {
-    align-items: flex-start;
-    gap: 16px;
+.bk-type .tab.active {
+    color: var(--wt-ink);
 }
-#reservationForm .row > div {
-    flex: 1 1 0;
+
+.bk-type .tab.active i {
+    color: var(--wt-gold-dark);
+}
+
+.bk-type .tab:focus-visible {
+    outline: 2px solid var(--wt-gold);
+    outline-offset: 1px;
+}
+
+.bk-modal .bk-hint {
+    margin: 10px 2px 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #5f6f68;
+    text-align: left;
+}
+
+/* ---------- Fields ---------- */
+.bk-group {
+    margin: 22px 0 0;
+    padding: 0;
+    border: none;
     min-width: 0;
 }
 
-/* Equipment checkboxes: box and text on one line */
-#reservationForm .custom-checkbox {
-    display: flex;
-    align-items: center;
-    margin-top: 0;
-    cursor: pointer;
-}
-#reservationForm .custom-checkbox span {
-    display: flex;
-    align-items: center;
-    font-weight: 500;
-}
-#reservationForm .custom-checkbox span::before {
-    flex-shrink: 0;
-    border-radius: 6px;
-}
-
-/* Estimated fee: one tidy row, label left, amount right */
-#reservationForm .priceContainer {
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-    max-width: none;
-    width: 100%;
-    box-sizing: border-box;
-    margin: 28px 0 0 0;
-    padding: 16px 18px;
-    background: #fdf6ee;
-    border: 1.5px solid #f0dcc3;
-    border-radius: 14px;
-}
-#reservationForm .priceContainer::before {
+.bk-group[hidden] {
     display: none;
 }
-#reservationForm .priceBox,
-#reservationForm .price {
-    margin: 0;
-    font-size: 16px;
-}
-#reservationForm .price {
-    font-size: 18px;
-    color: #b8691f !important;
+
+.bk-group legend {
+    margin-bottom: 12px;
+    padding: 0;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--wt-gold-dark);
 }
 
-/* Rounded buttons */
-#reservationForm .submit,
-.modal-btns button,
-.done,
-.pay-btn {
-    border-radius: 12px;
+.bk-group legend em,
+.bk-label em {
+    font-style: normal;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #8d9a93;
 }
 
-/* Phones: stack the row fields */
-@media (max-width: 600px) {
-    #reservationForm .row {
-        flex-direction: column;
-        gap: 0;
-    }
-    #reservationForm .row > div {
-        width: 100%;
-    }
+.bk-grid {
+    display: grid;
+    gap: 0 14px;
 }
 
-/* ---------- spacing + checkbox fixes ---------- */
+.bk-grid--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.bk-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
-/* Error lines take no space until there is an error */
-#reservationForm .error {
-    min-height: 0;
-    margin-top: 0;
-}
-#reservationForm .error:not(:empty) {
-    margin-top: 6px;
-}
-
-/* Calendar/clock icon sits at the right end of the field */
-#reservationForm input::-webkit-calendar-picker-indicator {
-    margin-left: auto;
-}
-
-/* Equipment section: same spacing as the other fields */
-#reservationForm #eventOptions {
-    margin-top: 0;
-}
-#reservationForm #eventOptions > label {
-    margin-top: 18px;
-    padding-left: 4px;
-}
-#reservationForm .equip-option {
-    margin-top: 10px;
-}
-
-/* Each checkbox is its own rounded row with breathing room */
-#reservationForm .custom-checkbox {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 14px;
-    border: 1.5px solid #ddd;
-    border-radius: 12px;
-    background: #fafafa;
-    transition: border-color 0.2s, background 0.2s;
-}
-#reservationForm .custom-checkbox:hover {
-    border-color: #d28a30;
-}
-#reservationForm .custom-checkbox:has(input:checked) {
-    border-color: #d28a30;
-    background: #fdf6ee;
-}
-#reservationForm .custom-checkbox span::before {
-    margin-right: 12px;
-}
-
-/* Less empty space above the fee box */
-#reservationForm .priceContainer {
-    margin-top: 22px;
-}
-#reservationForm .submit {
-    margin-top: 18px;
-}
-
-/* =========================================================
-   BOOKING MODALS – responsive
-   ========================================================= */
-
-/* Dim the page behind every booking modal */
-.modal,
-#reservationFormModal,
-#summaryModal,
-#paymentDetailsModal {
-    background: rgba(3, 12, 28, 0.62);
-    backdrop-filter: blur(2px);
-    box-sizing: border-box;
-}
-
-/* Boxes: never wider or taller than the screen */
-.modal-box,
-.payment-box-new {
-    box-sizing: border-box;
-    max-width: min(650px, 100%);
-    max-height: calc(100vh - 40px);
-    max-height: calc(100dvh - 40px);
-}
-.modal-box.wide {
-    width: 100%;
-    max-width: 640px;
-}
-.payment-box-new {
-    --pay-pad: 30px;
-    padding: var(--pay-pad);
-    max-width: min(750px, 100%);
-}
-/* Navy header always lines up with the box edges, whatever the padding */
-.payment-header {
-    margin: calc(-1 * var(--pay-pad, 30px)) calc(-1 * var(--pay-pad, 30px)) 20px;
-    padding: 14px var(--pay-pad, 30px) 10px;
-    border-radius: 20px 20px 0 0;
-}
-.payment-header h2 {
-    margin-top: 0;
-}
-
-/* Label / value rows: long values wrap instead of colliding or overflowing */
-.details p,
-.pay-row,
-.break-item,
-.total-row {
-    gap: 12px;
-}
-.details b {
-    flex: 0 0 auto;
-    max-width: 50%;
-}
-.details span,
-.pay-row span:last-child,
-.break-item span:last-child {
+.bk-field {
+    display: block;
     min-width: 0;
+    margin-bottom: 12px;
+}
+
+.bk-label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--wt-ink);
+}
+
+.bk-input {
+    position: relative;
+    display: block;
+}
+
+.bk-input > i {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: #8d9a93;
+    pointer-events: none;
+}
+
+.bk-input input,
+.bk-input select {
+    display: block;
+    width: 100%;
+    height: 46px;
+    margin: 0;
+    padding: 0 12px 0 38px;
+    border: 1.5px solid #d9d3c4;
+    border-radius: 10px;
+    background: #fbf9f4;
+    color: var(--wt-ink);
+    font-family: inherit;
+    font-size: 15px;
+    transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+}
+
+.bk-input select {
+    appearance: none;
+    padding-right: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231f3a32' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 13px center;
+    cursor: pointer;
+}
+
+.bk-input input::placeholder {
+    color: #a3ada8;
+    font-style: normal;
+}
+
+.bk-input input:hover,
+.bk-input select:hover {
+    border-color: #bfb7a4;
+}
+
+.bk-input input:focus,
+.bk-input select:focus {
+    outline: none;
+    border-color: var(--wt-ink);
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(176, 138, 62, 0.22);
+}
+
+.bk-input:focus-within > i {
+    color: var(--wt-ink);
+}
+
+.bk-input input[aria-invalid="true"],
+.bk-field:has(.error:not(:empty)) input {
+    border-color: #c0504d;
+}
+
+.bk-input--readonly input,
+.bk-input--readonly input:hover,
+.bk-input--readonly input:focus {
+    border-color: transparent;
+    background: #f1ece0;
+    box-shadow: none;
+    font-weight: 600;
+    cursor: default;
+}
+
+.bk-modal .error {
+    display: block;
+    margin-top: 5px;
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: #b03a37;
+}
+
+.bk-modal .error:empty {
+    display: none;
+}
+
+.bk-modal .bk-error--wide {
+    margin: -4px 0 10px;
+}
+
+.bk-modal .bk-small {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: #6b7a73;
+    text-align: left;
+}
+
+/* Add-on checkboxes as tappable cards */
+.bk-check {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 12px 14px;
+    border: 1.5px solid #d9d3c4;
+    border-radius: 12px;
+    background: #fbf9f4;
+    font-size: 14.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s, background-color 0.15s;
+}
+
+.bk-check:hover {
+    border-color: #bfb7a4;
+}
+
+.bk-check input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bk-check__box {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid #bfb7a4;
+    border-radius: 6px;
+    background: #fff;
+    color: transparent;
+    font-size: 12px;
+}
+
+.bk-check__icon {
+    color: #8d9a93;
+}
+
+.bk-check:has(input:checked) {
+    border-color: var(--wt-ink);
+    background: #eef3f0;
+}
+
+.bk-check input:checked + .bk-check__box {
+    border-color: var(--wt-ink);
+    background: var(--wt-ink);
+    color: #f4efe4;
+}
+
+.bk-check:has(input:checked) .bk-check__icon {
+    color: var(--wt-ink);
+}
+
+.bk-check:has(input:focus-visible) {
+    box-shadow: 0 0 0 3px rgba(176, 138, 62, 0.3);
+}
+
+/* ---------- Footer: price + buttons ---------- */
+.bk-foot--price {
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bk-price {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.bk-price span {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #6b7a73;
+}
+
+.bk-price strong {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--wt-ink);
+}
+
+.bk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    height: 48px;
+    padding: 0 22px;
+    border: 1.5px solid transparent;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.bk-btn--primary {
+    background: var(--wt-ink);
+    color: #f4efe4;
+}
+
+.bk-btn--primary:hover {
+    background: var(--wt-ink-soft);
+}
+
+.bk-btn--ghost {
+    border-color: #d9d3c4;
+    background: #fff;
+    color: var(--wt-ink);
+}
+
+.bk-btn--ghost:hover {
+    border-color: var(--wt-ink);
+}
+
+.bk-foot .bk-btn {
+    flex: 1;
+}
+
+.bk-foot--price .bk-btn {
+    flex: none;
+}
+
+.bk-btn:focus-visible,
+.bk-close:focus-visible,
+.bk-copy:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(176, 138, 62, 0.45);
+}
+
+.bk-btn:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ---------- Detail lists (review, payment, booked) ---------- */
+.bk-list {
+    margin: 0;
+    border: 1px solid #ece6d8;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.bk-list > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 11px 16px;
+}
+
+.bk-list > div + div {
+    border-top: 1px solid #f1ece0;
+}
+
+.bk-list dt {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 14px;
+    color: #6b7a73;
+}
+
+.bk-list dt i {
+    width: 16px;
+    text-align: center;
+    color: #a3ada8;
+}
+
+.bk-list dd {
+    margin: 0;
+    min-width: 0;
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--wt-ink);
     text-align: right;
     overflow-wrap: anywhere;
 }
-.total-row span:last-child {
-    white-space: nowrap;
+
+.bk-list dd span {
+    color: inherit;
 }
 
-/* Summary: Cancel is a secondary button, Proceed is the main one */
-.modal-btns button.cl {
-    background-color: #e9ebf0;
-    color: #051128;
-}
-.modal-btns button.cl:hover {
-    background-color: #dcdfe6;
-}
-.modal-btns button {
-    flex: 1 1 0;
-    min-width: 0;
+.bk-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f1ece0;
 }
 
-/* ---------- Tablet ---------- */
-@media (max-width: 768px) {
-    .modal {
-        padding: 16px;
-    }
-    .modal-box,
-    .modal-box.wide,
-    .payment-box-new {
-        width: 100%;
-        max-width: 100%;
-    }
-    .payment-box-new {
-        --pay-pad: 22px;
-    }
+.bk-total span {
+    font-size: 15px;
+    font-weight: 600;
 }
 
-/* Tablet: there's room to keep paired fields side by side */
-@media (min-width: 601px) and (max-width: 768px) {
-    #reservationForm .row {
-        flex-direction: row;
-        gap: 16px;
-    }
-    #reservationForm .row > div {
-        flex: 1 1 0;
-        width: auto;
-    }
+.bk-total strong {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--wt-ink);
 }
 
-/* ---------- Phone ---------- */
-@media (max-width: 480px) {
-    .modal {
-        padding: 10px;
+.bk-modal .bk-subhead {
+    margin: 22px 0 10px;
+    font-family: var(--wt-font-body);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--wt-gold-dark);
+    text-align: left;
+}
+
+.bk-breakdown .pay-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px dashed #e2dccd;
+}
+
+.bk-breakdown .pay-row strong {
+    display: block;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+.bk-breakdown .pay-row small {
+    display: block;
+    font-size: 13px;
+    color: #6b7a73;
+}
+
+.bk-breakdown .pay-amount {
+    flex: none;
+    font-size: 14.5px;
+    font-weight: 600;
+}
+
+/* GCash method card */
+.bk-method {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border: 1.5px solid var(--wt-ink);
+    border-radius: 12px;
+    background: #eef3f0;
+    cursor: pointer;
+}
+
+.bk-method input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.bk-method__icon {
+    flex: none;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: #1a5fd0;
+    color: #fff;
+    font-size: 17px;
+}
+
+.bk-method__text {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
+}
+
+.bk-method__text strong {
+    font-size: 15.5px;
+}
+
+.bk-method__text small {
+    font-size: 13px;
+    color: #5f6f68;
+}
+
+.bk-method__tick {
+    font-size: 20px;
+    color: var(--wt-ink);
+}
+
+/* ---------- Status icons ---------- */
+.bk-badge,
+.bk-emblem {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+}
+
+.bk-badge {
+    font-size: 26px;
+}
+
+.bk-badge--ok    { background: #e3f1e8; color: #2e7d4f; }
+.bk-badge--error { background: #f7e4e4; color: #b03a37; }
+
+.bk-emblem {
+    width: 72px;
+    height: 72px;
+    background: var(--wt-ink);
+}
+
+.bk-emblem .wt-brand__mark {
+    width: 54px;
+    height: 54px;
+}
+
+/* Processing spinner */
+.bk-modal .spinner {
+    width: 54px;
+    height: 54px;
+    margin: 4px auto 16px;
+    border: 4px solid #ece6d8;
+    border-top-color: var(--wt-gold);
+    border-radius: 50%;
+    animation: bk-spin 0.9s linear infinite;
+}
+
+@keyframes bk-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Reservation ID box */
+.bk-token {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2px 12px;
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border: 1.5px dashed #c9b88d;
+    border-radius: 12px;
+    background: #fbf6ea;
+}
+
+.bk-token > span {
+    grid-column: 1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--wt-gold-dark);
+}
+
+.bk-token strong {
+    grid-column: 1;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--wt-ink);
+    overflow-wrap: anywhere;
+}
+
+.bk-copy {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 14px;
+    border: 1.5px solid #d9d3c4;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--wt-ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.bk-copy:hover {
+    border-color: var(--wt-ink);
+}
+
+.bk-copy span {
+    color: inherit;
+}
+
+.bk-mono {
+    font-variant-numeric: tabular-nums;
+}
+
+.bk-state {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #f1ece0;
+    font-size: 13px;
+}
+
+.bk-state--active,
+.bk-state--completed { background: #e3f1e8; color: #2e7d4f !important; }
+.bk-state--pending   { background: #fbf0d9; color: #8a6116 !important; }
+.bk-state--cancelled { background: #f7e4e4; color: #b03a37 !important; }
+
+/* ---------- Phones: dialog slides up from the bottom ---------- */
+@media (max-width: 600px) {
+    .bk-modal {
+        align-items: flex-end;
+        padding: 0;
+    }
+    .bk-dialog,
+    .bk-dialog--wide,
+    .bk-dialog--narrow {
+        max-width: none;
+        max-height: 94dvh;
+        border-radius: 18px 18px 0 0;
+        animation-name: bk-up;
+    }
+    @keyframes bk-up {
+        from { transform: translateY(30px); opacity: 0; }
+        to   { transform: none; opacity: 1; }
+    }
+    .bk-head {
+        padding: 22px 18px 14px;
+    }
+    .bk-head--center {
+        padding-bottom: 4px;
+    }
+    .bk-body {
+        padding: 16px 18px;
+    }
+    .bk-foot {
+        padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+    }
+    .bk-modal .bk-title {
+        font-size: 26px;
+    }
+    .bk-close {
+        top: 12px;
+        right: 10px;
+    }
+    .bk-step__label {
+        font-size: 12px;
+    }
+    .bk-step:not(:last-child)::after {
+        width: 14px;
+    }
+    .bk-type .tab {
+        flex-direction: column;
+        gap: 4px;
+        text-align: center;
+    }
+    .bk-type .tab span {
         align-items: center;
     }
-    .modal-box,
-    .modal-box.wide,
-    .payment-box-new {
-        width: 100%;
-        max-width: 100%;
-        max-height: calc(100vh - 20px);
-        max-height: calc(100dvh - 20px);
-        padding: 18px 16px;
-        border-radius: 16px;
+    .bk-grid--2,
+    .bk-grid--3 {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     }
-    .payment-box-new {
-        --pay-pad: 16px;
+    .bk-grid--2 > .bk-field,
+    .bk-grid--3 > .bk-field:first-child {
+        grid-column: 1 / -1;
     }
-    .payment-header {
-        border-radius: 16px 16px 0 0;
+    .bk-grid--2:has(.bk-check) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 10px;
     }
-
-    #reservationFormContainer {
-        padding: 4px 2px;
+    .bk-input input,
+    .bk-input select {
+        font-size: 16px;                   /* stops iPhone from zooming into the field */
     }
-    .modal h1 {
+    .bk-foot--price .bk-btn {
+        padding: 0 18px;
+    }
+    .bk-price strong {
         font-size: 20px;
-        margin-bottom: 0.5rem;
     }
-    .modal h1:first-child {
-        margin: 0;
-        height: 0;              /* row that only holds the close button */
+    .bk-foot:not(.bk-foot--price) {
+        flex-direction: column-reverse;
+        gap: 10px;
     }
-    #reservationFormContainer h3 {
-        font-size: 14px;
-        font-weight: 500;
-        line-height: 1.4;
-        text-align: center;
-        text-shadow: none !important;
-        margin: 0 0 4px;
-        color: #555 !important;
-    }
-    .tabs {
-        margin: 14px 0 6px;
-    }
-    .tab {
-        padding: 10px 6px;
-        font-size: 14px;
-        line-height: 1.2;
-    }
-    .modal h2 {
-        font-size: 19px;
-    }
-    .details p {
-        margin-bottom: 8px;
-        font-size: 14px;
-    }
-    .modal p {
-        font-size: 14px;
-    }
-    .pay-section,
-    #pd_breakdown_list {
-        font-size: 14px;
-    }
-    .total-row {
-        font-size: 1.05em;
-    }
-    .modal-btns {
-        flex-direction: column-reverse;   /* main action on top, Cancel below */
-        gap: 8px;
-    }
-    .modal-btns button {
-        flex: 0 0 auto;
+    .bk-foot:not(.bk-foot--price) .bk-btn {
+        flex: none;
         width: 100%;
     }
 }
 
-/* Small booking dialogs keep a steady width instead of shrinking to their text */
-#summaryModal .modal-box,
-#reservationModal .modal-box,
-#paymentConfirmedModal .modal-box,
-#reservationSuccessModal .modal-box,
-#errorModal .modal-box {
-    width: 100%;
-    max-width: 480px;
+@media (prefers-reduced-motion: reduce) {
+    .bk-dialog { animation: none; }
+    #slider { transition: none; }
+    .bk-modal .spinner { animation-duration: 2.4s; }
+}
+
+/* GCash QR (pay by scanning; image at static/images/gcash-qr.png) */
+.bk-qr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin: 14px 0 16px;
+}
+.bk-qr img,
+.bk-qr__missing {
+    width: 220px;
+    height: 220px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    background: #fff;
+}
+.bk-qr img {
+    object-fit: contain;
+    padding: 8px;
+}
+.bk-qr__missing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-style: dashed;
+    color: #6b7a73;
+    font-size: 14px;
+}
+.bk-qr__missing[hidden] {
+    display: none;
+}
+.bk-qr__missing i {
+    font-size: 56px;
+    opacity: 0.5;
+}
+.bk-modal .bk-qr .bk-small {
+    display: block;
+    text-align: center;
 }

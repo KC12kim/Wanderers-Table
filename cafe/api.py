@@ -114,17 +114,29 @@ def quote_reservation():
     ), 200
 
 
+GCASH_REF_RE = re.compile(r"^\d{13}$")
+
+
 @api.post("/reservations")
 def create_reservation():
-    """Validate, check availability, simulate GCash payment, and save."""
+    """Validate, check availability, and save.
+
+    The customer pays by scanning the cafe's GCash QR code and sends the
+    13-digit reference number from their GCash receipt as
+    "payment_reference". Staff check it against the cafe's GCash app."""
     data, err = _validated_reservation()
     if err:
         return err
+    body = json_body() or {}
+    reference = "".join(str(body.get("payment_reference") or "").split())  # allow spaces
+    if not GCASH_REF_RE.match(reference):
+        message = "Enter the 13-digit reference number from your GCash receipt."
+        return error(message, 400, errors={"payment_reference": message})
 
     record = {k: v for k, v in data.items() if k not in ("breakdown", "requested_hours")}
     record["reservation_token"] = "RSV-" + secrets.token_hex(5).upper()
     record["payment_method"] = "GCASH"
-    record["payment_id"] = "PAY-" + secrets.token_hex(6).upper()
+    record["payment_id"] = reference
 
     saved, problem = repo().create_reservation(
         record, lambda overlapping: booking.find_conflict(data, overlapping))
@@ -275,13 +287,13 @@ def forgot_password():
             link = url_for("pages.reset_password", token=token, _external=True)
             current_app.extensions["mailer"].send(
                 user["email"],
-                "Reset your password - The Malvar Bat Cave Cafe",
+                "Reset your password - The Wanderer's Table",
                 f"Hi {user['name']},\n\n"
                 f"Someone asked to reset the password for your staff account ({user['username']}).\n"
                 f"Open this link to choose a new password:\n\n{link}\n\n"
                 f"The link works once and expires in {RESET_LINK_MINUTES} minutes.\n"
                 "If you didn't ask for this, you can ignore this email; your password stays the same.\n\n"
-                "- The Malvar Bat Cave Cafe",
+                "- The Wanderer's Table",
             )
     return jsonify(status="ok", message=(
         "If an active staff account uses that email, a password reset link has been sent. "

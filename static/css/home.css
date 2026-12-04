@@ -1,824 +1,623 @@
+/* =========================================================
+   HOME PAGE
+   Colors come from theme.css (green or cream theme).
+   ========================================================= */
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: "Poppins", sans-serif;
+    font-family: var(--wt-font-body);
 }
 
-body {
-    background: #03172E;
-    color: #fff;
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 80px;      /* anchors land below the fixed header */
 }
 
-/* ===== HEADER ===== */
+html body {
+    background: var(--wt-surface);
+    color: var(--wt-on-surface);
+}
+
+/* ---------- Header (same on every public page) ---------- */
 .header {
-    width: 100%;
-    padding: 10px 60px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
     position: fixed;
     top: 0;
     left: 0;
     z-index: 2000;
-    height: 60px;
-    background: #03172E;
-   
+    width: 100%;
+    height: 80px;
+    padding: 10px 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--wt-surface);
 }
 
 .header .logo {
     display: flex;
     align-items: center;
-    gap: 10px;
 }
 
-.header .logo img {
-    width: 150px;
-    height: auto;
-}
-
-.nav{
-   background:transparent;
-   padding: 10px;
-   position: relative; /* REQUIRED */
-   display: flex;
-   margin-right: -820px;
-   padding-right: 0;
+.nav {
+    position: relative;
+    display: flex;
+    margin: 0 0 0 auto;
+    padding: 10px 0;
 }
 
 .nav a {
-    color: #fff;
-    text-decoration: none;
+    position: relative;
     margin: 0 30px;
-    position: relative; /* safe for hitbox */
-    flex-wrap: nowrap;
+    color: var(--wt-on-surface);
+    text-decoration: none;
 }
 
 .nav-underline {
     position: absolute;
     bottom: 0;
-    height: 3px;
-    background-color: #ff6600;
-    border-radius: 3px;
-    transition: all 0.3s ease;
     width: 0;
-    transform: translateY(-5px); 
-}
-
-
-
-
-.btn {
-    padding: 12px 26px;
-    border-radius: 6px;
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-    margin-left: -30px;
-}
-
-.btn.gold {
-    background: linear-gradient(90deg, #c79a3a, #d8a94a);
-    color: #000;
-}
-
-.btn.outline {
-    border: 2px solid #d8a94a;
-    color: #ffffff;
-    margin-left: 40px;
-    
+    height: 3px;
+    border-radius: 3px;
+    background-color: var(--wt-gold);
+    transform: translateY(-5px);
+    transition: all 0.3s ease;
 }
 
 .btn.book-header {
-    background-color: #b87333;
-    color: #ffffff;
-    height: 60px;
+    padding: 12px 26px;
+    border: none;
+    border-radius: 6px;
+    background-color: var(--wt-gold);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s;
 }
 
-/* -----------------------------------
-   HERO SECTION (stretch + fade bottom)
-------------------------------------- */
-
-.hero {
-    height: 100vh;
-    background: url("../images/discover.png") top center/cover no-repeat;
-    position: relative;
-
-    margin-top: -90px; /* pull hero under header */
-    padding-top: 90px; /* avoid text hiding */
+.btn.book-header:hover {
+    background-color: var(--wt-gold-dark);
 }
 
-.hero::after {
+/* ---------- Shared pieces ---------- */
+.home {
+    display: block;
+}
+
+.home h1,
+.home h2,
+.home h3 {
+    text-shadow: none !important;
+}
+
+.h-section {
+    padding: 100px 6%;
+}
+
+.h-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--wt-gold-light);
+}
+
+.h-eyebrow::before {
     content: "";
-    position: absolute;
-    bottom: 0;
-    height: 260px;
-    width: 100%;
-    background: linear-gradient(to bottom, rgba(0,0,0,0), #08090c);
+    width: 32px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
 }
 
-.hero-content {
-    position: absolute;
-    top: 40%;
-    left: 8%;
-    width: 45%;
-    z-index: 10;
-}
-
-.hero-content h1 {
-    font-size: 56px;
-    line-height: 1.2;
-    text-align: left;
-}
-
-.highlight {
-    color: #b87333;
-}
-
-.hero-content p {
-    margin: 15px 0 30px;
-    font-size: 18px;
-    opacity: .9;
-}
-
-/* -----------------------------------
-   MISSION & VISION
-------------------------------------- */
-
-.mission-vision {
-    padding: 80px 5%;
-    display: flex;
-    justify-content: space-between;
+.h-head {
+    max-width: 640px;
+    margin: 0 auto 48px;
     text-align: center;
-    background-color: #08090c;
 }
 
-.mv-box {
-    width: 42%;
-}
-
-.mv-box h2 {
-    color: #d8a94a;
-    margin-bottom: 15px;
-}
-/* Add this to your existing CSS file */
-
-/* Initial styles for the button */
-.btn.outline {
-    background-color: transparent;
-    padding: 10px 20px;
-    text-decoration: none;
-    border-radius: 4px;
-    font-size: 16px;
-    display: inline-block;
-     transition: all 0.3s ease;  /* Smooth transition for all properties */
-
-}
-
-/* Hover effect for the button */
-.btn.outline:hover {
-    background-color: #000;   /* Change background on hover */
-    color: #fff;              /* Change text color on hover */
-    border-color: #fff;       /* Change border color on hover */
-}
-html {
-    scroll-behavior: smooth; /* Enables smooth scrolling for anchor links */
-}
-/* -----------------------------------
-   FEATURE SECTION (fade top & bottom)
-------------------------------------- */
-
-.feature-dark {
-    height: 500px;
-    background: url("../images/space.jpg") center/cover no-repeat;
-    position: relative;
-}
-
-.feature-dark::before,
-.feature-dark::after {
+.h-head .h-eyebrow::after {
     content: "";
-    position: absolute;
-    width: 100%;
-    left: 0;
+    width: 32px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.7;
 }
 
-.feature-dark::before {
-    top: 0;
-    height: 180px;
-    background: linear-gradient(to top, rgba(0,0,0,0), #08090c);
+.home h2 {
+    font-size: clamp(32px, 4vw, 46px);
+    font-weight: 600;
+    line-height: 1.1;
+    color: var(--wt-on-surface);
 }
 
-.feature-dark::after {
-    bottom: 0;
-    height: 180px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0), #08090c);
+.h-lead {
+    margin-top: 14px;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--wt-on-surface);
+    opacity: 0.82;
 }
 
-.feature-content {
-    position: absolute;
-    top: 35%;
-    left: 50%;
-    transform: translateX(-50%);
-    text-align: center;
-    width: 80%;
-}
-
-/* -----------------------------------
-   PRODUCTS
-------------------------------------- */
-
-.products {
-    position: relative; /* Needed for pseudo-elements */
-    padding: 80px 5%;
-    text-align: center;
-    background: #03172E; /* center color */
-    z-index: 1;
-}
-
-/* Top and bottom fade overlays */
-.products::before,
-.products::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    width: 100%;
-    height: 120px; /* adjust fade height as needed */
-    z-index: 2; /* above background but below content */
-    pointer-events: none;
-}
-
-/* Top gradient (from black to center color) */
-.products::before {
-    top: 0;
-    background: linear-gradient(to bottom, #08090c, #03172E);
-}
-
-/* Bottom gradient (from black to center color) */
-.products::after {
-    bottom: 0;
-    background: linear-gradient(to top, #08090c, #03172E);
-}
-
-/* Ensure content stays above the gradients */
-.product-grid,
-.product-card {
-    position: relative;
-    z-index: 3;
-    
-}
-
-
-/* Ensure product cards stay above fades */
-.product-grid {
-    position: relative;
-    z-index: 3;
-}
-
-
-.product-grid {
-    margin-top: 40px;
-    display: flex;
+/* Buttons */
+.h-btn {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    gap: 25px;
-    margin-bottom: 40px;
+    gap: 10px;
+    height: 52px;
+    padding: 0 30px;
+    border: 1.5px solid transparent;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.2s;
 }
 
-.product-card {
-    width: 28%;
-    background: #11151c;
+.h-btn:hover {
+    transform: translateY(-1px);
+}
+
+.h-btn:focus-visible,
+.h-card:focus-visible,
+.h-scroll:focus-visible {
+    outline: 2px solid var(--wt-gold-light);
+    outline-offset: 3px;
+}
+
+.h-btn--gold {
+    background: var(--wt-gold);
+    color: #172c26;
+}
+
+.h-btn--gold:hover {
+    background: #c9a55c;
+}
+
+.h-btn--ghost {
+    border-color: rgba(244, 239, 228, 0.6);
+    color: #f4efe4;
+}
+
+.h-btn--ghost:hover {
+    border-color: #f4efe4;
+    background: rgba(244, 239, 228, 0.1);
+}
+
+/* ---------- Hero ---------- */
+.h-hero {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    padding: 120px 6% 90px;
+    background: url("../images/resto/hero.jpg") center / cover no-repeat;
+    color: #f4efe4;
+}
+
+.h-hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(to right, rgba(15, 28, 24, 0.85) 0%, rgba(15, 28, 24, 0.55) 50%, rgba(15, 28, 24, 0.2) 100%),
+        linear-gradient(to bottom, rgba(15, 28, 24, 0) 70%, var(--wt-surface) 100%);
+}
+
+.h-hero__inner {
+    position: relative;
+    max-width: 620px;
+}
+
+.h-hero .h-eyebrow {
+    color: #c9a55c;
+}
+
+.h-hero h1 {
+    text-align: left;
+    font-size: clamp(44px, 6.2vw, 78px);
+    font-weight: 600;
+    line-height: 1.02;
+    color: #f4efe4;
+}
+
+.h-accent {
+    display: block;
+    font-family: var(--wt-font-display);
+    color: #c9a55c;
+    font-style: italic;
+}
+
+.h-hero__lead {
+    max-width: 500px;
+    margin-top: 20px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: rgba(244, 239, 228, 0.88);
+}
+
+.h-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.h-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 26px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(244, 239, 228, 0.2);
+    list-style: none;
+    font-size: 14px;
+    color: rgba(244, 239, 228, 0.85);
+}
+
+.h-facts li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.h-facts i {
+    color: #c9a55c;
+}
+
+.h-scroll {
+    position: absolute;
+    left: 50%;
+    bottom: 28px;
+    transform: translateX(-50%);
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(244, 239, 228, 0.4);
+    border-radius: 50%;
+    color: #f4efe4;
+    text-decoration: none;
+    animation: h-bob 2.4s ease-in-out infinite;
+}
+
+@keyframes h-bob {
+    0%, 100% { transform: translate(-50%, 0); }
+    50%      { transform: translate(-50%, 6px); }
+}
+
+/* ---------- Our Story ---------- */
+.h-about {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 64px;
+    align-items: center;
+    max-width: 1280px;
+    margin: 0 auto;
+}
+
+.h-about__photo {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.3);
+}
+
+.h-about__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.h-pillars {
+    display: grid;
+    gap: 16px;
+    margin-top: 32px;
+}
+
+.h-pillar {
+    display: flex;
+    gap: 18px;
+    padding: 22px 24px;
+    border: 1px solid rgba(176, 138, 62, 0.28);
+    border-radius: 14px;
+    background: var(--wt-card);
+}
+
+.h-pillar__icon {
+    flex: none;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(176, 138, 62, 0.16);
+    color: var(--wt-gold-light);
+    font-size: 18px;
+}
+
+.h-pillar h3 {
+    margin: 0 0 6px;
+    font-family: var(--wt-font-display);
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--wt-on-surface);
+}
+
+.h-pillar p {
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--wt-on-surface);
+    opacity: 0.8;
+}
+
+/* ---------- From Our Kitchen ---------- */
+.h-kitchen {
+    background: var(--wt-surface-deep);
+}
+
+.h-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 26px;
+    max-width: 1180px;
+    margin: 0 auto;
+}
+
+.h-card {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(176, 138, 62, 0.28);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--wt-card);
+    color: var(--wt-on-surface);
+    text-decoration: none;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.18);
+    transition: transform 0.25s, box-shadow 0.25s, background-color 0.25s, border-color 0.25s;
+}
+
+.h-card:hover {
+    transform: translateY(-6px);
+    background: var(--wt-card-hover);
+    border-color: rgba(176, 138, 62, 0.6);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+}
+
+.h-card__img {
+    display: block;
+    aspect-ratio: 4 / 3;
     overflow: hidden;
 }
 
-.product-card img {
+.h-card__img img {
     width: 100%;
-    height: 200px;
+    height: 100%;
     object-fit: cover;
-}
-
-.product-card span {
     display: block;
-    padding: 15px;
-    background: #faf9f9e0;
-    color: #000;
-    font-weight: 600;
+    transition: transform 0.5s;
 }
 
-.reserve {
-    display: flex;
-    justify-content: space-between; /* Adjusts layout */
-
+.h-card:hover .h-card__img img {
+    transform: scale(1.06);
 }
 
-.a, .b {
-    background-size: cover;
-    background-position: center;
-    height: 200px; /* Adjust height as needed */
-    width: 50%; /* Adjusts width of the divs */
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    text-align: center;
-    
-}
-.a h2, h3{
-    color: white !important;
-}
-.b h2{
-    color: white !important;
-}
-.a {
-    background-image: url("../images/a.jpg");
-    height:500px;
-}
-
-.b {
-    background-image: url("../images/b.jpg");height:500px;
-}
-.reserve h2, h3 {
-    margin: 0;
-    color:white;
-     text-shadow: 5px 5px 5px rgba(0,0,0,0.4) !important;
-     font-size: xx-large;
-}
-
-h2 {
-    font-size: 24px;
-    font-weight: 500;
-     text-shadow: 5px 5px 5px rgba(0,0,0,0.4) !important;
-}
-
-h3 {
-    font-size: 18px;
-    margin-top: 10px;
-    text-shadow: 5px 5px 5px rgba(0,0,0,0.4) !important;
-    
-    color: #ffffff;
-}
-
-.btn.bookTableBtn {
-    background-color: #b87333; /* Customize button color */
-    padding: 10px 20px;
-    border: none;
-    cursor: pointer;
-    font-size: 16px;
-    border-radius: 5px;
-    transition: background-color 0.3s;
-}
-
-.btn.bookTableBtn:hover {
-    background-color: #e67e22; /* Customize hover effect */
-}
-
-/* -----------------------------------
-   EVENTS SECTION (fade top & bottom)
-------------------------------------- */
-
-.events {
-    height: 380px;
-    background: url("../images/event.jpeg") center/cover no-repeat;
-    position: relative;
-    text-align: center;
-    margin-bottom: 0;
-}
-
-.events::before,
-.events::after {
-    content: "";
-    position: absolute;
-    width: 100%;
-    left: 0;
-}
-
-.events::before {
-    top: 0;
-    height: 200px;
-    background: linear-gradient(to top, rgba(0,0,0,0), #08090c);
-}
-
-.events::after {
-    bottom: 0;
-    height: 200px;
-    background: linear-gradient(to bottom, rgba(0,0,0,0), #000000);
-}
-
-.events-content {
-    position: absolute;
-    top: 35%;
-    left: 50%;
-    transform: translateX(-50%);
-    z-index: 10;
-}
-
-/* =======================================
-   FOOTER 
-======================================= */
-/* Centered line above footer without breaking spacing */
-.footer-line {
-    width: 85%;                  /* control line length */
-    max-width: 1100px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.25);
-    margin: 0 auto 35px auto;    /* space below the line only */
-}
-
-.footer {
-    padding: 40px 5% 20px 5%;
-    background: linear-gradient(
-        to bottom,
-        #000000 0%,     /* top black */
-        #000000 80%,    /* keep black until near bottom */
-        #03172E 100%    /* subtle fade to body color at very bottom */
-    );
-}
-
-.footer-inner {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-}
-
-/* Left: Logo + Name */
-.footer-left {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-}
-
-.footer-left img {
-    width: 250px;   /* enlarged */
-}
-
-
-
-
-/* Footer Columns */
-.footer-links,
-.footer-hours,
-.footer-contact {
+.h-card__body {
     display: flex;
     flex-direction: column;
     gap: 6px;
+    padding: 22px 24px 24px;
 }
 
-.footer h4 {
-    color: #d8a94a;
+.h-card h3 {
+    font-family: var(--wt-font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--wt-on-surface);
+}
+
+.h-card__text {
+    font-size: 15px;
+    opacity: 0.8;
+}
+
+.h-card__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
     font-size: 14px;
-    font-weight: 700;
-    margin-bottom: 5px;
-    letter-spacing: 0.5px;
+    font-weight: 600;
+    color: var(--wt-gold-light);
 }
 
-.footer a {
-    color: #ffffff;
-    font-size: 13px;
-    text-decoration: none;
-    font-weight: 500;
+.h-card__link i {
+    transition: transform 0.2s;
 }
 
-.footer a:hover {
-    color: #d8a94a;
+.h-card:hover .h-card__link i {
+    transform: translateX(4px);
 }
 
-.footer p {
-    color: #cccccc;
-    font-size: 13px;
-    font-weight: 400;
+/* ---------- How to book ---------- */
+.h-step-list {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+    max-width: 1180px;
+    margin: 0 auto;
+    list-style: none;
+    counter-reset: none;
 }
 
-.footer-contact {
+.h-step {
+    padding: 28px 24px;
+    border: 1px solid rgba(176, 138, 62, 0.28);
+    border-radius: 14px;
+    background: var(--wt-card);
     text-align: center;
-    padding: 20px;
 }
 
-.image-button {
-    background-color: transparent; /* Make the button background invisible */
-    border: none;                  /* Remove default button border */
-    padding: 0;                     /* Remove any padding */
-    cursor: pointer;               /* Ensure the button is clickable */
+.h-step__n {
+    width: 46px;
+    height: 46px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--wt-gold-light);
+    border-radius: 50%;
+    font-family: var(--wt-font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--wt-gold-light);
 }
 
-.image-button img {
-    width: 50px;                    /* Set the size of the image */
-    height: auto;                   /* Maintain aspect ratio of the image */
-    opacity: 0;                     /* Hidden staff login: invisible but still clickable */
+.h-step h3 {
+    margin-bottom: 8px;
+    font-family: var(--wt-font-display);
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--wt-on-surface);
 }
 
-/* =======================================================
-   RESPONSIVE DESIGN — Mobile & Tablets
-   ======================================================= */
-@media (max-width: 1024px) {
-
-    /* FIX HEADER */
-    .header {
-        padding: 10px 20px;
-        height: auto;
-        flex-wrap: wrap;
-    }
-
-    .header .logo img {
-        width: 120px;
-    }
-
-    /* MAKE NAV RESPONSIVE */
-    .nav {
-        margin-right: 0;
-        gap: 15px;
-        flex-wrap: wrap;
-        justify-content: center;
-        width: 100%;
-        margin-top: 10px;
-    }
-
-    .nav a {
-        margin: 0 10px;
-    }
-
-    /* HERO CONTENT */
-    .hero-content {
-        width: 80%;
-        top: 45%;
-    }
-
-    .hero-content h1 {
-        font-size: 40px;
-    }
-
-    .hero-content p {
-        font-size: 16px;
-    }
-
-    /* MISSION / VISION */
-    .mission-vision {
-        flex-direction: column;
-        gap: 40px;
-        text-align: center;
-    }
-
-    .mv-box {
-        width: 100%;
-    }
-
-    /* PRODUCT GRID */
-    .product-grid {
-        flex-wrap: wrap;
-        gap: 20px;
-    }
-
-    .product-card {
-        width: 45%;
-    }
-
-    /* RESERVE SECTION */
-    .reserve {
-        flex-direction: column;
-    }
-
-    .a, .b {
-        width: 100%;
-        height: 350px;
-    }
+.h-step p {
+    font-size: 14.5px;
+    line-height: 1.6;
+    color: var(--wt-on-surface);
+    opacity: 0.8;
 }
 
-/* =======================================================
-   SMALL MOBILE (Up to 600px)
-   ======================================================= */
-@media (max-width: 600px) {
-
-    /* HEADER */
-    .header {
-        padding: 10px 15px;
-    }
-
-    .header .logo img {
-        width: 100px;
-    }
-
-    .btn {
-        padding: 10px 18px;
-        font-size: 14px;
-    }
-
-    .btn.outline {
-        margin-left: 0;
-    }
-
-    /* NAV */
-    .nav {
-        flex-direction: column;
-        gap: 8px;
-    }
-
-    .nav a {
-        margin: 4px 0;
-    }
-
-    /* HERO */
-    .hero-content {
-        width: 90%;
-        left: 5%;
-        top: 48%;
-    }
-
-    .hero-content h1 {
-        font-size: 32px;
-    }
-
-    /* PRODUCT CARDS */
-    .product-card {
-        width: 100%;
-    }
-
-    .product-card img {
-        height: 150px;
-    }
-
-    /* RESERVE SECTION */
-    .a, .b {
-        height: 250px;
-    }
-
-    .reserve h2 {
-        font-size: 22px;
-    }
-
-    .reserve h3 {
-        font-size: 16px;
-    }
-
-    /* FOOTER */
-    .footer-inner {
-        flex-direction: column;
-        gap: 25px;
-        text-align: center;
-    }
-
-    .footer-left img {
-        width: 180px;
-    }
-
-    .footer-contact {
-        padding: 0;
-    }
+/* ---------- Visit us ---------- */
+.h-visit {
+    position: relative;
+    padding: 110px 6%;
+    background: url("../images/resto/reserve.jpg") center / cover no-repeat;
+    color: #f4efe4;
 }
 
-/* =======================================
-   ROUNDED CORNERS (no sharp edges)
-======================================= */
-.btn,
-.btn.book-header,
-.btn.bookTableBtn,
-.btn.outline {
-    border-radius: 12px;
-}
-.mv-box,
-.product-card,
-.product-card img {
-    border-radius: 18px;
-}
-.product-card {
-    overflow: hidden;
+.h-visit::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 28, 24, 0.72);
 }
 
-/* =======================================
-   HEADER LOGO + COMPACT FOOTER
-======================================= */
-/* Bigger header logo (uses the trimmed logo file) */
-.header .logo img {
-    width: auto;
-    height: 48px;
-}
-
-/* Compact footer */
-.footer {
-    padding: 24px 6% 16px 6%;
-}
-.footer-line {
-    margin: 0 auto 20px auto;
-}
-.footer-inner {
+.h-visit__inner {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 340px) minmax(0, 1fr);
+    gap: 60px;
+    align-items: center;
     max-width: 1100px;
     margin: 0 auto;
-    align-items: center;
-    gap: 30px;
-}
-.footer-left img {
-    width: auto;
-    height: 52px;
-}
-.footer h4 {
-    margin: 0 0 6px 0;
-}
-.footer p {
-    margin: 0;
-}
-.footer-links,
-.footer-hours,
-.footer-contact {
-    gap: 4px;
-}
-.footer-contact {
-    padding: 0;
-    text-align: left;
-    align-items: flex-start;
 }
 
-
-@media (max-width: 768px) {
-    .header .logo img {
-        height: 40px;
-    }
-    .footer-inner {
-        flex-wrap: wrap;
-        justify-content: center;
-        text-align: center;
-    }
-    .footer-contact {
-        align-items: center;
-        text-align: center;
-    }
+.h-visit__card {
+    padding: 34px 30px;
+    border: 1px solid rgba(201, 165, 92, 0.45);
+    border-radius: 16px;
+    background: rgba(15, 28, 24, 0.55);
+    backdrop-filter: blur(4px);
+    text-align: center;
 }
 
-
-/* Hidden staff login: keep it out of the layout flow so the
-   Contact column lines up with the other footer columns */
-.footer-contact {
-    position: relative;
-}
-.footer-contact .image-button {
-    position: absolute;
-    top: 100%;
-    left: 0;
-}
-@media (max-width: 768px) {
-    .footer-contact .image-button {
-        left: 50%;
-        transform: translateX(-50%);
-    }
+.h-visit__card .h-pillar__icon {
+    margin: 0 auto 16px;
+    color: #c9a55c;
 }
 
-/* =======================================================
-   RESPONSIVE FIXES (header, hero buttons, products heading)
-   ======================================================= */
-
-/* Header: logo left, links in the middle, Book button right - no negative margins */
-.header {
-    gap: 16px;
-    box-sizing: border-box;
-}
-.header .nav {
-    margin: 0 0 0 auto;
-    padding: 10px 0;
-    width: auto;
-}
-.header .btn.book-header {
-    margin-left: 0;
-    height: auto;
-    white-space: nowrap;
+.h-visit__card h3 {
+    margin-bottom: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: #c9a55c;
 }
 
-/* Hero buttons sit next to each other and wrap when there's no room */
-.hero-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 14px;
-}
-.hero-buttons .btn,
-.hero-buttons .btn.outline {
-    margin-left: 0;
-    height: auto;
-    line-height: 1.2;
+.h-visit__card p {
+    font-size: 17px;
+    color: rgba(244, 239, 228, 0.9);
 }
 
-/* "Focus, Brewed & Baked." heading was hidden under the fade overlay */
-.products > h2,
-.products > p {
-    position: relative;
-    z-index: 3;
+.h-visit__card .h-visit__big {
+    font-family: var(--wt-font-display);
+    font-size: 30px;
+    font-weight: 600;
+    color: #f4efe4;
 }
 
+.h-visit .h-eyebrow {
+    color: #c9a55c;
+}
+
+.h-visit h2,
+.h-visit .h-lead {
+    color: #f4efe4;
+}
+
+.h-visit .h-btn {
+    margin-top: 28px;
+}
+
+/* ---------- Tablet ---------- */
 @media (max-width: 1024px) {
     .header {
-        flex-wrap: nowrap;
         height: 64px;
         padding: 8px 20px;
     }
-    .header .nav {
-        flex-direction: row;
-        flex-wrap: nowrap;
-        gap: 0;
-        margin: 0 0 0 auto;
-    }
-    .header .nav a {
+    .nav a {
         margin: 0 12px;
     }
-    .hero-content {
-        top: 50%;
-        transform: translateY(-40%);
+    .h-section {
+        padding: 80px 6%;
     }
-    .feature-dark {
-        height: 420px;
+    .h-about {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 40px;
+    }
+    .h-about__photo {
+        aspect-ratio: 16 / 9;
+    }
+    .h-cards {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+    }
+    .h-step-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .h-visit__inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 36px;
+        text-align: center;
+    }
+    .h-visit__card {
+        width: 100%;
+        max-width: 420px;
+        margin: 0 auto;
+    }
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 700px) {
+    .h-cards {
+        grid-template-columns: minmax(0, 1fr);
+        max-width: 440px;
     }
 }
 
@@ -828,54 +627,79 @@ h3 {
         padding: 6px 12px;
         gap: 8px;
     }
-    .header .logo img {
-        height: 32px;
-    }
-    .header .nav a {
+    .nav a {
         margin: 0 7px;
         font-size: 14px;
     }
-    .header .btn.book-header {
+    .btn.book-header {
         padding: 8px 12px;
         font-size: 12px;
     }
-    .hero {
-        min-height: 560px;
+    .h-hero {
+        min-height: 640px;
+        padding: 100px 6% 80px;
     }
-    .hero-content {
-        width: auto;
-        left: 6%;
-        right: 6%;
+    .h-hero__lead {
+        font-size: 16px;
     }
-    .hero-content h1 {
-        font-size: 30px;
+    .h-actions .h-btn {
+        flex: 1 1 100%;
     }
-    .mission-vision {
-        padding: 56px 6%;
+    .h-facts {
+        flex-direction: column;
     }
-    .feature-dark {
-        height: 360px;
+    .h-scroll {
+        display: none;
     }
-    .products {
-        padding: 60px 6%;
+    .h-section {
+        padding: 64px 6%;
     }
-    .a, .b {
-        height: 280px;
+    .h-head {
+        margin-bottom: 32px;
     }
-    .reserve h2,
-    .reserve h3 {
-        font-size: 22px;
-        padding: 0 16px;
+    .h-lead {
+        font-size: 16px;
+    }
+    .h-pillar {
+        flex-direction: column;
+        gap: 12px;
+        padding: 20px;
+    }
+    .h-step-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .h-step {
+        display: grid;
+        grid-template-columns: auto 1fr;
+        column-gap: 16px;
+        padding: 20px;
+        text-align: left;
+    }
+    .h-step__n {
+        grid-row: span 2;
+        margin: 0;
+    }
+    .h-visit {
+        padding: 72px 6%;
     }
 }
 
 @media (max-width: 360px) {
-    .header .nav a {
+    .nav a {
         margin: 0 5px;
         font-size: 13px;
     }
-    .header .btn.book-header {
+    .btn.book-header {
         padding: 7px 9px;
         font-size: 11px;
     }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .h-scroll { animation: none; }
+    .h-btn,
+    .h-card,
+    .h-card__img img,
+    .h-card__link i { transition: none; }
 }

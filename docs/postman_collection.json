@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "Malvar Bat Cave Cafe API",
+    "name": "The Wanderer's Table API",
     "description": "Run the whole collection (Runner) to produce testing evidence. Set baseUrl to your .onrender.com URL. Postman keeps the login cookie between requests automatically.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -122,7 +122,7 @@
         "url": "{{baseUrl}}/api/reservations",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"reservation_type\": \"event\",\n  \"name\": \"Postman Tester\",\n  \"email\": \"tester@example.com\",\n  \"contact_number\": \"09171234567\",\n  \"number_of_guests\": 10,\n  \"occasion\": \"Meeting\",\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"18:00\",\n  \"hours\": 2,\n  \"projector\": true,\n  \"mic\": false\n}"
+          "raw": "{\n  \"reservation_type\": \"event\",\n  \"name\": \"Postman Tester\",\n  \"email\": \"tester@example.com\",\n  \"contact_number\": \"09171234567\",\n  \"number_of_guests\": 10,\n  \"occasion\": \"Meeting\",\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"18:00\",\n  \"hours\": 2,\n  \"projector\": true,\n  \"mic\": false,\n  \"payment_reference\": \"1234567890123\"\n}"
         }
       },
       "event": [
@@ -153,7 +153,7 @@
         "url": "{{baseUrl}}/api/reservations",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"reservation_type\": \"regular\",\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"contact_number\": \"123\",\n  \"number_of_guests\": 50,\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"10:00\",\n  \"hours\": 1\n}"
+          "raw": "{\n  \"reservation_type\": \"regular\",\n  \"name\": \"\",\n  \"email\": \"not-an-email\",\n  \"contact_number\": \"123\",\n  \"number_of_guests\": 50,\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"10:00\",\n  \"hours\": 1,\n  \"payment_reference\": \"1234567890123\"\n}"
         }
       },
       "event": [
@@ -182,7 +182,7 @@
         "url": "{{baseUrl}}/api/reservations",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"reservation_type\": \"regular\",\n  \"name\": \"Second Customer\",\n  \"email\": \"second@example.com\",\n  \"contact_number\": \"09181234567\",\n  \"number_of_guests\": 2,\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"19:00\",\n  \"hours\": 1\n}"
+          "raw": "{\n  \"reservation_type\": \"regular\",\n  \"name\": \"Second Customer\",\n  \"email\": \"second@example.com\",\n  \"contact_number\": \"09181234567\",\n  \"number_of_guests\": 2,\n  \"date\": \"{{bookingDate}}\",\n  \"start_time\": \"19:00\",\n  \"hours\": 1,\n  \"payment_reference\": \"1234567890123\"\n}"
         }
       },
       "event": [

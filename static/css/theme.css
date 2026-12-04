@@ -1,0 +1,413 @@
+/* =========================================================
+   THE WANDERER'S TABLE - brand theme
+   ---------------------------------------------------------
+   Every brand color lives here. The site uses ONE theme at a
+   time, picked by SITE_THEME in .env:
+
+       SITE_THEME=green    (deep green background, cream text)
+       SITE_THEME=cream    (cream background, green text)
+
+   Restart the server after changing it. To tweak a color,
+   edit the variables below - the whole site follows.
+   ========================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600;700&display=swap");
+
+/* ---------- Fixed brand colors (same in both themes) ---------- */
+:root {
+    --wt-green:      #1f3a32;   /* logo green */
+    --wt-cream:      #f4efe4;   /* logo cream */
+    --wt-gold:       #b08a3e;   /* logo gold */
+
+    --wt-ink:        #1f3a32;   /* dark text / dark buttons on white panels */
+    --wt-ink-deep:   #172c26;
+    --wt-ink-soft:   #2a4a40;
+    --wt-gold-dark:  #9a7632;   /* button hover */
+    --wt-gold-soft:  #e6d3a3;   /* pale highlight (active tabs, hovers) */
+
+    --wt-font-body:    "Jost", "Segoe UI", Arial, sans-serif;
+    --wt-font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+/* ---------- GREEN theme (default) ---------- */
+:root,
+[data-theme="green"] {
+    --wt-surface:       #1f3a32;  /* page background, header */
+    --wt-surface-deep:  #172c26;  /* alternate sections, footer, fades */
+    --wt-on-surface:    #f4efe4;  /* text on the page background */
+    --wt-gold-light:    #c9a55c;  /* gold headings/links on the background */
+    --wt-card:          #264a3f;  /* menu cards */
+    --wt-card-hover:    #2c5347;
+
+    --wt-logo-ink:      #f4efe4;  /* knife, fork, name */
+    --wt-logo-gold:     #c9a55c;  /* ring, compass, "THE" */
+    --wt-logo-shade:    #a8863f;  /* shaded half of the compass points */
+    --wt-logo-tagline:  #d9d2c3;
+}
+
+/* ---------- CREAM theme ---------- */
+[data-theme="cream"] {
+    --wt-surface:       #f4efe4;
+    --wt-surface-deep:  #ebe3d2;
+    --wt-on-surface:    #1f3a32;
+    --wt-gold-light:    #8a6a2a;  /* darker gold so it stays readable on cream */
+    --wt-card:          #fffdf8;
+    --wt-card-hover:    #ffffff;
+
+    --wt-logo-ink:      #1f3a32;
+    --wt-logo-gold:     #b08a3e;
+    --wt-logo-shade:    #8f6f2c;
+    --wt-logo-tagline:  #3d5a50;
+}
+
+/* Areas that are always dark (photo overlays, the payment header):
+   force the light-on-dark logo whatever the theme. */
+.wt-on-dark {
+    --wt-logo-ink:     #f4efe4;
+    --wt-logo-gold:    #c9a55c;
+    --wt-logo-shade:   #a8863f;
+    --wt-logo-tagline: #d9d2c3;
+}
+
+/* ---------- Typography ---------- */
+h1, h2,
+.hero-title,
+.section-title {
+    font-family: var(--wt-font-display) !important;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+
+/* ---------- Logo lockup ---------- */
+.wt-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    line-height: 1;
+}
+
+.wt-brand .wt-brand__mark {
+    flex: none;
+    width: 60px;
+    height: 60px;
+    display: block;
+}
+
+.wt-brand .wt-brand__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+}
+
+.wt-brand .wt-brand__the {
+    font-family: var(--wt-font-body) !important;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.35em;
+    color: var(--wt-logo-gold);
+    text-transform: uppercase;
+    margin-bottom: 3px;
+}
+
+.wt-brand .wt-brand__name {
+    font-family: var(--wt-font-display) !important;
+    font-size: 36px;
+    font-weight: 600;
+    color: var(--wt-logo-ink);
+    white-space: nowrap;
+}
+
+.wt-brand .wt-brand__tag {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    font-family: var(--wt-font-body) !important;
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--wt-logo-tagline);
+    white-space: nowrap;
+}
+
+.wt-brand .wt-brand__tag::before,
+.wt-brand .wt-brand__tag::after {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--wt-logo-gold);
+}
+
+/* Stacked version: emblem on top, everything centered */
+.wt-brand--stacked {
+    flex-direction: column;
+    gap: 12px;
+}
+
+.wt-brand--stacked .wt-brand__text {
+    align-items: center;
+}
+
+.wt-brand--stacked .wt-brand__mark {
+    width: 56px;
+    height: 56px;
+}
+
+.wt-brand--stacked .wt-brand__the {
+    font-size: 10px;
+    margin-bottom: 4px;
+}
+
+.wt-brand--stacked .wt-brand__name {
+    font-size: 26px;
+}
+
+/* Large stacked version (login / error pages) */
+.wt-brand--hero .wt-brand__mark {
+    width: 150px;
+    height: 150px;
+}
+
+.wt-brand--hero .wt-brand__the {
+    font-size: 15px;
+}
+
+.wt-brand--hero .wt-brand__name {
+    font-size: clamp(40px, 7vw, 64px);
+}
+
+.wt-brand--hero .wt-brand__tag {
+    font-size: 12px;
+}
+
+/* Small inline version (payment modal header) */
+.wt-brand--mini .wt-brand__mark {
+    width: 34px;
+    height: 34px;
+}
+
+.wt-brand--mini .wt-brand__name {
+    font-size: 20px;
+}
+
+.wt-brand--mini .wt-brand__the {
+    font-size: 8px;
+}
+
+@media (max-width: 1024px) {
+    .wt-brand .wt-brand__mark { width: 48px; height: 48px; }
+    .wt-brand .wt-brand__name { font-size: 28px; }
+    .wt-brand .wt-brand__the { font-size: 11px; }
+    .wt-brand--stacked .wt-brand__name { font-size: 24px; }
+}
+
+@media (max-width: 600px) {
+    .wt-brand .wt-brand__mark { width: 42px; height: 42px; }
+    .wt-brand .wt-brand__name { font-size: 24px; }
+    .wt-brand--stacked .wt-brand__name { font-size: 26px; }
+    .wt-brand .wt-brand__tag { font-size: 9px; letter-spacing: 0.2em; }
+
+    /* Big logo (login / error pages) stays big on phones */
+    .wt-brand.wt-brand--hero .wt-brand__mark { width: 104px; height: 104px; }
+    .wt-brand.wt-brand--hero .wt-brand__name { font-size: 38px; }
+    .wt-brand.wt-brand--hero .wt-brand__the { font-size: 12px; }
+}
+
+/* ---------- Where the logo sits ---------- */
+.wt-brand-link {
+    display: inline-flex;
+    text-decoration: none;
+}
+
+.payment-header-logo {
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+}
+
+/* Headings sitting on the page background need no photo shadow */
+.mission-vision h2,
+.products h2,
+.products p,
+.section-title {
+    text-shadow: none !important;
+}
+
+/* Darken photos behind white text so it stays readable */
+.hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to right, rgba(15, 28, 24, 0.78) 0%, rgba(15, 28, 24, 0.45) 45%, rgba(15, 28, 24, 0.1) 100%);
+    pointer-events: none;
+}
+
+.a,
+.b {
+    position: relative;
+}
+
+.a > *,
+.b > * {
+    position: relative;
+    z-index: 4;
+}
+
+.a::before,
+.b::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 28, 24, 0.45);
+}
+
+.feature-content::before {
+    content: "";
+    position: absolute;
+    inset: -40px -10%;
+    background: radial-gradient(ellipse at center, rgba(15, 28, 24, 0.6), rgba(15, 28, 24, 0) 70%);
+    z-index: -1;
+}
+
+.feature-dark {
+    background-image:
+        linear-gradient(rgba(15, 28, 24, 0.5), rgba(15, 28, 24, 0.5)),
+        url("../images/resto/dining-room.jpg") !important;
+}
+
+/* ---------- Site footer (home + menu pages) ---------- */
+.site-footer {
+    background: var(--wt-surface-deep);
+    color: var(--wt-on-surface);
+    border-top: 1px solid rgba(176, 138, 62, 0.3);
+}
+
+.sf-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr));
+    gap: 40px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 64px 6% 48px;
+}
+
+.sf-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+}
+
+.sf-brand .wt-brand--stacked {
+    align-items: flex-start;
+}
+
+.sf-brand .wt-brand--stacked .wt-brand__text {
+    align-items: flex-start;
+}
+
+.sf-brand p {
+    max-width: 260px;
+    font-size: 14px;
+    line-height: 1.6;
+    opacity: 0.75;
+}
+
+.sf-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.site-footer h4 {
+    margin-bottom: 6px;
+    font-family: var(--wt-font-body);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--wt-gold-light);
+}
+
+.site-footer p {
+    margin: 0;
+    font-size: 15px;
+}
+
+.site-footer a,
+.sf-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--wt-on-surface);
+    font-family: inherit;
+    font-size: 15px;
+    text-decoration: none;
+    cursor: pointer;
+    opacity: 0.85;
+    transition: opacity 0.2s, color 0.2s;
+}
+
+.site-footer a:hover,
+.sf-link:hover {
+    opacity: 1;
+    color: var(--wt-gold-light);
+}
+
+.site-footer a i {
+    color: var(--wt-gold-light);
+}
+
+.sf-bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 20px;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 18px 6% 22px;
+    border-top: 1px solid rgba(176, 138, 62, 0.2);
+}
+
+.sf-bottom p,
+.site-footer .sf-staff {
+    font-size: 13px;
+    opacity: 0.65;
+}
+
+@media (max-width: 900px) {
+    .sf-inner {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .sf-brand {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .sf-inner {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 30px;
+        padding: 48px 8% 32px;
+        text-align: center;
+    }
+    .sf-brand,
+    .sf-col,
+    .sf-brand .wt-brand--stacked,
+    .sf-brand .wt-brand--stacked .wt-brand__text {
+        align-items: center;
+    }
+    .sf-brand p {
+        max-width: none;
+    }
+    .sf-bottom {
+        justify-content: center;
+        text-align: center;
+    }
+}

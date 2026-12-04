@@ -19,70 +19,105 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     window.dashboardApi = api;
 
-    function button(className, label, onClick) {
+    function button(className, icon, label, onClick) {
         const b = document.createElement("button");
         b.type = "button";
         b.className = className;
-        b.textContent = label;
+        const i = document.createElement("i");
+        i.className = icon;
+        i.setAttribute("aria-hidden", "true");
+        b.append(i, " " + label);
         b.addEventListener("click", onClick);
         return b;
     }
 
-    function cell(text) {
+    function cell(label, content) {
         const td = document.createElement("td");
-        td.textContent = text;
+        td.dataset.label = label;
+        if (content instanceof Node) td.appendChild(content);
+        else td.textContent = content;
         return td;
     }
 
+    function who(emp) {
+        const wrap = document.createElement("div");
+        wrap.className = "emp-who";
+        const avatar = document.createElement("span");
+        avatar.className = "sb-avatar emp-avatar";
+        avatar.textContent = (emp.name || emp.username).charAt(0).toUpperCase();
+        const text = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = emp.name;
+        const user = document.createElement("small");
+        user.textContent = "@" + emp.username;
+        text.append(name, user);
+        wrap.append(avatar, text);
+        return wrap;
+    }
+
     function statusBadge(active) {
-        const td = document.createElement("td");
         const span = document.createElement("span");
-        span.className = "status-pill " + (active ? "status-on" : "status-off");
+        span.className = "rl-badge " + (active ? "rl-badge--completed" : "rl-badge--cancelled");
         span.textContent = active ? "Active" : "Deactivated";
-        td.appendChild(span);
-        return td;
+        return span;
+    }
+
+    function setCount(list) {
+        const active = list.filter((e) => e.active).length;
+        $("count-employees").textContent = list.length
+            ? `${list.length} employee${list.length === 1 ? "" : "s"} · ${active} active`
+            : "No employees yet";
+    }
+
+    function message(text) {
+        const tr = document.createElement("tr");
+        const td = document.createElement("td");
+        td.colSpan = 4;
+        td.className = "rl-empty";
+        td.textContent = text;
+        tr.appendChild(td);
+        tbody.replaceChildren(tr);
     }
 
     async function loadEmployees() {
         const { ok, data } = await api("GET", "/api/employees");
+        if (!ok) return message("Could not load employees.");
+        setCount(data);
+        if (!data.length) return message("No employees yet. Add one above.");
         tbody.replaceChildren();
-        if (!ok) return;
-        if (!data.length) {
-            const tr = document.createElement("tr");
-            const td = cell("No employees yet.");
-            td.colSpan = 5;
-            tr.appendChild(td);
-            tbody.appendChild(tr);
-            return;
-        }
         data.forEach((emp) => {
             const tr = document.createElement("tr");
             if (!emp.active) tr.classList.add("row-inactive");
-            tr.append(cell(emp.username), cell(emp.name), cell(emp.email || "—"), statusBadge(emp.active));
+            tr.append(cell("Employee", who(emp)), cell("Email", emp.email || "—"), cell("Status", statusBadge(emp.active)));
 
             const actions = document.createElement("td");
-            actions.className = "action-cell";
+            actions.className = "emp-actions";
+            actions.dataset.label = "Actions";
             actions.append(
-                button(emp.active ? "btn-delete" : "btn-activate", emp.active ? "Deactivate" : "Activate", () => {
+                button("emp-btn", "fa-regular fa-envelope", "Email", () => {
+                    target = emp;
+                    $("email-modal-text").textContent = `Employee: ${emp.name} (@${emp.username})`;
+                    $("employeeEmailForm").email.value = emp.email || "";
+                    open("emailModal");
+                }),
+                button("emp-btn", "fa-solid fa-key", "Password", () => {
+                    target = emp;
+                    $("password-modal-text").textContent = `Employee: ${emp.name} (@${emp.username})`;
+                    $("employeePasswordForm").reset();
+                    open("passwordModal");
+                }),
+                button(emp.active ? "emp-btn emp-btn--danger" : "emp-btn emp-btn--primary",
+                    emp.active ? "fa-solid fa-user-slash" : "fa-solid fa-user-check",
+                    emp.active ? "Deactivate" : "Activate", () => {
                     target = emp;
                     $("status-modal-title").textContent = emp.active ? "Deactivate Employee" : "Activate Employee";
                     $("status-modal-text").textContent = emp.active
                         ? `"${emp.username}" will be logged out and won't be able to log in until you activate the account again.`
                         : `"${emp.username}" will be able to log in again.`;
-                    $("status-modal-confirm").className = emp.active ? "btn btn-danger" : "btn btn-primary";
+                    const confirm = $("status-modal-confirm");
+                    confirm.className = emp.active ? "btn btn-danger" : "btn btn-primary";
+                    confirm.textContent = emp.active ? "Deactivate" : "Activate";
                     open("statusModal");
-                }),
-                button("btn-password", "Change Email", () => {
-                    target = emp;
-                    $("email-modal-text").textContent = `Employee: ${emp.username}`;
-                    $("employeeEmailForm").email.value = emp.email || "";
-                    open("emailModal");
-                }),
-                button("btn-password", "Change Password", () => {
-                    target = emp;
-                    $("password-modal-text").textContent = `Employee: ${emp.username}`;
-                    $("employeePasswordForm").reset();
-                    open("passwordModal");
                 })
             );
             tr.appendChild(actions);

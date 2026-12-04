@@ -1,6 +1,7 @@
+{% from "_brand.html" import logo %}
 <header class="header">
     <div class="logo">
-        <a href="{{ url_for('pages.home') }}"><img src="{{ url_for('static', filename='images/logo-trim.png') }}" alt="Cafe Logo"></a>
+        <a href="{{ url_for('pages.home') }}" class="wt-brand-link">{{ logo() }}</a>
     </div>
 
     <nav class="nav">

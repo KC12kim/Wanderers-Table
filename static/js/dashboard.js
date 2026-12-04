@@ -38,12 +38,22 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* ---------------- logout ---------------- */
-    $("logoutBtn").addEventListener("click", async () => {
+    $("logoutBtn").addEventListener("click", () => {
+        openModal("logoutModal");
+        $("logout-modal-dismiss").focus();
+    });
+    $("logout-modal-confirm").addEventListener("click", async () => {
+        const btn = $("logout-modal-confirm");
+        btn.disabled = true;
+        btn.textContent = "Logging out…";
         try {
             await fetch("/api/auth/logout", { method: "POST" });
         } finally {
             window.location.href = "/login";
         }
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && $("logoutModal").style.display === "block") closeModal("logoutModal");
     });
 
     /* ---------------- formatting ---------------- */
@@ -86,10 +96,37 @@ document.addEventListener("DOMContentLoaded", () => {
         const tbody = $(`reservation-table-body-${type}`);
         const tr = document.createElement("tr");
         const td = document.createElement("td");
-        td.colSpan = 3;
+        td.colSpan = tbody.closest("table").querySelectorAll("thead th").length || 1;
+        td.className = "rl-empty";
         td.textContent = text;
         tr.appendChild(td);
         tbody.replaceChildren(tr);
+        setCount(type, 0);
+        const note = $(`nomatch-${type}`);
+        if (note) note.hidden = true;
+    }
+
+    function setCount(type, n, reservations = []) {
+        const el = $(`count-${type}`);
+        if (!el) return;
+        const what = type === "list" ? "active" : "past";
+        let text = `${n} ${what} reservation${n === 1 ? "" : "s"}`;
+        if (type === "history") {
+            const done = reservations.filter((r) => r.state === "COMPLETED").length;
+            const cancelled = reservations.filter((r) => r.state === "CANCELLED").length;
+            if (n) text += ` · ${done} completed · ${cancelled} cancelled`;
+            $("filter-n-all").textContent = n;
+            $("filter-n-completed").textContent = done;
+            $("filter-n-cancelled").textContent = cancelled;
+        }
+        el.textContent = text;
+    }
+
+    function badge(text, kind) {
+        const span = document.createElement("span");
+        span.className = `rl-badge rl-badge--${kind}`;
+        span.textContent = text;
+        return span;
     }
 
     function populateTable(reservations, type) {
@@ -97,12 +134,24 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!reservations.length) return setTableMessage(type, "No reservations found");
         tbody.replaceChildren();
 
+        setCount(type, reservations.length, reservations);
+
         reservations.forEach((r) => {
             const tr = document.createElement("tr");
-            const third = type === "list" ? toAMPM(r.start_time) : r.state;
-            [r.name, niceDate(r.date), third].forEach((text) => {
+            tr.dataset.state = (r.state || "").toLowerCase();
+            const isEvent = r.reservation_type === "event";
+            const typeBadge = badge(isEvent ? "Event" : "Regular", isEvent ? "event" : "regular");
+            const time = `${toAMPM(r.start_time)} – ${toAMPM(r.end_time)}`;
+            const cells = type === "list"
+                ? [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Guests", r.number_of_guests], ["Type", typeBadge]]
+                : [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Type", typeBadge],
+                   ["Status", badge(r.state.charAt(0) + r.state.slice(1).toLowerCase(), r.state.toLowerCase())]];
+            cells.forEach(([label, value], i) => {
                 const td = document.createElement("td");
-                td.textContent = text;
+                td.dataset.label = label;
+                if (i === 0) td.className = "rl-name";
+                if (value instanceof Node) td.appendChild(value);
+                else td.textContent = value;
                 tr.appendChild(td);
             });
             tr.addEventListener("click", () => {
@@ -112,13 +161,15 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             tbody.appendChild(tr);
         });
+        applyFilters(type);
     }
 
     function showDetails(r, type) {
         const set = (key, value) => ($(`detail-${key}-${type}`).textContent = value);
         set("id", r.reservation_token);
         set("name", r.name);
-        set("contact", `${r.contact_number} / ${r.email}`);
+        set("phone", r.contact_number || "---");
+        set("email", r.email || "---");
         set("type", r.reservation_type === "event" ? "Event" : "Regular");
         set("date", niceDate(r.date));
         set("guests", r.number_of_guests);
@@ -133,9 +184,16 @@ document.addEventListener("DOMContentLoaded", () => {
             selectedToken = r.reservation_token;
             $("reservation-details-section").style.display = "block";
         } else {
-            const badge = $("detail-state-history");
-            badge.textContent = r.state;
-            badge.className = "state-badge " + (r.state === "COMPLETED" ? "state-completed" : r.state === "CANCELLED" ? "state-cancelled" : "state-active");
+            const done = r.state === "COMPLETED";
+            const cancelled = r.state === "CANCELLED";
+            const kind = done ? "completed" : cancelled ? "cancelled" : "active";
+            $("detail-status-history").className = `rh-status rh-status--${kind}`;
+            $("detail-stateicon-history").className = "rh-status-icon fa-solid " +
+                (done ? "fa-circle-check" : cancelled ? "fa-circle-xmark" : "fa-clock");
+            set("state", r.state.charAt(0) + r.state.slice(1).toLowerCase());
+            set("statenote", done ? "The guests were served. Nothing left to do."
+                : cancelled ? "This reservation was cancelled. Nothing left to do."
+                : "This reservation is still open.");
             $("reservation-historydetails-section").style.display = "block";
         }
     }
@@ -150,11 +208,16 @@ document.addEventListener("DOMContentLoaded", () => {
             title.textContent = "No Reservation Selected";
             text.textContent = "Please select a reservation first.";
             confirmBtn.style.display = "none";
+            $("action-modal-dismiss").textContent = "OK";
         } else {
             pendingState = state;
-            title.textContent = state === "CANCELLED" ? "Cancel Reservation" : "Complete Reservation";
-            text.textContent = state === "CANCELLED" ? "Are you sure you want to cancel this reservation?" : "Mark this reservation as complete?";
-            confirmBtn.style.display = "inline-block";
+            const cancelling = state === "CANCELLED";
+            title.textContent = cancelling ? "Cancel Reservation" : "Complete Reservation";
+            text.textContent = cancelling ? "Are you sure you want to cancel this reservation? This can't be undone." : "Mark this reservation as complete?";
+            confirmBtn.textContent = cancelling ? "Yes, Cancel It" : "Mark Complete";
+            confirmBtn.className = cancelling ? "btn btn-danger" : "btn btn-primary";
+            $("action-modal-dismiss").textContent = cancelling ? "Keep Reservation" : "Not Yet";
+            confirmBtn.style.display = "";
         }
         openModal("actionModal");
     }
@@ -185,20 +248,45 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => closeModal("actionModal"), 1200);
     });
 
-    /* ---------------- search (name + date + time/state, all words must match) ---------------- */
-    function setupSearchFilter(inputId, tbodyId) {
-        const input = $(inputId);
-        const tbody = $(tbodyId);
-        input.addEventListener("input", () => {
-            const keywords = input.value.toLowerCase().trim().split(/\s+/);
-            Array.from(tbody.rows).forEach((row) => {
-                const text = row.textContent.toLowerCase();
-                row.style.display = keywords.every((k) => text.includes(k)) ? "" : "none";
-            });
+    /* ---------------- search + status filter (all words must match) ---------------- */
+    const statusFilter = { list: "all", history: "all" };
+
+    function applyFilters(type) {
+        const input = $(`search-input-${type}`);
+        const tbody = $(`reservation-table-body-${type}`);
+        const keywords = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+        const status = statusFilter[type];
+        let shown = 0;
+        let dataRows = 0;
+        Array.from(tbody.rows).forEach((row) => {
+            if (!row.dataset.state && row.querySelector(".rl-empty")) return;
+            dataRows += 1;
+            const text = row.textContent.toLowerCase();
+            const match = keywords.every((k) => text.includes(k)) && (status === "all" || row.dataset.state === status);
+            row.style.display = match ? "" : "none";
+            if (match) shown += 1;
         });
+        const note = $(`nomatch-${type}`);
+        if (note) {
+            note.textContent = keywords.length ? "No reservations match your search." : `No ${status} reservations yet.`;
+            note.hidden = !(dataRows && !shown);
+        }
     }
-    setupSearchFilter("search-input-list", "reservation-table-body-list");
-    setupSearchFilter("search-input-history", "reservation-table-body-history");
+
+    ["list", "history"].forEach((type) =>
+        $(`search-input-${type}`).addEventListener("input", () => applyFilters(type))
+    );
+
+    document.querySelectorAll(".rh-filter").forEach((btn) =>
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".rh-filter").forEach((b) => {
+                b.classList.toggle("is-active", b === btn);
+                b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+            });
+            statusFilter.history = btn.dataset.filter;
+            applyFilters("history");
+        })
+    );
 
     loadAll();
 });

@@ -52,15 +52,30 @@
     let savedReservation = null; // reservation returned by POST /api/reservations
 
     /* ---------------- modal helpers ---------------- */
+    const bookingModals = () => document.querySelectorAll(".bk-modal");
+    function lockPage(on) {
+        document.documentElement.classList.toggle("bk-locked", on);
+    }
     function closeAllModals() {
-        document.querySelectorAll(".modal").forEach((m) => (m.style.display = "none"));
+        bookingModals().forEach((m) => (m.style.display = "none"));
+        lockPage(false);
     }
     function showModal(id) {
         closeAllModals();
-        $(id).style.display = "flex";
+        const modal = $(id);
+        modal.style.display = "flex";
+        lockPage(true);
+        const body = modal.querySelector(".bk-body");
+        if (body) body.scrollTop = 0;
+        const box = modal.querySelector(".bk-dialog");
+        if (box) {
+            box.tabIndex = -1;
+            box.focus({ preventScroll: true });
+        }
     }
     function closeModal(id) {
         $(id).style.display = "none";
+        if (![...bookingModals()].some((m) => m.style.display === "flex")) lockPage(false);
     }
     function showError(message, returnToForm = true) {
         $("errorMessage").textContent = message;
@@ -72,12 +87,25 @@
         el.addEventListener("click", () => closeModal(el.dataset.close))
     );
     document.querySelectorAll(".bookTableBtn").forEach((btn) =>
-        btn.addEventListener("click", () => showModal("reservationFormModal"))
+        btn.addEventListener("click", () => {
+            showModal("reservationFormModal");
+            nameInput.focus({ preventScroll: true });
+        })
     );
+
+    // Esc closes the open dialog (not while a payment is processing).
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        const open = [...bookingModals()].find((m) => m.style.display === "flex");
+        if (!open || open.id === "reservationModal") return;
+        if (open.id === "errorModal") return $("errorOkBtn").click();
+        if (open.id === "paymentConfirmedModal") return showSuccess();
+        closeModal(open.id);
+    });
 
     /* ---------------- formatting ---------------- */
     function peso(n) {
-        return "Php " + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return "PHP " + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
     function toAMPM(hhmm) {
         if (!hhmm) return "---";
@@ -139,11 +167,15 @@
     function setType(type) {
         typeInput.value = type;
         const isEvent = type === "event";
-        slider.style.left = isEvent ? "50%" : "0%";
+        slider.classList.toggle("is-right", isEvent);
         eventBtn.classList.toggle("active", isEvent);
         regularBtn.classList.toggle("active", !isEvent);
-        eventOptions.style.display = isEvent ? "block" : "none";
-        document.querySelectorAll(".equip-option").forEach((o) => (o.style.display = isEvent ? "flex" : "none"));
+        eventBtn.setAttribute("aria-pressed", String(isEvent));
+        regularBtn.setAttribute("aria-pressed", String(!isEvent));
+        eventOptions.hidden = !isEvent;
+        $("typeHint").textContent = isEvent
+            ? `PHP ${RATES.eventHourly.toLocaleString()} per hour for the whole group, billed by the full hour. Projector and speaker can be added.`
+            : `Under 2 hours: PHP ${RATES.regularFlat} per guest. 2 hours or more: PHP ${RATES.regularHourly} per guest per hour.`;
         if (!isEvent) {
             projector.checked = false;
             mic.checked = false;
@@ -180,7 +212,7 @@
             const offset = (h * 60 + m - OPEN_MINUTE + 1440) % 1440;
             const hours = parseFloat(hoursInput.value);
             if (offset >= CLOSE_OFFSET) {
-                fail("start_time", "Cafe opens at 1 PM and closes at 1 AM.");
+                fail("start_time", "We open at 1 PM and close at 1 AM.");
             } else if (!(hours >= 0.5)) {
                 fail("hours", "Please enter duration in hours.");
             } else if (offset + bookedHours(typeInput.value, hours) * 60 > CLOSE_OFFSET) {
@@ -247,7 +279,15 @@
     /* Step 1: submit form -> quote */
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
-        if (!validateForm()) return;
+        if (!validateForm()) {
+            const bad = form.querySelector(".bk-field:has(.error:not(:empty)) input")
+                || ($("endTimeError").textContent ? hoursInput : null);
+            if (bad) {
+                bad.focus({ preventScroll: true });
+                bad.scrollIntoView({ block: "center", behavior: "smooth" });
+            }
+            return;
+        }
 
         const payload = buildPayload();
         try {
@@ -257,7 +297,9 @@
             currentPayload = payload;
             currentQuote = data;
 
+            $("sumType").textContent = payload.reservation_type === "event" ? "Event reservation" : "Regular reservation";
             $("sumName").textContent = payload.name;
+            $("sumEmail").textContent = payload.email;
             $("sumContact").textContent = payload.contact_number;
             $("sumDate").textContent = niceDate(payload.date);
             $("sumGuests").textContent = payload.number_of_guests;
@@ -288,20 +330,44 @@
         currentQuote.breakdown.forEach((item) => {
             const row = document.createElement("div");
             row.className = "pay-row";
-            const label = document.createElement("span");
+            const text = document.createElement("span");
+            const label = document.createElement("strong");
             label.textContent = item.label;
+            const detail = document.createElement("small");
+            detail.textContent = item.detail.replace(/Php /g, "PHP ");
+            text.append(label, detail);
             const value = document.createElement("span");
-            value.textContent = `${item.detail} = ${peso(item.amount)}`;
-            row.append(label, value);
+            value.className = "pay-amount";
+            value.textContent = peso(item.amount);
+            row.append(text, value);
             list.appendChild(row);
         });
         $("pd_total").textContent = peso(currentQuote.estimated_price);
+        $("pd_qr_amount").textContent = peso(currentQuote.estimated_price);
+        $("referenceError").textContent = "";
         showModal("paymentDetailsModal");
     });
 
-    /* Step 3: "pay" and save the reservation */
+    /* GCash QR: show a placeholder until static/images/gcash-qr.png exists */
+    function showQrPlaceholder() {
+        $("gcashQrImg").hidden = true;
+        $("gcashQrMissing").hidden = false;
+    }
+    $("gcashQrImg").addEventListener("error", showQrPlaceholder);
+    if ($("gcashQrImg").complete && $("gcashQrImg").naturalWidth === 0) showQrPlaceholder();
+
+    const referenceInput = $("payment_reference");
+    const cleanReference = () => referenceInput.value.replace(/\s+/g, "");
+    referenceInput.addEventListener("input", () => ($("referenceError").textContent = ""));
+
+    /* Step 3: customer paid by QR -> save the reservation with the GCash reference number */
     $("payContinueBtn").addEventListener("click", async () => {
         if (!currentPayload) return showModal("reservationFormModal");
+        if (!/^\d{13}$/.test(cleanReference())) {
+            $("referenceError").textContent = "Enter the 13-digit reference number from your GCash receipt.";
+            referenceInput.focus();
+            return;
+        }
 
         $("proc_name").textContent = currentPayload.name;
         $("proc_guests").textContent = currentPayload.number_of_guests;
@@ -312,23 +378,31 @@
         const started = Date.now();
         let result;
         try {
-            result = await postJSON("/api/reservations", currentPayload);
+            result = await postJSON("/api/reservations", { ...currentPayload, payment_reference: cleanReference() });
         } catch (err) {
             console.error(err);
             result = { status: 0, data: { message: "Network error. Please try again." } };
         }
         await new Promise((r) => setTimeout(r, Math.max(0, MIN_DISPLAY_MS - (Date.now() - started))));
 
+        if (result.status === 400 && result.data.errors && result.data.errors.payment_reference) {
+            showModal("paymentDetailsModal");
+            $("referenceError").textContent = result.data.errors.payment_reference;
+            return;
+        }
         if (result.status !== 201) return handleApiError(result.status, result.data);
+        showPaymentConfirmed(result.data.reservation);
+    });
 
-        savedReservation = result.data.reservation;
+    function showPaymentConfirmed(reservation) {
+        savedReservation = reservation;
         $("pc_amount").textContent = peso(savedReservation.estimated_price);
         $("pc_date").textContent = new Date(savedReservation.created_at).toLocaleString(undefined, {
             weekday: "long", year: "numeric", month: "long", day: "numeric", hour: "2-digit", minute: "2-digit",
         });
         $("pc_trans_id").textContent = savedReservation.payment_id;
         showModal("paymentConfirmedModal");
-    });
+    }
 
     /* Step 4: show the saved booking (data comes back from the database) */
     function showSuccess() {
@@ -341,15 +415,28 @@
         $("rs_start").textContent = toAMPM(r.start_time);
         $("rs_end").textContent = toAMPM(r.end_time);
         $("rs_equip").textContent = equipmentText(r);
-        $("rs_state").textContent = r.state;
+        $("rs_state").textContent = r.state.charAt(0) + r.state.slice(1).toLowerCase();
+        $("rs_state").className = "bk-state bk-state--" + r.state.toLowerCase();
         showModal("reservationSuccessModal");
 
         form.reset();
+        referenceInput.value = "";
         setType("regular");
         clearErrors();
         currentQuote = currentPayload = null;
     }
     $("paymentConfirmedDone").addEventListener("click", showSuccess);
+
+    $("rsCopyBtn").addEventListener("click", async () => {
+        const label = $("rsCopyBtn").querySelector("span");
+        try {
+            await navigator.clipboard.writeText($("rs_token").textContent);
+            label.textContent = "Copied";
+        } catch (_) {
+            label.textContent = "Copy failed";
+        }
+        setTimeout(() => (label.textContent = "Copy"), 2000);
+    });
     $("paymentConfirmedClose").addEventListener("click", showSuccess);
 
     /* init */

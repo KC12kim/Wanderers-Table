@@ -1,4 +1,4 @@
-"""The Malvar Bat Cave Cafe - Flask application factory."""
+"""The Wanderer's Table - Flask application factory."""
 
 import os
 from datetime import timedelta
@@ -6,6 +6,8 @@ from datetime import timedelta
 from dotenv import load_dotenv
 from flask import Flask, jsonify, render_template, request
 from werkzeug.exceptions import HTTPException
+
+SITE_THEMES = ("green", "cream")
 
 
 def create_app(repo=None, config=None, mailer=None):
@@ -48,6 +50,17 @@ def create_app(repo=None, config=None, mailer=None):
         from werkzeug.middleware.proxy_fix import ProxyFix
 
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
+    # Site color theme: "green" or "cream" (see static/css/theme.css).
+    site_theme = (app.config.get("SITE_THEME") or os.environ.get("SITE_THEME") or "green").strip().lower()
+    if site_theme not in SITE_THEMES:
+        app.logger.warning("Unknown SITE_THEME %r; using 'green'.", site_theme)
+        site_theme = "green"
+    app.config["SITE_THEME"] = site_theme
+
+    @app.context_processor
+    def inject_theme():
+        return {"site_theme": app.config["SITE_THEME"]}
 
     from .api import api
     from .pages import pages
