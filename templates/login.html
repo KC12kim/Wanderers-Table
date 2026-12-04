@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
-    <title>Staff Login - The Wanderer’s Table</title>
+    <title>Admin Login - The Wanderer’s Table</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
 </head>
@@ -15,8 +15,8 @@
         <div class="overlay"></div>
         <div class="content-center">
             <a href="{{ url_for('pages.home') }}" class="wt-brand-link">{{ logo("stacked hero", tagline=True, dark=True) }}</a>
-            <p class="portal-label">Staff Portal</p>
-            <button type="button" class="login-btn" id="openModal"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Staff Log In</button>
+            <p class="portal-label">Admin Portal</p>
+            <button type="button" class="login-btn" id="openModal"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Admin Log In</button>
             <a href="{{ url_for('pages.home') }}" class="site-link"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to website</a>
         </div>
     </div>
@@ -53,7 +53,7 @@
                 <p class="auth-alert" id="errorMessage" role="alert" hidden></p>
                 <button type="submit" class="submit-btn">Log In</button>
             </form>
-            <p class="auth-foot">Staff only. Can’t get in? Ask your administrator.</p>
+            <p class="auth-foot">Admin only. Forgot your password? Use the link above.</p>
         </div>
     </div>
 
@@ -64,7 +64,7 @@
             <header class="auth-head">
                 <span class="auth-emblem auth-emblem--icon"><i class="fa-solid fa-key" aria-hidden="true"></i></span>
                 <h2 class="admin-title" id="forgotTitle">Forgot Password</h2>
-                <p class="modal-note">Enter the email on your staff account. We’ll send you a link to choose a new password.</p>
+                <p class="modal-note">Enter the email on your admin account. We’ll send you a link to choose a new password.</p>
             </header>
 
             <form id="forgotForm">

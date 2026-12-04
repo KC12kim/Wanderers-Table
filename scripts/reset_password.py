@@ -1,4 +1,4 @@
-"""Reset the password of an existing staff account (admin or employee).
+"""Reset the password of an existing admin account.
 
 Usage (from the project folder, with .env filled in):
     python scripts/reset_password.py <username>

@@ -131,6 +131,11 @@ def split_payment(total):
     return down / 100, (centavos - down) / 100
 
 
+def balance_after(total, amount_paid):
+    """What is still due at the restaurant after the admin recorded the GCash payment."""
+    return max(0, round(float(total) * 100) - round(float(amount_paid or 0) * 100)) / 100
+
+
 def _as_int(value):
     if isinstance(value, bool):
         return None

@@ -15,10 +15,9 @@ Browser ──HTTPS──▶ Render (Flask app) ──SQL over TLS──▶ Supa
 
 ## Features
 
-- **Customers:** browse the menu (loaded from the database), book a regular table or the whole restaurant for an event, see the live price, pay by scanning the restaurant's GCash QR code and entering the GCash reference number, and get a reservation ID.
+- **Customers:** browse the menu (loaded from the database), book a regular table or the whole restaurant for an event, see the live price, pay a 50% downpayment by scanning the restaurant's GCash QR code and entering the GCash reference number, download a receipt, and check their booking status any time under **My Booking** with their reservation ID.
 - **Business rules (checked on the server):** open 1:00 PM–1:00 AM, no past dates, at most 20 regular guests at a time, events need an empty slot, and prices are calculated on the server.
-- **Employees:** log in, view active reservations and history, search, and mark bookings Completed or Cancelled.
-- **Admins:** everything employees can do, plus add or delete employees and reset their passwords.
+- **Admin (the only staff account):** log in, view active reservations and history, search, confirm each GCash downpayment by entering the amount received (the balance updates), mark bookings Completed or Cancelled, and manage the menu.
 
 ## Pricing rules
 
@@ -52,18 +51,15 @@ All request and response bodies are JSON.
 | GET | `/api/menu` | anyone | 200 | |
 | POST | `/api/reservations/quote` | anyone | 200 (price, no save) | 400, 409 |
 | **POST** | **`/api/reservations`** | anyone | **201 Created** | **400**, 409 |
-| GET | `/api/reservations/<id>` | anyone with the ID | 200 | 404 |
-| **GET** | **`/api/reservations?view=active\|history&q=`** | staff | **200** | 400, 401 |
-| PATCH | `/api/reservations/<id>` `{"state": "COMPLETED"\|"CANCELLED"}` | staff | 200 | 400, 401, 404, 409 |
+| GET | `/api/reservations/<id>` | anyone with the ID (no email/phone unless admin) | 200 | 404 |
+| **GET** | **`/api/reservations?view=active\|history&q=`** | admin | **200** | 400, 401 |
+| POST | `/api/reservations/<id>/payment` `{"amount_received": 200}` | admin | 200 | 400, 401, 404, 409 |
+| PATCH | `/api/reservations/<id>` `{"state": "COMPLETED"\|"CANCELLED"}` | admin | 200 | 400, 401, 404, 409 |
 | POST | `/api/auth/login` | anyone | 200 | 400, 401 |
 | POST | `/api/auth/logout` | anyone | 200 | |
-| GET / PATCH | `/api/auth/me` | staff | 200 | 400, 401, 409 |
+| GET / PATCH | `/api/auth/me` | admin | 200 | 400, 401, 409 |
 | POST | `/api/auth/forgot-password` `{"email"}` | anyone | 200 (same reply whether or not the email exists) | 400 |
 | POST | `/api/auth/reset-password` `{"token", "password"}` | anyone with an emailed link | 200 | 400 |
-| GET / POST | `/api/employees` | admin | 200 / 201 | 400, 401, 403, 409 |
-| DELETE | `/api/employees/<username>` | admin | 204 | 401, 403, 404 |
-| PUT | `/api/employees/<username>/email` | admin | 200 | 400, 401, 403, 404, 409 |
-| PUT | `/api/employees/<username>/password` | admin | 200 | 400, 401, 403, 404 |
 
 Example `POST /api/reservations` body:
 
@@ -110,11 +106,10 @@ Edit `.env`:
 - `DATABASE_URL`: the Session pooler string, with your password filled in. If the password has special characters such as `@`, `#` or `/`, URL-encode them, or reset the password to letters and numbers only.
 - `SECRET_KEY`: generate one with `python -c "import secrets; print(secrets.token_hex(32))"`.
 
-Create the staff accounts (you'll be asked for each password):
+Create the admin account (you'll be asked for the password):
 
 ```bash
 python scripts/create_user.py admin admin "Restaurant Admin"
-python scripts/create_user.py employee staff1 "First Employee"
 ```
 
 Start the app at <http://127.0.0.1:5001>:
@@ -123,7 +118,7 @@ Start the app at <http://127.0.0.1:5001>:
 python app.py
 ```
 
-Staff log in at `/login`, which is also linked from the icon in the footer.
+The admin logs in at `/login`, which is also linked from the icon in the footer.
 
 ## 3. Deploy to Render (PaaS)
 
@@ -153,7 +148,7 @@ pip install pytest
 python -m pytest -q
 ```
 
-**Postman (testing evidence):** import [`docs/postman_collection.json`](docs/postman_collection.json). Set the collection variables `baseUrl` (your `.onrender.com` URL), `staffUsername` and `staffPassword`, then click **Run collection**. The 14 requests cover 200, 201, 400, 401, 404 and 409 responses. Screenshot the results.
+**Postman (testing evidence):** import [`docs/postman_collection.json`](docs/postman_collection.json). Set the collection variables `baseUrl` (your `.onrender.com` URL), `adminUsername` and `adminPassword`, then click **Run collection**. The 15 requests cover 200, 201, 400, 401, 404 and 409 responses. Screenshot the results.
 
 ## Project structure
 
@@ -169,7 +164,7 @@ cafe/
 templates/              Jinja HTML pages (shared header, footer, booking modals)
 static/css, js, images  front-end assets
 schema.sql              database tables and starter menu
-scripts/create_user.py  create admin/employee accounts
+scripts/create_user.py  create admin accounts
 tests/                  pytest suite
 docs/                   Postman collection
 render.yaml             Render blueprint
@@ -179,7 +174,7 @@ render.yaml             Render blueprint
 
 ## Forgot password (email)
 
-Staff accounts have an email address. On the login page, **Forgot password?** emails a link
+The admin account has an email address. On the login page, **Forgot password?** emails a link
 that lets the person choose a new password. Links work once and expire after 30 minutes.
 
 **Option A: Brevo (recommended, works on Render's free plan).** Create a free account at
@@ -208,9 +203,16 @@ If neither `BREVO_API_KEY` nor `SMTP_HOST` is set, no email is sent and the rese
 
 ## GCash payment (QR code)
 
-Customers pay by scanning the restaurant's GCash QR code in the payment step, then type the
-13-digit reference number from their GCash receipt. It is saved as the booking's
-payment ID, so staff can match it against the restaurant's GCash app.
+Customers pay a **50% downpayment** by scanning the restaurant's GCash QR code in the payment
+step, then type the 13-digit reference number from their GCash receipt. It is saved with the booking.
+
+The admin opens the booking on the dashboard (unchecked ones show **To check** in the Payment
+column), finds that reference number in the restaurant's GCash app, clicks **Confirm Payment** and
+enters the amount that actually arrived. The balance due at the restaurant is worked out from that
+amount, and the customer's **My Booking** page changes from "Checking payment" to "Confirmed".
+
+After upgrading an existing database, run the **Update 5** section of `schema.sql` in the Supabase
+SQL Editor (it adds the payment columns and removes the old employee accounts).
 
 To add the QR code: in the GCash app, open **QR → Generate QR** (or download your
 GCash QR), save the image as **`static/images/gcash-qr.png`**, and redeploy.

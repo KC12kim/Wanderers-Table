@@ -1,4 +1,4 @@
-/* Staff login page: log in, forgot password. */
+/* Admin login page: log in, forgot password. */
 document.addEventListener("DOMContentLoaded", () => {
     const loginModal = document.getElementById("loginModal");
     const forgotModal = document.getElementById("forgotModal");

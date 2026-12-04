@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+from werkzeug.security import generate_password_hash
+
 from conftest import login
 
 from cafe.booking import now_manila
@@ -150,9 +152,9 @@ def test_list_requires_login(client):
     assert client.get("/api/reservations").status_code == 401
 
 
-def test_list_reservations_for_staff(client):
+def test_list_reservations_for_admin(client):
     client.post("/api/reservations", json=reservation())
-    login(client, "staff", "staffpass1")
+    login(client, "admin", "adminpass1")
     r = client.get("/api/reservations?view=active")
     assert r.status_code == 200 and len(r.json) == 1
     assert client.get("/api/reservations?view=history").json == []
@@ -167,7 +169,7 @@ def test_complete_and_cancel_flow(client):
     url = f"/api/reservations/{token}"
 
     assert client.patch(url, json={"state": "COMPLETED"}).status_code == 401
-    login(client, "staff", "staffpass1")
+    login(client, "admin", "adminpass1")
     assert client.patch(url, json={"state": "DONE"}).status_code == 400
     assert client.patch(url, json={"state": "COMPLETED"}).status_code == 200
     assert client.patch(url, json={"state": "CANCELLED"}).status_code == 409
@@ -177,7 +179,7 @@ def test_complete_and_cancel_flow(client):
 
 def test_cancelled_slot_can_be_rebooked(client):
     token = client.post("/api/reservations", json=reservation(reservation_type="event")).json["reservation"]["reservation_token"]
-    login(client, "staff", "staffpass1")
+    login(client, "admin", "adminpass1")
     client.patch(f"/api/reservations/{token}", json={"state": "CANCELLED"})
     assert client.post("/api/reservations", json=reservation()).status_code == 201
 
@@ -194,72 +196,32 @@ def test_login_logout(client):
     assert client.get("/api/auth/me").status_code == 401
 
 
-def test_dashboard_pages_are_protected_by_role(client):
+def test_admin_dashboard_requires_login(client):
     assert client.get("/admin").status_code == 302
-    login(client, "staff", "staffpass1")
-    assert client.get("/employee").status_code == 200
-    r = client.get("/admin")
-    assert r.status_code == 302 and r.headers["Location"].endswith("/employee")
+    login(client, "admin", "adminpass1")
+    assert client.get("/admin").status_code == 200
+    assert client.get("/employee").status_code == 404        # employee accounts are gone
+    assert client.get("/api/employees").status_code == 404
+
+
+def test_leftover_non_admin_account_cannot_log_in(client, repo):
+    repo.create_user("oldstaff", "Old Staff", generate_password_hash("oldpass123"), "employee")
+    assert login(client, "oldstaff", "oldpass123").status_code == 403
+    assert client.get("/api/auth/me").status_code == 401
 
 
 def test_update_own_account(client, repo):
-    login(client, "staff", "staffpass1")
-    assert client.patch("/api/auth/me", json={"field": "username", "value": "admin"}).status_code == 409
+    repo.create_user("other", "Other Admin", generate_password_hash("otherpass1"), "admin")
+    login(client, "admin", "adminpass1")
+    assert client.patch("/api/auth/me", json={"field": "username", "value": "other"}).status_code == 409
     assert client.patch("/api/auth/me", json={"field": "username", "value": "x"}).status_code == 400
     assert client.patch("/api/auth/me", json={"field": "password", "value": "short"}).status_code == 400
-    assert client.patch("/api/auth/me", json={"field": "password", "value": "staffpass1"}).status_code == 400
+    assert client.patch("/api/auth/me", json={"field": "password", "value": "adminpass1"}).status_code == 400
     assert client.patch("/api/auth/me", json={"field": "role", "value": "admin"}).status_code == 400
     assert client.patch("/api/auth/me", json={"field": "password", "value": "p&ss<word>1"}).status_code == 200
-    assert client.patch("/api/auth/me", json={"field": "username", "value": "staff2"}).status_code == 200
+    assert client.patch("/api/auth/me", json={"field": "username", "value": "admin2"}).status_code == 200
     client.post("/api/auth/logout")
-    assert login(client, "staff2", "p&ss<word>1").status_code == 200
-
-
-# ---------------- employees (admin only) ----------------
-
-def test_employee_management_requires_admin(client):
-    assert client.get("/api/employees").status_code == 401
-    login(client, "staff", "staffpass1")
-    assert client.get("/api/employees").status_code == 403
-    assert client.post("/api/employees", json={"username": "evil", "name": "Evil", "password": "evilpass1"}).status_code == 403
-
-
-def test_employee_crud(client):
-    login(client, "admin", "adminpass1")
-    new = {"username": "barista", "name": "Bea Barista", "email": "bea@example.com", "password": "coffee123"}
-    assert client.post("/api/employees", json={**new, "email": "nope"}).status_code == 400
-    assert client.post("/api/employees", json={**new, "email": "STAFF@example.com"}).status_code == 409
-    assert client.post("/api/employees", json=new).status_code == 201
-    assert client.post("/api/employees", json=new).status_code == 409
-    assert client.post("/api/employees", json={**new, "username": "b2", "password": "x"}).status_code == 400
-    assert {e["username"] for e in client.get("/api/employees").json} == {"staff", "barista"}
-
-    assert client.put("/api/employees/barista/password", json={"password": "newpass123"}).status_code == 200
-    assert client.put("/api/employees/ghost/password", json={"password": "newpass123"}).status_code == 404
-    assert client.delete("/api/employees/barista").status_code == 405   # no deleting, only deactivating
-
-
-def test_deactivate_and_reactivate_employee(client):
-    staff = client.application.test_client()
-    assert login(staff, "staff", "staffpass1").status_code == 200
-
-    login(client, "admin", "adminpass1")
-    assert client.patch("/api/employees/staff", json={"active": "no"}).status_code == 400
-    assert client.patch("/api/employees/ghost", json={"active": False}).status_code == 404
-    assert client.patch("/api/employees/admin", json={"active": False}).status_code == 404  # admins aren't employees
-    r = client.patch("/api/employees/staff", json={"active": False})
-    assert r.status_code == 200 and r.json["employee"]["active"] is False
-
-    # already-logged-in employee is kicked out, and can't log back in
-    assert staff.get("/api/reservations").status_code == 401
-    assert login(staff, "staff", "staffpass1").status_code == 403
-    assert login(staff, "staff", "wrongpass").status_code == 401   # wrong password still says 401
-
-    # account still exists and can be reactivated
-    listed = {e["username"]: e for e in client.get("/api/employees").json}
-    assert listed["staff"]["active"] is False
-    assert client.patch("/api/employees/staff", json={"active": True}).status_code == 200
-    assert login(staff, "staff", "staffpass1").status_code == 200
+    assert login(client, "admin2", "p&ss<word>1").status_code == 200
 
 
 # ---------------- menu management (admin only) ----------------
@@ -279,9 +241,7 @@ def menu_form(**overrides):
 
 def test_menu_management_requires_admin(client):
     assert client.post("/api/menu-items", data=menu_form()).status_code == 401
-    login(client, "staff", "staffpass1")
-    assert client.post("/api/menu-items", data=menu_form()).status_code == 403
-    assert client.get("/api/menu-items").status_code == 403
+    assert client.get("/api/menu-items").status_code == 401
 
 
 def test_add_menu_item_with_photo(client):
@@ -329,10 +289,6 @@ def test_missing_menu_image_is_404(client):
 
 def test_edit_menu_item_price(client):
     assert client.patch("/api/menu-items/1", json={"price": 150}).status_code == 401
-    login(client, "staff", "staffpass1")
-    assert client.patch("/api/menu-items/1", json={"price": 150}).status_code == 403
-    client.post("/api/auth/logout")
-
     login(client, "admin", "adminpass1")
     for bad in (-1, 100001, "abc", True, None, "nan"):
         assert client.patch("/api/menu-items/1", json={"price": bad}).status_code == 400, bad
@@ -361,10 +317,6 @@ def test_replace_menu_item_photo(client):
     photo = lambda data=PNG, name="new.png": {"image": (io.BytesIO(data), name)}
 
     assert client.put(url, data=photo()).status_code == 401
-    login(client, "staff", "staffpass1")
-    assert client.put(url, data=photo()).status_code == 403
-    client.post("/api/auth/logout")
-
     login(client, "admin", "adminpass1")
     assert client.put(url, data={}).status_code == 400
     assert client.put(url, data=photo(b"not an image", "x.png")).status_code == 400
@@ -417,10 +369,6 @@ def test_edit_menu_item_category_and_description(client):
 def test_menu_categories(client):
     assert client.get("/api/menu-categories").status_code == 401
     assert client.post("/api/menu-categories", json={"name": "Rice Meals"}).status_code == 401
-    login(client, "staff", "staffpass1")
-    assert client.post("/api/menu-categories", json={"name": "Rice Meals"}).status_code == 403
-    client.post("/api/auth/logout")
-
     login(client, "admin", "adminpass1")
     cats = client.get("/api/menu-categories").json
     assert [c["name"] for c in cats] == ["Coffee", "Pastries"]
@@ -454,25 +402,13 @@ def test_add_item_needs_existing_category(client):
 
 # ---------------- email + forgot password ----------------
 
-def test_change_employee_email(client):
-    login(client, "admin", "adminpass1")
-    assert client.put("/api/employees/staff/email", json={"email": "bad"}).status_code == 400
-    assert client.put("/api/employees/ghost/email", json={"email": "g@example.com"}).status_code == 404
-    assert client.put("/api/employees/admin/email", json={"email": "a@example.com"}).status_code == 404
-    client.patch("/api/auth/me", json={"field": "email", "value": "boss@example.com"})
-    assert client.put("/api/employees/staff/email", json={"email": "Boss@example.com"}).status_code == 409
-    r = client.put("/api/employees/staff/email", json={"email": "new.staff@example.com"})
-    assert r.status_code == 200 and r.json["employee"]["email"] == "new.staff@example.com"
-    listed = {e["username"]: e for e in client.get("/api/employees").json}
-    assert listed["staff"]["email"] == "new.staff@example.com"
-
-
-def test_update_own_email(client):
+def test_update_own_email(client, repo):
+    repo.create_user("other", "Other Admin", generate_password_hash("otherpass1"), "admin", "other@example.com")
     login(client, "admin", "adminpass1")
     assert client.patch("/api/auth/me", json={"field": "email", "value": "x"}).status_code == 400
-    assert client.patch("/api/auth/me", json={"field": "email", "value": "staff@example.com"}).status_code == 409
-    r = client.patch("/api/auth/me", json={"field": "email", "value": "admin@example.com"})
-    assert r.status_code == 200 and r.json["user"]["email"] == "admin@example.com"
+    assert client.patch("/api/auth/me", json={"field": "email", "value": "Other@example.com"}).status_code == 409
+    r = client.patch("/api/auth/me", json={"field": "email", "value": "boss@example.com"})
+    assert r.status_code == 200 and r.json["user"]["email"] == "boss@example.com"
 
 
 def _reset_token(mailer):
@@ -489,17 +425,17 @@ def test_forgot_password_full_flow(client, mailer):
     unknown = client.post("/api/auth/forgot-password", json={"email": "nobody@example.com"})
     assert unknown.status_code == 200 and mailer.sent == []
 
-    r = client.post("/api/auth/forgot-password", json={"email": "Staff@Example.com"})
+    r = client.post("/api/auth/forgot-password", json={"email": "Admin@Example.com"})
     assert r.status_code == 200 and r.json["message"] == unknown.json["message"]
-    assert len(mailer.sent) == 1 and mailer.sent[0][0] == "staff@example.com"
+    assert len(mailer.sent) == 1 and mailer.sent[0][0] == "admin@example.com"
     token = _reset_token(mailer)
 
     # asking again right away doesn't send another email
-    client.post("/api/auth/forgot-password", json={"email": "staff@example.com"})
+    client.post("/api/auth/forgot-password", json={"email": "admin@example.com"})
     assert len(mailer.sent) == 1
 
     page = client.get(f"/reset-password?token={token}")
-    assert page.status_code == 200 and b"staff" in page.data and b'id="resetForm"' in page.data
+    assert page.status_code == 200 and b"admin" in page.data and b'id="resetForm"' in page.data
     assert page.headers["Referrer-Policy"] == "no-referrer"
     assert b"invalid or has expired" in client.get("/reset-password?token=wrong").data
 
@@ -511,31 +447,27 @@ def test_forgot_password_full_flow(client, mailer):
     assert client.post("/api/auth/reset-password", json={"token": token, "password": "another123"}).status_code == 400
     assert b"invalid or has expired" in client.get(f"/reset-password?token={token}").data
 
-    assert login(client, "staff", "staffpass1").status_code == 401
-    assert login(client, "staff", "brandnew123").status_code == 200
+    assert login(client, "admin", "adminpass1").status_code == 401
+    assert login(client, "admin", "brandnew123").status_code == 200
 
 
 def test_reset_link_expires(client, repo, mailer):
     from datetime import datetime, timedelta, timezone
-    client.post("/api/auth/forgot-password", json={"email": "staff@example.com"})
+    client.post("/api/auth/forgot-password", json={"email": "admin@example.com"})
     token = _reset_token(mailer)
     repo.resets[-1]["expires_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
     assert client.post("/api/auth/reset-password", json={"token": token, "password": "brandnew123"}).status_code == 400
 
 
-def test_deactivated_employee_gets_no_reset_link(client, mailer):
-    login(client, "admin", "adminpass1")
-    client.patch("/api/employees/staff", json={"active": False})
-    client.post("/api/auth/forgot-password", json={"email": "staff@example.com"})
+def test_deactivated_account_gets_no_reset_link(client, repo, mailer):
+    repo.users[1]["active"] = False
+    client.post("/api/auth/forgot-password", json={"email": "admin@example.com"})
     assert mailer.sent == []
 
 
 
 def test_rename_menu_category(client):
     assert client.patch("/api/menu-categories/1", json={"name": "Hot Coffee"}).status_code == 401
-    login(client, "staff", "staffpass1")
-    assert client.patch("/api/menu-categories/1", json={"name": "Hot Coffee"}).status_code == 403
-    client.post("/api/auth/logout")
 
     login(client, "admin", "adminpass1")
     for bad in ("", "x", "c" * 41, 5, None):
@@ -569,9 +501,8 @@ def test_reorder_menu_categories(client):
     page = client.get("/menu").data.decode()
     assert page.index("Snacks") < page.index("Coffee") < page.index("Pastries")
 
-    staff = client.application.test_client()
-    login(staff, "staff", "staffpass1")
-    assert staff.put("/api/menu-categories/order", json={"ids": [1, 2, 3]}).status_code == 403
+    guest = client.application.test_client()
+    assert guest.put("/api/menu-categories/order", json={"ids": [1, 2, 3]}).status_code == 401
 
 
 # ---------------- 50% downpayment ----------------
@@ -589,3 +520,42 @@ def test_quote_and_booking_include_downpayment(client):
     res = client.post("/api/reservations", json=reservation()).json["reservation"]
     assert (res["downpayment"], res["balance"]) == (200, 200)
     assert client.get(f"/api/reservations/{res['reservation_token']}").json["downpayment"] == 200
+
+
+# ---------------- admin confirms the GCash payment ----------------
+
+def test_admin_records_payment_and_balance_updates(client):
+    token = client.post("/api/reservations", json=reservation()).json["reservation"]["reservation_token"]
+    url = f"/api/reservations/{token}/payment"
+    assert client.post(url, json={"amount_received": 200}).status_code == 401
+
+    login(client, "admin", "adminpass1")
+    before = client.get(f"/api/reservations/{token}").json
+    assert before["payment_verified"] is False and before["balance"] == 200
+
+    for bad in (None, 0, -5, 401, "abc", True):
+        r = client.post(url, json={"amount_received": bad})
+        assert r.status_code == 400 and "amount_received" in r.json["errors"], bad
+    assert client.post("/api/reservations/RSV-NOPE/payment", json={"amount_received": 10}).status_code == 404
+
+    r = client.post(url, json={"amount_received": 150})          # customer paid less than asked
+    res = r.json["reservation"]
+    assert r.status_code == 200 and res["payment_verified"] is True
+    assert res["amount_paid"] == 150 and res["balance"] == 250 and res["payment_verified_by"] == "admin"
+
+    r = client.post(url, json={"amount_received": "200"})        # correcting the amount
+    assert r.json["reservation"]["balance"] == 200
+
+    client.patch(f"/api/reservations/{token}", json={"state": "CANCELLED"})
+    assert client.post(url, json={"amount_received": 200}).status_code == 409
+
+
+def test_customer_lookup_hides_contact_details(client):
+    token = client.post("/api/reservations", json=reservation()).json["reservation"]["reservation_token"]
+    public = client.get(f"/api/reservations/{token.lower()}").json      # ID is not case-sensitive
+    assert public["state"] == "ACTIVE" and public["payment_verified"] is False
+    assert public["balance"] == 200 and "email" not in public and "contact_number" not in public
+
+    login(client, "admin", "adminpass1")
+    full = client.get(f"/api/reservations/{token}").json
+    assert full["email"] == "maria@example.com" and full["contact_number"] == "09181234567"

@@ -84,10 +84,24 @@ def get_menu():
 # ------------------------------------------------------------ reservations
 
 def with_payment_split(reservation):
-    """Add the downpayment (paid by GCash) and the balance due on arrival."""
+    """Add the expected downpayment, whether the admin confirmed the GCash
+    payment, and the balance still due at the restaurant."""
     if reservation is not None:
-        reservation["downpayment"], reservation["balance"] = booking.split_payment(reservation["estimated_price"])
+        total = reservation["estimated_price"]
+        reservation["downpayment"], expected_balance = booking.split_payment(total)
+        verified = reservation.get("payment_verified_at") is not None
+        reservation["payment_verified"] = verified
+        reservation["balance"] = (booking.balance_after(total, reservation.get("amount_paid"))
+                                  if verified else expected_balance)
     return reservation
+
+
+PUBLIC_FIELDS = (
+    "reservation_token", "reservation_type", "name", "date", "start_time", "end_time",
+    "hours", "number_of_guests", "occasion", "projector", "mic", "state",
+    "estimated_price", "downpayment", "amount_paid", "payment_verified", "balance",
+    "payment_method", "payment_id", "created_at",
+)
 
 
 def _validated_reservation():
@@ -133,7 +147,8 @@ def create_reservation():
 
     The customer pays a 50% downpayment by scanning the GCash QR code and sends the
     13-digit reference number from their GCash receipt as
-    "payment_reference". Staff check it against the cafe's GCash app."""
+    "payment_reference". The admin checks it against the GCash app and
+    records the amount received (POST /api/reservations/<token>/payment)."""
     data, err = _validated_reservation()
     if err:
         return err
@@ -161,7 +176,7 @@ def create_reservation():
 
 
 @api.get("/reservations")
-@api_login_required("admin", "employee")
+@api_login_required("admin")
 def list_reservations():
     view = request.args.get("view")
     if view not in (None, "active", "history"):
@@ -172,15 +187,44 @@ def list_reservations():
 
 @api.get("/reservations/<token>")
 def get_reservation(token):
-    """Look up one booking by its reservation ID (shown to the customer)."""
+    """Look up one booking by its reservation ID.
+
+    The admin gets the full record; anyone else (a customer checking their
+    booking status) gets it without the email address and phone number."""
+    reservation = with_payment_split(repo().get_reservation(token.strip().upper()))
+    if reservation is None:
+        return error("Reservation not found.", 404)
+    if current_user() is None:
+        reservation = {k: reservation.get(k) for k in PUBLIC_FIELDS}
+    return jsonify(reservation), 200
+
+
+@api.post("/reservations/<token>/payment")
+@api_login_required("admin")
+def record_payment(token):
+    """Admin confirms the GCash downpayment arrived: {"amount_received": 150}.
+    Sending it again corrects the amount."""
+    body = json_body()
+    if body is None:
+        return error("Request body must be a JSON object.", 400)
+    amount = body.get("amount_received")
+    amount = parse_price(amount) if not isinstance(amount, bool) else None
     reservation = repo().get_reservation(token)
     if reservation is None:
         return error("Reservation not found.", 404)
-    return jsonify(with_payment_split(reservation)), 200
+    if amount is None or not 0 < amount <= reservation["estimated_price"]:
+        message = f"Amount received must be more than 0 and at most {reservation['estimated_price']:,.2f}."
+        return error(message, 400, errors={"amount_received": message})
+    saved, problem = repo().record_payment(token, amount, current_user()["username"])
+    if problem == "not_found":
+        return error("Reservation not found.", 404)
+    if problem == "not_active":
+        return error("Payments can only be recorded for ACTIVE reservations.", 409)
+    return jsonify(status="updated", reservation=with_payment_split(saved)), 200
 
 
 @api.patch("/reservations/<token>")
-@api_login_required("admin", "employee")
+@api_login_required("admin")
 def update_reservation(token):
     body = json_body()
     if body is None:
@@ -211,8 +255,8 @@ def login():
     user = repo().get_user_by_username(username.strip())
     if user is None or not check_password_hash(user["password_hash"], password):
         return error("Invalid username or password.", 401)
-    if not user.get("active", True):
-        return error("This account has been deactivated. Please contact the admin.", 403)
+    if not user.get("active", True) or user["role"] != "admin":
+        return error("This account no longer has access.", 403)
 
     session.clear()
     session.permanent = True
@@ -299,14 +343,14 @@ def forgot_password():
                 user["email"],
                 "Reset your password - The Wanderer's Table",
                 f"Hi {user['name']},\n\n"
-                f"Someone asked to reset the password for your staff account ({user['username']}).\n"
+                f"Someone asked to reset the password for your admin account ({user['username']}).\n"
                 f"Open this link to choose a new password:\n\n{link}\n\n"
                 f"The link works once and expires in {RESET_LINK_MINUTES} minutes.\n"
                 "If you didn't ask for this, you can ignore this email; your password stays the same.\n\n"
                 "- The Wanderer's Table",
             )
     return jsonify(status="ok", message=(
-        "If an active staff account uses that email, a password reset link has been sent. "
+        "If an admin account uses that email, a password reset link has been sent. "
         f"It expires in {RESET_LINK_MINUTES} minutes.")), 200
 
 
@@ -326,90 +370,6 @@ def reset_password():
         return error("This reset link is invalid or has expired. Please request a new one.", 400)
     session.clear()
     return jsonify(status="updated", redirect=url_for("pages.login")), 200
-
-
-# --------------------------------------------------------- employees (admin)
-
-@api.get("/employees")
-@api_login_required("admin")
-def list_employees():
-    return jsonify(repo().list_employees()), 200
-
-
-@api.post("/employees")
-@api_login_required("admin")
-def create_employee():
-    body = json_body()
-    if body is None:
-        return error("Request body must be a JSON object.", 400)
-    username, name, password = body.get("username"), body.get("name"), body.get("password")
-    email = body.get("email")
-    problem = (validate_username(username)
-               or (None if isinstance(name, str) and 2 <= len(name.strip()) <= 100
-                   else "Name must be 2 to 100 characters.")
-               or validate_email(email)
-               or validate_password(password))
-    if problem:
-        return error(problem, 400)
-    username, email = username.strip(), email.strip()
-    if repo().username_taken(username):
-        return error("Username already taken.", 409)
-    if repo().email_taken(email):
-        return error("That email is already used by another account.", 409)
-    employee = repo().create_user(username, name.strip(), generate_password_hash(password), "employee", email)
-    return jsonify(status="created", employee=employee), 201
-
-
-@api.patch("/employees/<username>")
-@api_login_required("admin")
-def set_employee_status(username):
-    """Deactivate or reactivate an employee: {"active": false} / {"active": true}.
-    Accounts are never deleted, so their history stays intact."""
-    body = json_body()
-    if body is None:
-        return error("Request body must be a JSON object.", 400)
-    active = body.get("active")
-    if not isinstance(active, bool):
-        return error("active must be true or false.", 400)
-    employee = repo().set_employee_active(username, active)
-    if employee is None:
-        return error("Employee not found.", 404)
-    return jsonify(status="updated", employee=employee), 200
-
-
-@api.put("/employees/<username>/email")
-@api_login_required("admin")
-def set_employee_email(username):
-    body = json_body()
-    if body is None:
-        return error("Request body must be a JSON object.", 400)
-    email = body.get("email")
-    problem = validate_email(email)
-    if problem:
-        return error(problem, 400)
-    email = email.strip()
-    target = repo().get_user_by_username(username)
-    if target is None or target["role"] != "employee":
-        return error("Employee not found.", 404)
-    if repo().email_taken(email, exclude_id=target["id"]):
-        return error("That email is already used by another account.", 409)
-    employee = repo().set_employee_email(username, email)
-    return jsonify(status="updated", employee=employee), 200
-
-
-@api.put("/employees/<username>/password")
-@api_login_required("admin")
-def reset_employee_password(username):
-    body = json_body()
-    if body is None:
-        return error("Request body must be a JSON object.", 400)
-    password = body.get("password")
-    problem = validate_password(password)
-    if problem:
-        return error(problem, 400)
-    if not repo().set_employee_password(username, generate_password_hash(password)):
-        return error("Employee not found.", 404)
-    return jsonify(status="updated"), 200
 
 
 # ------------------------------------------------------- menu items (admin)

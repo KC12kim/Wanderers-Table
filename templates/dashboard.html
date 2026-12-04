@@ -43,8 +43,14 @@
                 </div>
                 <dl class="rd-list rd-list--small">
                     <div><dt>Payment</dt><dd id="detail-payment-{{ kind }}"></dd></div>
-                    <div><dt>Payment ID</dt><dd id="detail-paymentid-{{ kind }}"></dd></div>
+                    <div><dt>GCash Ref No.</dt><dd id="detail-paymentid-{{ kind }}"></dd></div>
+                    <div><dt>Downpayment (50%)</dt><dd id="detail-downpayment-{{ kind }}"></dd></div>
+                    <div><dt>Amount received</dt><dd id="detail-received-{{ kind }}"></dd></div>
                 </dl>
+                <div class="rd-balance">
+                    <span>Balance due at the restaurant</span>
+                    <strong id="detail-balance-{{ kind }}"></strong>
+                </div>
             </div>
 {%- endmacro %}
 <!DOCTYPE html>
@@ -54,8 +60,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
-    <title>The Wanderer’s Table - {{ 'Admin' if is_admin else 'Employee' }}</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css' if is_admin else 'css/employee.css') }}" />
+    <title>The Wanderer’s Table - Admin</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
 </head>
 <body data-role="{{ user.role }}" data-username="{{ user.username }}">
@@ -71,7 +77,7 @@
                 <div class="sb-avatar" aria-hidden="true">{{ (user.name or user.username)[:1] | upper }}</div>
                 <div class="sb-who">
                     <p class="username">{{ user.name or user.username }}</p>
-                    <p class="sb-role">{{ 'Administrator' if is_admin else 'Employee' }} · @{{ user.username }}</p>
+                    <p class="sb-role">Administrator · @{{ user.username }}</p>
                 </div>
             </div>
 
@@ -79,11 +85,8 @@
                 <p class="sb-label">Bookings</p>
                 <button class="sidebar-btn active" data-section="reservation-list-section"><i class="fa-regular fa-calendar-check" aria-hidden="true"></i><span>Reservations</span></button>
                 <button class="sidebar-btn" data-section="reservation-history-section"><i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>History</span></button>
-                {% if is_admin %}
                 <p class="sb-label">Manage</p>
-                <button class="sidebar-btn" data-section="employee-section"><i class="fa-solid fa-users" aria-hidden="true"></i><span>Employees</span></button>
                 <button class="sidebar-btn" data-section="menu-section"><i class="fa-solid fa-utensils" aria-hidden="true"></i><span>Menu</span></button>
-                {% endif %}
                 <p class="sb-label">Account</p>
                 <button class="sidebar-btn" data-section="user-section"><i class="fa-regular fa-user" aria-hidden="true"></i><span>My Account</span></button>
             </nav>
@@ -107,10 +110,10 @@
             </div>
             <table class="rl-table">
                 <thead>
-                    <tr><th>Name</th><th>Date</th><th>Time</th><th>Guests</th><th>Type</th></tr>
+                    <tr><th>Name</th><th>Date</th><th>Time</th><th>Guests</th><th>Type</th><th>Payment</th></tr>
                 </thead>
                 <tbody id="reservation-table-body-list">
-                    <tr><td colspan="5">Loading…</td></tr>
+                    <tr><td colspan="6">Loading…</td></tr>
                 </tbody>
             </table>
             <p class="rl-nomatch" id="nomatch-list" hidden>No reservations match your search.</p>
@@ -119,6 +122,9 @@
         <section id="reservation-details-section" class="reservation-details" style="display:none;">
             {{ details_body("list") }}
 
+            <button type="button" class="btn-payment" id="btn-payment-list">
+                <i class="fa-solid fa-money-check" aria-hidden="true"></i> <span>Confirm Payment</span>
+            </button>
             <div class="action-buttons">
                 <button class="btn-cancel" id="btn-cancel-list">Cancel Reservation</button>
                 <button class="btn-complete" id="btn-complete-list">Mark Complete</button>
@@ -163,7 +169,7 @@
                 <div class="sb-avatar ua-avatar" aria-hidden="true">{{ (user.name or user.username)[:1] | upper }}</div>
                 <div>
                     <h2>My Account</h2>
-                    <p class="ua-sub">{{ user.name }} · {{ 'Administrator' if is_admin else 'Employee' }}</p>
+                    <p class="ua-sub">{{ user.name }} · Administrator</p>
                 </div>
             </header>
 
@@ -208,48 +214,8 @@
             </div>
         </section>
 
-        {% if is_admin %}
-        <!-- Employee Management (admin only) -->
-        <section id="employee-section" class="employee-section" style="display:none;">
-            <div class="rl-head">
-                <div>
-                    <h2>Employees</h2>
-                    <p class="rl-count" id="count-employees"></p>
-                </div>
-            </div>
-
-            <div class="emp-add">
-                <h4 class="rd-group-title">Add Employee</h4>
-                <form id="addEmployeeForm" class="emp-form">
-                    <label><span>Username</span>
-                        <input type="text" name="username" placeholder="e.g. jdelacruz" autocomplete="off" required>
-                    </label>
-                    <label><span>Full name</span>
-                        <input type="text" name="name" placeholder="e.g. Juan Dela Cruz" autocomplete="off" required>
-                    </label>
-                    <label><span>Email <small>(for password resets)</small></span>
-                        <input type="email" name="email" placeholder="name@example.com" autocomplete="off" required>
-                    </label>
-                    <label><span>Password</span>
-                        <input type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" required minlength="8">
-                    </label>
-                    <button type="submit" class="btn-add"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Add Employee</button>
-                </form>
-            </div>
-
-            <h4 class="rd-group-title emp-team-title">Team</h4>
-            <table class="rl-table emp-table">
-                <thead>
-                    <tr><th>Employee</th><th>Email</th><th>Status</th><th class="emp-actions-head">Actions</th></tr>
-                </thead>
-                <tbody id="employee-table-body">
-                    <tr><td colspan="4" class="rl-empty">Loading…</td></tr>
-                </tbody>
-            </table>
-        </section>
-
         <!-- Menu Management (admin only) -->
-        <section id="menu-section" class="employee-section menu-admin" style="display:none;">
+        <section id="menu-section" class="manage-section menu-admin" style="display:none;">
             <div class="rl-head">
                 <div>
                     <h2>Menu</h2>
@@ -258,7 +224,7 @@
             </div>
 
             <div class="mi-top">
-                <div class="emp-add mi-box">
+                <div class="mng-add mi-box">
                     <h4 class="rd-group-title">Categories</h4>
                     <form id="addCategoryForm" class="mi-inline-form">
                         <input type="text" name="name" placeholder="New category (e.g. Pasta)" aria-label="New category name" required minlength="2" maxlength="40">
@@ -268,7 +234,7 @@
                     <ol id="category-list" class="category-list mi-category-list" aria-live="polite"></ol>
                 </div>
 
-                <div class="emp-add mi-box">
+                <div class="mng-add mi-box">
                     <h4 class="rd-group-title">Add Menu Item</h4>
                     <form id="addMenuItemForm" class="mi-form" enctype="multipart/form-data">
                         <label><span>Category</span>
@@ -300,17 +266,16 @@
                 </div>
             </div>
 
-            <h4 class="rd-group-title emp-team-title">Current Menu</h4>
+            <h4 class="rd-group-title mng-team-title">Current Menu</h4>
             <table class="rl-table mi-table">
                 <thead>
-                    <tr><th>Photo</th><th>Name</th><th>Category</th><th>Description</th><th>Price</th><th>Status</th><th class="emp-actions-head">Action</th></tr>
+                    <tr><th>Photo</th><th>Name</th><th>Category</th><th>Description</th><th>Price</th><th>Status</th><th class="mng-actions-head">Action</th></tr>
                 </thead>
                 <tbody id="menu-table-body">
                     <tr><td colspan="7" class="rl-empty">Loading…</td></tr>
                 </tbody>
             </table>
         </section>
-        {% endif %}
     </main>
 
     <!-- Reservation action confirmation -->
@@ -323,6 +288,30 @@
                 <button type="button" id="action-modal-dismiss" class="btn btn-secondary" data-close="actionModal">Cancel</button>
                 <button type="button" id="action-modal-confirm" class="btn btn-primary">Confirm</button>
             </div>
+        </div>
+    </div>
+
+    <!-- Admin confirms the GCash downpayment arrived -->
+    <div id="paymentModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+        <div class="modal-content">
+            <span class="close" data-close="paymentModal">&times;</span>
+            <h3 id="payment-modal-title">Confirm Payment</h3>
+            <p>Check your GCash app for this reference number, then enter the amount that arrived.</p>
+            <dl class="pm-facts">
+                <div><dt>Reservation</dt><dd id="pm-token"></dd></div>
+                <div><dt>GCash Ref No.</dt><dd id="pm-ref"></dd></div>
+                <div><dt>Expected (50%)</dt><dd id="pm-expected"></dd></div>
+                <div><dt>Total</dt><dd id="pm-total"></dd></div>
+            </dl>
+            <form id="paymentForm" class="pm-form" novalidate>
+                <label for="pm-amount">Amount received (PHP)</label>
+                <input type="number" id="pm-amount" min="0.01" step="0.01" required inputmode="decimal">
+                <p class="pm-error" id="pm-error" role="alert"></p>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" data-close="paymentModal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="pm-save">Save Payment</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -340,59 +329,9 @@
         </div>
     </div>
 
-    {% if is_admin %}
-    <!-- Deactivate / activate employee confirmation -->
-    <div id="statusModal" class="modal">
-        <div class="modal-content">
-            <span class="close" data-close="statusModal">&times;</span>
-            <h3 id="status-modal-title">Deactivate Employee</h3>
-            <p id="status-modal-text"></p>
-            <div class="modal-buttons">
-                <button type="button" class="btn btn-secondary" data-close="statusModal">Cancel</button>
-                <button type="button" id="status-modal-confirm" class="btn btn-danger">Confirm</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Change employee email -->
-    <div id="emailModal" class="modal">
-        <div class="modal-content">
-            <span class="close" data-close="emailModal">&times;</span>
-            <h3>Change Employee Email</h3>
-            <p id="email-modal-text"></p>
-            <form id="employeeEmailForm" class="emp-dialog-form">
-                <input type="email" name="email" placeholder="New email address" aria-label="New email address" autocomplete="off" required>
-                <div class="modal-buttons">
-                    <button type="button" class="btn btn-secondary" data-close="emailModal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Email</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Reset employee password -->
-    <div id="passwordModal" class="modal">
-        <div class="modal-content">
-            <span class="close" data-close="passwordModal">&times;</span>
-            <h3>Change Employee Password</h3>
-            <p id="password-modal-text"></p>
-            <form id="employeePasswordForm" class="emp-dialog-form">
-                <input type="password" name="password" placeholder="New password (at least 8 characters)" aria-label="New password" autocomplete="new-password" required minlength="8">
-                <div class="modal-buttons">
-                    <button type="button" class="btn btn-secondary" data-close="passwordModal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Change Password</button>
-                </div>
-            </form>
-        </div>
-    </div>
-    {% endif %}
-
     <script src="{{ url_for('static', filename='js/notify.js') }}"></script>
     <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
     <script src="{{ url_for('static', filename='js/account.js') }}"></script>
-    {% if is_admin %}
-    <script src="{{ url_for('static', filename='js/employees.js') }}"></script>
     <script src="{{ url_for('static', filename='js/menu-admin.js') }}"></script>
-    {% endif %}
 </body>
 </html>

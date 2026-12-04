@@ -64,10 +64,5 @@ def reset_password():
 @pages.get("/admin")
 @page_login_required("admin")
 def admin():
-    return render_template("dashboard.html", user=current_user(), is_admin=True)
+    return render_template("dashboard.html", user=current_user())
 
-
-@pages.get("/employee")
-@page_login_required("employee")
-def employee():
-    return render_template("dashboard.html", user=current_user(), is_admin=False)

@@ -2,6 +2,7 @@
 {#
   Booking flow (home + menu pages). booking.js drives it:
   Book a Table -> Review -> Payment (GCash QR) -> Processing -> Payment received -> Booked.
+  "My Booking" (lookupModal) shows a booking's status from its reservation ID.
   Every dialog uses the same parts: .bk-head, .bk-body, .bk-foot.
 #}
 
@@ -312,7 +313,7 @@
             {{ close_btn(id="paymentConfirmedClose") }}
             <span class="bk-badge bk-badge--ok"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
             <h2 class="bk-title" id="bkPcTitle">Payment Received</h2>
-            <p class="bk-note">Thank you! Our staff will match this reference number with our GCash records.</p>
+            <p class="bk-note">Thank you! We'll match this reference number with our GCash records.</p>
         </div>
         <div class="bk-body">
             <dl class="bk-list">
@@ -369,7 +370,51 @@
     </div>
 </div>
 
-<!-- 7. ERROR -->
+<!-- 7. MY BOOKING: status lookup by reservation ID -->
+<div class="modal bk-modal" id="lookupModal" role="dialog" aria-modal="true" aria-labelledby="bkLookTitle">
+    <div class="bk-dialog bk-dialog--narrow">
+        <div class="bk-head">
+            {{ close_btn("lookupModal") }}
+            <h2 class="bk-title" id="bkLookTitle">My Booking</h2>
+            <p class="bk-note">Enter the reservation ID from your receipt to see its status.</p>
+        </div>
+        <div class="bk-body">
+            <form id="lookupForm" class="bk-lookup-form" novalidate>
+                <label class="bk-field">
+                    <span class="bk-label">Reservation ID</span>
+                    <span class="bk-input">
+                        <i class="fa-solid fa-hashtag" aria-hidden="true"></i>
+                        <input type="text" id="lookup_id" placeholder="RSV-XXXXXXXXXX" autocomplete="off"
+                               maxlength="20" spellcheck="false" aria-describedby="lookupError">
+                    </span>
+                    <span id="lookupError" class="error" role="alert"></span>
+                </label>
+                <button type="submit" class="bk-btn bk-btn--primary bk-btn--full" id="lookupBtn">
+                    <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i> Check Status
+                </button>
+            </form>
+
+            <div id="lookupResult" class="bk-lookup-result" hidden>
+                <div class="bk-lookup-status">
+                    <span id="lk_state" class="bk-state"></span>
+                    <p id="lk_note"></p>
+                </div>
+                <dl class="bk-list">
+                    <div><dt>Reservation ID</dt><dd id="lk_token" class="bk-mono"></dd></div>
+                    <div><dt>Name</dt><dd id="lk_name"></dd></div>
+                    <div><dt>Date</dt><dd id="lk_date"></dd></div>
+                    <div><dt>Time</dt><dd id="lk_time"></dd></div>
+                    <div><dt>Guests</dt><dd id="lk_guests"></dd></div>
+                    <div><dt>Total</dt><dd id="lk_total"></dd></div>
+                    <div><dt>Downpayment</dt><dd id="lk_paid"></dd></div>
+                    <div><dt>Balance due</dt><dd id="lk_balance"></dd></div>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 8. ERROR -->
 <div class="modal bk-modal" id="errorModal" role="alertdialog" aria-modal="true" aria-labelledby="bkErrTitle" aria-describedby="errorMessage">
     <div class="bk-dialog bk-dialog--narrow">
         <div class="bk-head bk-head--center">

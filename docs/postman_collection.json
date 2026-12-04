@@ -10,11 +10,11 @@
       "value": "http://127.0.0.1:5001"
     },
     {
-      "key": "staffUsername",
+      "key": "adminUsername",
       "value": "admin"
     },
     {
-      "key": "staffPassword",
+      "key": "adminPassword",
       "value": "CHANGE-ME"
     },
     {
@@ -265,7 +265,7 @@
         "url": "{{baseUrl}}/api/auth/login",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"username\": \"{{staffUsername}}\",\n  \"password\": \"{{staffPassword}}\"\n}"
+          "raw": "{\n  \"username\": \"{{adminUsername}}\",\n  \"password\": \"{{adminPassword}}\"\n}"
         }
       },
       "event": [
@@ -300,7 +300,41 @@
       ]
     },
     {
-      "name": "12 PATCH complete reservation (200)",
+      "name": "12 POST confirm GCash payment (200)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/reservations/{{token}}/payment",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"amount_received\": 200\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK - payment recorded\", () => pm.response.to.have.status(200));",
+              "pm.test(\"marked as verified\", () => pm.expect(pm.response.json().reservation.payment_verified).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 PATCH complete reservation (200)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -329,7 +363,7 @@
       ]
     },
     {
-      "name": "13 PATCH already completed (409)",
+      "name": "14 PATCH already completed (409)",
       "request": {
         "method": "PATCH",
         "header": [
@@ -358,7 +392,7 @@
       ]
     },
     {
-      "name": "14 POST logout (200)",
+      "name": "15 POST logout (200)",
       "request": {
         "method": "POST",
         "url": "{{baseUrl}}/api/auth/logout"

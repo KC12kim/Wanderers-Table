@@ -14,8 +14,7 @@ from fake_repo import FakeRepository  # noqa: E402
 @pytest.fixture
 def repo():
     r = FakeRepository()
-    r.create_user("admin", "Admin User", generate_password_hash("adminpass1"), "admin")
-    r.create_user("staff", "Staff User", generate_password_hash("staffpass1"), "employee", "staff@example.com")
+    r.create_user("admin", "Admin User", generate_password_hash("adminpass1"), "admin", "admin@example.com")
     return r
 
 

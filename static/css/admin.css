@@ -481,7 +481,6 @@ tbody tr.selected {
     background-color: red;
 }
 
-
 .state-active {
     background-color: gray;
 }
@@ -728,7 +727,6 @@ tbody tr.selected {
     color: #ff3b3b;
 }
 
-
 /* The Modal (background) */
 .modal {
     display: none; /* Hidden by default */
@@ -788,11 +786,11 @@ button:hover {
 }
 
 /* -----------------------------------------
-   EMPLOYEE MANAGEMENT SECTION (REDESIGNED)
+   MANAGEMENT SECTION (menu)
    Matches Reservation & User Panel Styling
 ------------------------------------------*/
 
-.employee-section {
+.manage-section {
     flex: 3;
     background-color: #e6dfd0;
     border-radius: 6px;
@@ -802,46 +800,11 @@ button:hover {
 }
 
 /* Section Titles */
-.employee-section h2,
-.employee-section h3 {
+.manage-section h2,
+.manage-section h3 {
     font-weight: 700;
     color: var(--wt-ink);
     margin-bottom: 1rem;
-}
-
-/* -------- Add Employee Box -------- */
-
-.employee-add-box {
-    background: #ffffff;
-    padding: 1.2rem 1.4rem;
-    border-radius: 8px;
-    margin-bottom: 1.5rem;
-    border: 1px solid rgba(31, 58, 50,0.15);
-}
-
-.employee-add-box h3 {
-    margin-bottom: 0.8rem;
-}
-
-.employee-add-box form {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.employee-add-box input {
-    padding: 10px;
-    border: 1px solid #b7b7b7;
-    border-radius: 6px;
-    background: #f8f8f8;
-    outline: none;
-    font-size: 0.95rem;
-    transition: 0.25s;
-}
-
-.employee-add-box input:focus {
-    border-color: var(--wt-ink);
-    box-shadow: 0 0 4px rgba(31, 58, 50,0.3);
 }
 
 /* Add button */
@@ -860,44 +823,6 @@ button:hover {
 .btn-add:hover {
     background: var(--wt-gold-soft);
     color: var(--wt-ink);
-}
-
-/* -------- Employee Table -------- */
-
-.employee-table {
-    width: 100%;
-    border-collapse: collapse;
-    background: white;
-    border-radius: 8px;
-    overflow: hidden;
-    border: 1px solid rgba(31, 58, 50,0.1);
-}
-
-.employee-table th {
-    background-color: #ececec;
-    color: var(--wt-ink);
-    padding: 0.8rem 0.9rem;
-    text-align: left;
-    font-weight: 700;
-    border-bottom: 2px solid var(--wt-ink);
-}
-
-.employee-table td {
-    padding: 0.75rem 0.9rem;
-    color: var(--wt-ink);
-    font-weight: 500;
-    border-bottom: 1px solid #ccc;
-}
-
-/* Row hover */
-.employee-table tr:hover {
-    background-color: rgba(31, 58, 50,0.08);
-}
-
-/* Action buttons container */
-.employee-table td:last-child {
-    display: flex;
-    gap: 10px;
 }
 
 /* Delete button */
@@ -937,50 +862,6 @@ button:hover {
 
 /* -------- Password Modal -------- */
 
-#passwordModal,
-#emailModal {
-    display: none;
-    position: fixed;
-    z-index: 1000;
-    inset: 0;
-    background-color: rgba(0,0,0,0.5);
-}
-
-#passwordModal .modal-content,
-#emailModal .modal-content {
-    background: #ffffff;
-    padding: 1.5rem;
-    border-radius: 8px;
-    width: 360px;
-    margin: 8% auto;
-    box-shadow: 0 4px 10px rgba(0,0,0,0.25);
-    position: relative;
-}
-
-#passwordModal h3,
-#emailModal h3 {
-    font-weight: 700;
-    margin-bottom: 1rem;
-    color: var(--wt-ink);
-}
-
-#passwordModal input,
-#emailModal input {
-    width: 100%;
-    padding: 10px;
-    border: 1px solid #bcbcbc;
-    border-radius: 6px;
-    background: #f7f7f7;
-    font-size: 0.95rem;
-    transition: 0.25s;
-}
-
-#passwordModal input:focus,
-#emailModal input:focus {
-    border-color: var(--wt-ink);
-    box-shadow: 0 0 4px rgba(31, 58, 50,0.25);
-}
-
 .pass-close {
     position: absolute;
     top: 10px;
@@ -992,26 +873,6 @@ button:hover {
 
 .pass-close:hover {
     color: black;
-}
-
-#passwordModal button,
-#emailModal button {
-    margin-top: 1rem;
-    background-color: var(--wt-ink);
-    color: #fff;
-    border: none;
-    padding: 10px;
-    width: 100%;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 700;
-    transition: 0.25s;
-}
-
-#passwordModal button:hover,
-#emailModal button:hover {
-    background-color: var(--wt-gold-soft);
-    color: var(--wt-ink);
 }
 
 /* Fade In Animation */
@@ -1123,18 +984,9 @@ button:hover {
         width: 100%;
     }
 
-    /* Employee section */
-    .employee-section {
+    /* Management section */
+    .manage-section {
         padding: 1rem;
-    }
-
-    .employee-table td {
-        display: flex;
-        justify-content: space-between;
-    }
-
-    .employee-table td:last-child {
-        justify-content: center;
     }
 
     /* Hide divider on mobile */
@@ -1174,21 +1026,10 @@ button:hover {
 }
 
 /* =========================================================
-   EMPLOYEE STATUS + MENU MANAGEMENT
+   MENU MANAGEMENT
    ========================================================= */
 
 /* Keep the action cell a normal table cell so row lines reach the edge */
-.employee-table td:last-child,
-.employee-table td.action-cell {
-    display: table-cell;
-    white-space: nowrap;
-}
-.employee-table td.action-cell > * + * {
-    margin-left: 10px;
-}
-.employee-table td {
-    vertical-align: middle;
-}
 
 /* Status pills */
 .status-pill {
@@ -1208,13 +1049,7 @@ button:hover {
     color: #6b6b6b;
 }
 
-/* Deactivated employee / hidden menu item rows look faded */
-.employee-table tr.row-inactive td:not(.action-cell) {
-    color: #8a8a8a;
-}
-.employee-table tr.row-inactive .menu-thumb {
-    opacity: 0.45;
-}
+/* Hidden menu item rows look faded */
 
 /* Activate / Show button */
 .btn-activate {
@@ -1426,10 +1261,6 @@ button:hover {
 }
 
 /* ---------- Categories box ---------- */
-.employee-add-box .category-form {
-    flex-direction: row;
-    align-items: stretch;
-}
 .category-form input {
     flex: 1;
     min-width: 0;
@@ -1483,12 +1314,6 @@ button:hover {
 select.category-input {
     width: 140px;
     background: #fff;
-}
-
-@media (max-width: 600px) {
-    .employee-add-box .category-form {
-        flex-direction: column;
-    }
 }
 
 /* ---------- Category list: rename + reorder ---------- */
@@ -1682,76 +1507,6 @@ ol.category-list.is-busy {
     }
 }
 
-/* Employee email / password modals: same field design as User Account */
-#passwordModal input,
-#emailModal input {
-    box-sizing: border-box;
-    width: 100%;
-    height: 42px;
-    padding: 0 14px;
-    border: 1.5px solid #c3cbc5;
-    border-radius: 10px;
-    background: #fff;
-    color: var(--wt-ink);
-    font-size: 1rem;
-    font-family: inherit;
-    box-shadow: inset 0 1px 2px rgba(31, 58, 50, 0.06);
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-#passwordModal input:hover,
-#emailModal input:hover {
-    border-color: #8d9a93;
-}
-#passwordModal input:focus,
-#emailModal input:focus {
-    outline: none;
-    border-color: var(--wt-ink);
-    box-shadow: 0 0 0 3px rgba(230, 211, 163, 0.9);
-}
-#passwordModal button,
-#emailModal button {
-    height: 42px;
-    padding: 0 20px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-}
-#passwordModal button:hover,
-#emailModal button:hover {
-    background-color: var(--wt-gold-soft);
-    color: var(--wt-ink);
-}
-
-/* Add Employee form: same field design as User Account */
-.employee-add-box input {
-    box-sizing: border-box;
-    width: 100%;
-    height: 42px;
-    padding: 0 14px;
-    border: 1.5px solid #c3cbc5;
-    border-radius: 10px;
-    background: #fff;
-    color: var(--wt-ink);
-    font-size: 1rem;
-    font-family: inherit;
-    box-shadow: inset 0 1px 2px rgba(31, 58, 50, 0.06);
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-.employee-add-box input:hover {
-    border-color: #8d9a93;
-}
-.employee-add-box input:focus {
-    outline: none;
-    border-color: var(--wt-ink);
-    box-shadow: 0 0 0 3px rgba(230, 211, 163, 0.9);
-}
-.employee-add-box .btn-add {
-    height: 42px;
-    padding: 0 20px;
-    border-radius: 10px;
-    font-size: 15px;
-}
-
 /* =========================================================
    RESPONSIVE DASHBOARD
    Desktop (>1100px): sidebar | content | details side by side
@@ -1841,102 +1596,22 @@ ol.category-list.is-busy {
 }
 
 /* ---------- Dialogs never wider than the screen ---------- */
-.modal-content,
-#passwordModal .modal-content,
-#emailModal .modal-content {
+.modal-content {
     max-width: calc(100vw - 2rem);
     box-sizing: border-box;
 }
 
 /* =========================================================
-   Wide tables -> cards (employee list + current menu)
+   Wide tables -> cards (current menu)
    below 1200px, where they no longer fit beside the sidebar
    ========================================================= */
 @media (max-width: 1200px) {
-    .employee-table,
-    .employee-table tbody {
-        display: block;
-        width: 100%;
-        background: transparent;
-        border: none;
-        box-shadow: none;
-    }
-    .employee-table thead {
-        display: none;
-    }
-    .employee-table tr {
-        display: block;
-        margin-bottom: 0.9rem;
-        padding: 0.6rem 1.1rem;
-        background: #fff;
-        border: 1px solid rgba(31, 58, 50, 0.12);
-        border-radius: 12px;
-    }
-    .employee-table tr:hover {
-        background: #fff;
-    }
     /* each cell = one line: grey label on the left, value (+ buttons) after it */
-    .employee-table td,
-    .employee-table td:last-child,
-    .employee-table td.action-cell {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        gap: 0.5rem 0.6rem;
-        width: 100%;
-        padding: 0.5rem 0;
-        border: none;
-        border-bottom: 1px solid rgba(31, 58, 50, 0.08);
-        white-space: normal;
-        overflow-wrap: anywhere;
-        text-align: left;
-    }
-    .employee-table td:last-child {
-        border-bottom: none;
-        justify-content: flex-start;
-    }
-    .employee-table td.action-cell > * + * {
-        margin-left: 0;
-    }
-    .employee-table td .btn-edit-price {
-        margin-left: 0;
-    }
-    .employee-table td::before {
-        flex: 0 0 100px;
-        font-size: 0.75rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        color: #6b7a73;
-    }
-    .employee-table td[colspan] {
-        justify-content: center;
-    }
-    .employee-table td[colspan]::before {
-        content: none;
-    }
-
-
 
     /* Category / description are shown again in card form */
     .menu-table-admin td:nth-child(3),
     .menu-table-admin td:nth-child(4) {
         display: flex;
-    }
-    .employee-table .editable-value {
-        max-width: none;
-        white-space: normal;
-    }
-    .employee-table .price-edit {
-        flex: 1 1 240px;
-        flex-wrap: wrap;
-    }
-    .employee-table .price-input,
-    .employee-table .description-input,
-    .employee-table .category-input {
-        width: auto;
-        flex: 1 1 140px;
-        min-width: 0;
     }
 }
 
@@ -2047,7 +1722,7 @@ ol.category-list.is-busy {
     .reservation-details,
     .reservation-historydetails,
     .user-account-section,
-    .employee-section {
+    .manage-section {
         padding: 1rem;
     }
 
@@ -2167,25 +1842,11 @@ ol.category-list.is-busy {
     }
 
     /* Card labels go above the value on phones */
-    .employee-table td::before {
-        flex-basis: 100%;
-    }
 
-    /* Add employee / menu forms */
-    .employee-add-box {
-        padding: 1rem;
-    }
-    .employee-add-box .btn-add {
-        width: 100%;
-    }
-    .employee-add-box .category-form {
-        flex-direction: column;
-    }
+    /* Menu forms */
 
     /* Dialogs */
-    .modal-content,
-    #passwordModal .modal-content,
-    #emailModal .modal-content {
+    .modal-content {
         width: calc(100vw - 2rem) !important;
         margin: 20vh auto 0 !important;
     }
@@ -2193,18 +1854,18 @@ ol.category-list.is-busy {
 
 /* =========================================================
    Confirmation dialogs (cancel / complete reservation,
-   deactivate employee): compact, centered, clear buttons
+   log out): compact, centered, clear buttons
    ========================================================= */
 #actionModal,
-#statusModal ,
-#logoutModal {
+#logoutModal,
+#paymentModal {
     z-index: 3000;
     background-color: rgba(10, 20, 17, 0.6);
 }
 
 #actionModal .modal-content,
-#statusModal .modal-content ,
-#logoutModal .modal-content {
+#logoutModal .modal-content,
+#paymentModal .modal-content {
     position: relative;
     width: min(440px, calc(100vw - 2rem));
     max-width: none;
@@ -2218,8 +1879,8 @@ ol.category-list.is-busy {
 }
 
 #actionModal .close,
-#statusModal .close ,
-#logoutModal .close {
+#logoutModal .close,
+#paymentModal .close {
     position: absolute;
     top: 10px;
     right: 16px;
@@ -2230,14 +1891,14 @@ ol.category-list.is-busy {
 }
 
 #actionModal .close:hover,
-#statusModal .close:hover ,
-#logoutModal .close:hover {
+#logoutModal .close:hover,
+#paymentModal .close:hover {
     color: var(--wt-ink);
 }
 
 #actionModal h3,
-#statusModal h3 ,
-#logoutModal h3 {
+#logoutModal h3,
+#paymentModal h3 {
     font-family: var(--wt-font-display);
     font-size: 26px;
     font-weight: 600;
@@ -2246,16 +1907,16 @@ ol.category-list.is-busy {
 }
 
 #actionModal p,
-#statusModal p ,
-#logoutModal p {
+#logoutModal p,
+#paymentModal p {
     color: #3d5a50;
     font-size: 15px;
     line-height: 1.5;
 }
 
 #actionModal .modal-buttons,
-#statusModal .modal-buttons ,
-#logoutModal .modal-buttons {
+#logoutModal .modal-buttons,
+#paymentModal .modal-buttons {
     display: flex;
     gap: 12px;
     justify-content: center;
@@ -2263,8 +1924,8 @@ ol.category-list.is-busy {
 }
 
 #actionModal .modal-buttons .btn,
-#statusModal .modal-buttons .btn ,
-#logoutModal .modal-buttons .btn {
+#logoutModal .modal-buttons .btn,
+#paymentModal .modal-buttons .btn {
     flex: 1;
     min-height: 44px;
     padding: 10px 18px;
@@ -2307,8 +1968,8 @@ ol.category-list.is-busy {
 
 @media (max-width: 480px) {
     #actionModal .modal-buttons,
-    #statusModal .modal-buttons ,
-    #logoutModal .modal-buttons {
+    #logoutModal .modal-buttons,
+    #paymentModal .modal-buttons {
         flex-direction: column-reverse;
     }
 }
@@ -3088,9 +2749,9 @@ ol.category-list.is-busy {
 }
 
 /* =========================================================
-   Employees panel
+   Management panel (menu)
    ========================================================= */
-.employee-section {
+.manage-section {
     background-color: #fff;
     border-radius: 12px;
     padding: 24px 24px 18px;
@@ -3098,126 +2759,34 @@ ol.category-list.is-busy {
     box-shadow: 0 6px 20px rgba(10, 20, 17, 0.18);
 }
 
-.employee-section .rl-head h2 {
+.manage-section .rl-head h2 {
     margin: 0;
     font-size: 26px;
     font-weight: 600;
     color: var(--wt-ink);
 }
 
-.emp-add {
+.mng-add {
     margin: 18px 0 26px;
     padding: 18px 18px 20px;
     border-radius: 10px;
     background: #f8f4ea;
 }
 
-.emp-form {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 16px;
-    align-items: end;
-}
-
-.emp-form label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    color: var(--wt-ink);
-}
-
-.emp-form label small {
-    font-weight: 400;
-    color: #6b7a73;
-}
-
-.emp-form input {
-    width: 100%;
-    margin: 0;
-    padding: 0.6rem 0.75rem;
-    border: 1px solid #d9d3c4;
-    border-radius: 8px;
-    background: #fff;
-    font-size: 0.92rem;
-    color: var(--wt-ink);
-    box-sizing: border-box;
-}
-
-.emp-form input:focus {
-    outline: none;
-    border-color: var(--wt-gold);
-    box-shadow: 0 0 0 3px rgba(176, 138, 62, 0.18);
-}
-
-.emp-form .btn-add {
-    grid-column: 1 / -1;
-    justify-self: end;
-    width: auto;
-    margin: 4px 0 0;
-    padding: 0.65rem 1.3rem;
-    border: none;
-    border-radius: 8px;
-    background: var(--wt-ink);
-    color: #fff;
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-.emp-form .btn-add:hover {
-    background: var(--wt-ink-deep);
-}
-
-.emp-team-title {
+.mng-team-title {
     margin-bottom: 4px;
 }
 
-.emp-table tbody tr {
-    cursor: default;
-}
-
-.emp-who {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.emp-avatar {
-    width: 38px;
-    height: 38px;
-    font-size: 17px;
-}
-
-.emp-who strong {
-    display: block;
-    font-weight: 700;
-    color: var(--wt-ink);
-}
-
-.emp-who small {
-    display: block;
-    font-size: 0.8rem;
-    color: #6b7a73;
-}
-
-.emp-table tr.row-inactive .emp-who,
-.emp-table tr.row-inactive td[data-label="Email"] {
-    opacity: 0.55;
-}
-
-.emp-actions-head,
-.emp-actions {
+.mng-actions-head,
+.mng-actions {
     text-align: right;
 }
 
-.emp-actions {
+.mng-actions {
     white-space: nowrap;
 }
 
-.emp-btn {
+.mng-btn {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -3233,171 +2802,56 @@ ol.category-list.is-busy {
     transition: background-color 0.15s, border-color 0.15s, color 0.15s;
 }
 
-.emp-btn i {
+.mng-btn i {
     font-size: 0.75rem;
     color: #8d9a93;
 }
 
-.emp-btn:hover {
+.mng-btn:hover {
     background: #f8f4ea;
     border-color: var(--wt-ink);
 }
 
-.emp-btn--danger {
+.mng-btn--danger {
     color: #a63434;
     border-color: #e2c9c9;
 }
 
-.emp-btn--danger i {
+.mng-btn--danger i {
     color: #a63434;
 }
 
-.emp-btn--danger:hover {
+.mng-btn--danger:hover {
     background: #f7e4e4;
     border-color: #a63434;
 }
 
-.emp-btn--primary {
+.mng-btn--primary {
     background: var(--wt-ink);
     color: #fff;
     border-color: var(--wt-ink);
 }
 
-.emp-btn--primary i {
+.mng-btn--primary i {
     color: #fff;
 }
 
-.emp-btn--primary:hover {
+.mng-btn--primary:hover {
     background: var(--wt-ink-deep);
 }
 
 /* Change email / password dialogs */
-#emailModal,
-#passwordModal {
-    z-index: 3000;
-    background-color: rgba(10, 20, 17, 0.6);
-}
 
-#emailModal .modal-content,
-#passwordModal .modal-content {
-    position: relative;
-    width: min(440px, calc(100vw - 2rem));
-    max-width: none;
-    margin: 18vh auto 0;
-    padding: 32px 28px 24px;
-    border: none;
-    border-radius: 14px;
-    background: #fff;
-    box-shadow: 0 24px 60px rgba(10, 20, 17, 0.35);
-    text-align: center;
-}
-
-#emailModal .close,
-#passwordModal .close {
-    position: absolute;
-    top: 10px;
-    right: 16px;
-    float: none;
-    font-size: 26px;
-    line-height: 1;
-    color: #8d9a93;
-    cursor: pointer;
-}
-
-#emailModal h3,
-#passwordModal h3 {
-    margin-bottom: 6px;
-    font-family: var(--wt-font-display);
-    font-size: 26px;
-    font-weight: 600;
-    color: var(--wt-ink);
-}
-
-#emailModal p,
-#passwordModal p {
-    margin: 0 0 18px;
-    font-size: 0.9rem;
-    color: #6b7a73;
-}
-
-.emp-dialog-form input {
-    width: 100%;
-    margin: 0;
-    padding: 0.65rem 0.8rem;
-    border: 1px solid #d9d3c4;
-    border-radius: 8px;
-    font-size: 0.95rem;
-    color: var(--wt-ink);
-    box-sizing: border-box;
-}
-
-.emp-dialog-form input:focus {
-    outline: none;
-    border-color: var(--wt-gold);
-    box-shadow: 0 0 0 3px rgba(176, 138, 62, 0.18);
-}
-
-.emp-dialog-form .modal-buttons {
-    display: flex;
-    gap: 12px;
-    margin-top: 22px;
-}
-
-.emp-dialog-form .modal-buttons .btn {
-    flex: 1;
-    width: auto;
-    min-height: 44px;
-    margin: 0;
-    padding: 10px 18px;
-    border: 1px solid transparent;
-    border-radius: 8px;
-    font-size: 15px;
-    font-weight: 600;
-    cursor: pointer;
-}
-
-/* Tablets and phones: employee rows become cards */
+/* Tablets and phones: table rows become cards */
 @media (max-width: 1200px) {
-    .emp-table thead {
-        display: none;
-    }
-    .emp-table,
-    .emp-table tbody,
-    .emp-table tr,
-    .emp-table td {
-        display: block;
-        width: 100%;
-    }
-    .emp-table tr {
-        padding: 14px 0;
-        border-bottom: 1px solid #f1ece1;
-    }
-    .emp-table td {
-        padding: 4px 0;
-        border: none;
-        text-align: left;
-    }
-    .emp-table td[data-label="Email"],
-    .emp-table td[data-label="Status"] {
-        display: flex;
-        justify-content: space-between;
-        gap: 12px;
-        overflow-wrap: anywhere;
-    }
-    .emp-table td[data-label="Email"]::before,
-    .emp-table td[data-label="Status"]::before {
-        content: attr(data-label);
-        color: #6b7a73;
-        font-weight: 500;
-    }
-    .emp-actions {
+    .mng-actions {
         display: flex !important;
         flex-wrap: wrap;
         gap: 6px;
         padding-top: 10px !important;
         white-space: normal;
     }
-    .emp-btn {
+    .mng-btn {
         flex: 1 1 auto;
         justify-content: center;
         margin: 0;
@@ -3405,72 +2859,9 @@ ol.category-list.is-busy {
 }
 
 @media (max-width: 768px) {
-    .employee-section {
+    .manage-section {
         padding: 18px 16px;
     }
-    .emp-form {
-        grid-template-columns: minmax(0, 1fr);
-    }
-    .emp-form .btn-add {
-        justify-self: stretch;
-    }
-}
-
-/* Employee cards on tablets/phones: override older table-card rules */
-@media (max-width: 1200px) {
-    #employee-table-body tr {
-        margin: 0;
-        padding: 14px 0;
-        border: none;
-        border-bottom: 1px solid #f1ece1;
-        border-radius: 0;
-        background: none;
-        box-shadow: none;
-    }
-    #employee-table-body td {
-        width: 100%;
-        padding: 4px 0;
-        border: none;
-    }
-    #employee-table-body td::before {
-        content: none;
-    }
-    #employee-table-body td[data-label="Email"]::before,
-    #employee-table-body td[data-label="Status"]::before {
-        content: attr(data-label);
-        flex: none;
-        font-size: 0.85rem;
-        font-weight: 500;
-        text-transform: none;
-        letter-spacing: 0;
-        color: #6b7a73;
-    }
-    #employee-table-body td[data-label="Email"],
-    #employee-table-body td[data-label="Status"] {
-        justify-content: space-between;
-    }
-}
-
-/* Older rules style every button in these dialogs dark; restore the white Cancel */
-#emailModal .modal-buttons .btn-secondary,
-#passwordModal .modal-buttons .btn-secondary {
-    background: #fff;
-    color: var(--wt-ink);
-    border: 1px solid #c3cbc5;
-}
-#emailModal .modal-buttons .btn-secondary:hover,
-#passwordModal .modal-buttons .btn-secondary:hover {
-    background: var(--wt-cream);
-    border-color: var(--wt-ink);
-}
-#emailModal .modal-buttons .btn-primary,
-#passwordModal .modal-buttons .btn-primary {
-    background: var(--wt-ink);
-    color: #fff;
-}
-#emailModal .modal-buttons .btn-primary:hover,
-#passwordModal .modal-buttons .btn-primary:hover {
-    background: var(--wt-ink-deep);
 }
 
 /* =========================================================
@@ -3882,10 +3273,10 @@ ol.category-list.is-busy {
     .mi-table .photo-wrap {
         align-items: flex-end;
     }
-    #menu-table-body td.emp-actions {
+    #menu-table-body td.mng-actions {
         justify-content: flex-end;
     }
-    #menu-table-body td.emp-actions::before {
+    #menu-table-body td.mng-actions::before {
         content: none;
     }
 }
@@ -3975,7 +3366,7 @@ ol.category-list.is-busy {
         flex: none;
         margin-left: 0;
     }
-    #menu-table-body td.emp-actions .emp-btn {
+    #menu-table-body td.mng-actions .mng-btn {
         flex: none;
     }
 }
@@ -4114,4 +3505,117 @@ ol.category-list.is-busy {
     background: #f7e4e4;
     color: #a63434;
     font-size: 22px;
+}
+
+/* =========================================================
+   GCash payment check (admin)
+   ========================================================= */
+.rl-badge--topay { background: #fbecd2; color: #8a5a12; }
+.rl-badge--paid  { background: #e3f1e8; color: #2e7d4f; }
+
+.rd-balance {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #f8f4ea;
+}
+.rd-balance span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--wt-ink);
+}
+.rd-balance strong {
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--wt-ink);
+}
+.rd-received--pending {
+    color: #8a5a12;
+    font-weight: 600;
+}
+
+.btn-payment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    margin: 14px 0 10px;
+    padding: 0.75rem 0.5rem;
+    border: 1.5px solid #b08a3e;
+    border-radius: 8px;
+    background: #b08a3e;
+    color: #fff;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+.btn-payment:hover {
+    background: #9a7632;
+}
+.btn-payment.is-done {
+    background: #fff;
+    color: #7a5f25;
+}
+.btn-payment.is-done:hover {
+    background: #f8f4ea;
+}
+
+#paymentModal .pm-facts {
+    margin: 0 0 14px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #f8f4ea;
+    text-align: left;
+}
+#paymentModal .pm-facts div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 0;
+    font-size: 0.88rem;
+}
+#paymentModal .pm-facts dt {
+    color: #6b7a73;
+}
+#paymentModal .pm-facts dd {
+    margin: 0;
+    font-weight: 600;
+    color: var(--wt-ink);
+    font-variant-numeric: tabular-nums;
+}
+#paymentModal .pm-form {
+    text-align: left;
+}
+#paymentModal .pm-form label {
+    display: block;
+    margin-bottom: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--wt-ink);
+}
+#paymentModal .pm-form input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1.5px solid #d9d3c4;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 1rem;
+}
+#paymentModal .pm-form input:focus {
+    outline: none;
+    border-color: var(--wt-ink);
+}
+#paymentModal .pm-error {
+    min-height: 1.2em;
+    margin: 6px 0 0;
+    font-size: 0.82rem;
+    color: #a63434;
 }

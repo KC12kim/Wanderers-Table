@@ -1,4 +1,4 @@
-"""Session-based login helpers for staff (admins and employees)."""
+"""Session-based login helpers for the admin (the only staff account)."""
 
 from functools import wraps
 
@@ -10,13 +10,13 @@ def repo():
 
 
 def current_user():
-    """The logged-in staff user (re-read from the DB on each request so a
-    deactivated account or changed role takes effect immediately)."""
+    """The logged-in admin (re-read from the DB on each request so a
+    deactivated account takes effect immediately)."""
     if "user" not in g:
         user_id = session.get("user_id")
         user = repo().get_user(user_id) if user_id is not None else None
-        if user is not None and not user.get("active", True):
-            user = None  # deactivated accounts are logged out immediately
+        if user is not None and (not user.get("active", True) or user["role"] != "admin"):
+            user = None  # deactivated / non-admin accounts are logged out immediately
         if user is None and user_id is not None:
             session.clear()
         g.user = user
@@ -29,7 +29,7 @@ def public_user(user):
 
 
 def dashboard_for(user):
-    return url_for("pages.admin") if user["role"] == "admin" else url_for("pages.employee")
+    return url_for("pages.admin")
 
 
 def api_login_required(*roles):

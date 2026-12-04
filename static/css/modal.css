@@ -1032,3 +1032,25 @@ html.bk-locked {
 .bk-foot--stack {
     flex-direction: column;
 }
+
+/* My Booking: status lookup */
+.bk-lookup-form .bk-btn {
+    margin-top: 6px;
+}
+.bk-lookup-result {
+    margin-top: 20px;
+}
+.bk-lookup-status {
+    margin-bottom: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: #f8f4ea;
+    text-align: center;
+}
+.bk-lookup-status p {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 1.45;
+    color: #55635c;
+}
+.bk-state--confirmed { background: #e3f1e8; color: #2e7d4f !important; }

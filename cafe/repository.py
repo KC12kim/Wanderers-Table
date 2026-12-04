@@ -17,7 +17,7 @@ RESERVATION_COLUMNS = """
     reservation_token, reservation_type, name, email, contact_number,
     number_of_guests, occasion, date, start_time, end_time, hours,
     projector, mic, estimated_price, payment_method, payment_id, state,
-    created_at
+    amount_paid, payment_verified_at, payment_verified_by, created_at
 """
 
 
@@ -168,6 +168,26 @@ class PostgresRepository:
             ).fetchone()
         return None, ("not_active" if exists else "not_found")
 
+    def record_payment(self, token, amount, username):
+        """Admin confirms the GCash downpayment arrived (ACTIVE bookings only).
+
+        Returns (row, error) where error is 'not_found' or 'not_active'.
+        """
+        with self.pool.connection() as conn:
+            row = conn.execute(
+                f"""update reservations
+                    set amount_paid = %s, payment_verified_at = now(), payment_verified_by = %s
+                    where reservation_token = %s and state = 'ACTIVE'
+                    returning {RESERVATION_COLUMNS}""",
+                [amount, username, token],
+            ).fetchone()
+            if row:
+                return _clean(row), None
+            exists = conn.execute(
+                "select 1 from reservations where reservation_token = %s", [token]
+            ).fetchone()
+        return None, ("not_active" if exists else "not_found")
+
     # ------------------------------------------------------------- users
 
     def get_user_by_username(self, username):
@@ -214,40 +234,6 @@ class PostgresRepository:
                 """insert into users (username, name, email, password_hash, role)
                    values (%s, %s, %s, %s, %s) returning id, username, name, email, role""",
                 [username, name, email, password_hash, role],
-            ).fetchone()
-        return _clean(row)
-
-    def list_employees(self):
-        with self.pool.connection() as conn:
-            rows = conn.execute(
-                "select username, name, email, active, created_at from users where role = 'employee' order by username"
-            ).fetchall()
-        return [_clean(r) for r in rows]
-
-    def set_employee_active(self, username, active):
-        """Deactivate/reactivate an employee. Accounts are never deleted."""
-        with self.pool.connection() as conn:
-            row = conn.execute(
-                """update users set active = %s where username = %s and role = 'employee'
-                   returning username, name, active""",
-                [active, username],
-            ).fetchone()
-        return _clean(row)
-
-    def set_employee_password(self, username, password_hash):
-        with self.pool.connection() as conn:
-            cur = conn.execute(
-                "update users set password_hash = %s where username = %s and role = 'employee'",
-                [password_hash, username],
-            )
-        return cur.rowcount > 0
-
-    def set_employee_email(self, username, email):
-        with self.pool.connection() as conn:
-            row = conn.execute(
-                """update users set email = %s where username = %s and role = 'employee'
-                   returning username, name, email, active""",
-                [email, username],
             ).fetchone()
         return _clean(row)
 

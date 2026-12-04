@@ -4,14 +4,14 @@
 -- inserted when the menu is empty.
 
 -- ---------------------------------------------------------------
--- Staff accounts (admins and employees share one table)
+-- Admin accounts (the only staff login)
 -- ---------------------------------------------------------------
 create table if not exists users (
     id             bigint generated always as identity primary key,
     username       text not null unique,
     name           text not null,
     password_hash  text not null,
-    role           text not null check (role in ('admin', 'employee')),
+    role           text not null check (role = 'admin'),
     created_at     timestamptz not null default now()
 );
 
@@ -150,3 +150,16 @@ create table if not exists password_resets (
 create index if not exists password_resets_user_idx on password_resets (user_id, created_at);
 alter table password_resets enable row level security;
 
+-- ---------------------------------------------------------------
+-- Update 5: admin-only staff, and the admin confirms GCash payments.
+-- Customers pay a 50% downpayment by GCash QR; the admin checks the
+-- GCash app and records the amount that actually arrived.
+-- (Safe to run on an existing database.)
+-- ---------------------------------------------------------------
+delete from users where role <> 'admin';   -- employee accounts are no longer used
+alter table users drop constraint if exists users_role_check;
+alter table users add constraint users_role_check check (role = 'admin');
+
+alter table reservations add column if not exists amount_paid numeric(10, 2) check (amount_paid >= 0);
+alter table reservations add column if not exists payment_verified_at timestamptz;
+alter table reservations add column if not exists payment_verified_by text;

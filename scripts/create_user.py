@@ -1,8 +1,7 @@
-"""Create a staff account (admin or employee) in the Supabase database.
+"""Create an admin account in the Supabase database (admins are the only staff accounts).
 
 Usage (from the project folder, with .env filled in):
-    python scripts/create_user.py admin   <username> "<Full Name>"
-    python scripts/create_user.py employee <username> "<Full Name>"
+    python scripts/create_user.py admin <username> "<Full Name>"
 
 You will be asked for the password (it is not shown or saved in shell history).
 """
@@ -21,7 +20,7 @@ from cafe.repository import PostgresRepository
 
 
 def main():
-    if len(sys.argv) != 4 or sys.argv[1] not in ("admin", "employee"):
+    if len(sys.argv) != 4 or sys.argv[1] != "admin":
         print(__doc__)
         sys.exit(1)
     role, username, name = sys.argv[1], sys.argv[2].strip(), sys.argv[3].strip()

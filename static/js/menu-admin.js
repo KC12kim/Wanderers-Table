@@ -440,7 +440,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             const toggle = el("button", {
                 type: "button",
-                className: item.available ? "emp-btn emp-btn--danger" : "emp-btn emp-btn--primary",
+                className: item.available ? "mng-btn mng-btn--danger" : "mng-btn mng-btn--primary",
             }, [icon(item.available ? "fa-regular fa-eye-slash" : "fa-regular fa-eye"), item.available ? " Hide" : " Show"]);
             toggle.addEventListener("click", async () => {
                 toggle.disabled = true;
@@ -450,7 +450,7 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             const actions = cell(toggle, "Action");
-            actions.className = "emp-actions";
+            actions.className = "mng-actions";
             tr.append(
                 photoCell(item),
                 editableCell(item, "name", nameOptions),

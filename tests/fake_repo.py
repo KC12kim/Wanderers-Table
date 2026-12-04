@@ -7,7 +7,7 @@ PUBLIC_RES_FIELDS = (
     "reservation_token", "reservation_type", "name", "email", "contact_number",
     "number_of_guests", "occasion", "date", "start_time", "end_time", "hours",
     "projector", "mic", "estimated_price", "payment_method", "payment_id", "state",
-    "created_at",
+    "amount_paid", "payment_verified_at", "payment_verified_by", "created_at",
 )
 
 
@@ -61,9 +61,20 @@ class FakeRepository:
         problem = check_conflict(self.find_overlapping(data["date"], data["start_offset"], data["end_offset"]))
         if problem:
             return None, problem
-        row = dict(data, state="ACTIVE", created_at=datetime.now(timezone.utc).isoformat())
+        row = dict(data, state="ACTIVE", amount_paid=None, payment_verified_at=None,
+                   payment_verified_by=None, created_at=datetime.now(timezone.utc).isoformat())
         self.reservations.append(row)
         return self._public(row), None
+
+    def record_payment(self, token, amount, username):
+        for r in self.reservations:
+            if r["reservation_token"] == token:
+                if r["state"] != "ACTIVE":
+                    return None, "not_active"
+                r.update(amount_paid=amount, payment_verified_by=username,
+                         payment_verified_at=datetime.now(timezone.utc).isoformat())
+                return self._public(r), None
+        return None, "not_found"
 
     def set_reservation_state(self, token, new_state):
         for r in self.reservations:
@@ -100,17 +111,6 @@ class FakeRepository:
                            "password_hash": password_hash, "role": role, "active": True}
         return {"id": uid, "username": username, "name": name, "email": email, "role": role}
 
-    def list_employees(self):
-        return [{"username": u["username"], "name": u["name"], "email": u.get("email"), "active": u["active"]}
-                for u in self.users.values() if u["role"] == "employee"]
-
-    def set_employee_email(self, username, email):
-        for u in self.users.values():
-            if u["username"] == username and u["role"] == "employee":
-                u["email"] = email
-                return {"username": username, "name": u["name"], "email": email, "active": u["active"]}
-        return None
-
     # password resets
     def _now(self):
         return datetime.now(timezone.utc)
@@ -144,20 +144,6 @@ class FakeRepository:
             if other["user_id"] == r["user_id"]:
                 other["used"] = True
         return True
-
-    def set_employee_active(self, username, active):
-        for u in self.users.values():
-            if u["username"] == username and u["role"] == "employee":
-                u["active"] = active
-                return {"username": u["username"], "name": u["name"], "active": active}
-        return None
-
-    def set_employee_password(self, username, password_hash):
-        for u in self.users.values():
-            if u["username"] == username and u["role"] == "employee":
-                u["password_hash"] = password_hash
-                return True
-        return False
 
     def update_user_field(self, user_id, field, value):
         self.users[user_id][field] = value

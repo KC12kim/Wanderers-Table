@@ -1,4 +1,4 @@
-/* Staff dashboard: reservations list/history, details, complete/cancel, logout. */
+/* Admin dashboard: reservations list/history, details, payment check, complete/cancel, logout. */
 document.addEventListener("DOMContentLoaded", () => {
     const $ = (id) => document.getElementById(id);
 
@@ -6,12 +6,12 @@ document.addEventListener("DOMContentLoaded", () => {
         "reservation-list-section": [$("reservation-list-section")],
         "reservation-history-section": [$("reservation-history-section")],
         "user-section": [$("user-section")],
-        "employee-section": [$("employee-section")],
         "menu-section": [$("menu-section")],
     };
     const detailSections = [$("reservation-details-section"), $("reservation-historydetails-section")];
 
     let selectedToken = null;
+    let selectedReservation = null;
     let pendingState = null;
 
     /* ---------------- generic modal helpers ---------------- */
@@ -139,11 +139,14 @@ document.addEventListener("DOMContentLoaded", () => {
         reservations.forEach((r) => {
             const tr = document.createElement("tr");
             tr.dataset.state = (r.state || "").toLowerCase();
+            tr.dataset.token = r.reservation_token;
             const isEvent = r.reservation_type === "event";
             const typeBadge = badge(isEvent ? "Event" : "Regular", isEvent ? "event" : "regular");
             const time = `${toAMPM(r.start_time)} – ${toAMPM(r.end_time)}`;
+            const payBadge = r.payment_verified ? badge("Confirmed", "paid") : badge("To check", "topay");
             const cells = type === "list"
-                ? [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Guests", r.number_of_guests], ["Type", typeBadge]]
+                ? [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Guests", r.number_of_guests],
+                   ["Type", typeBadge], ["Payment", payBadge]]
                 : [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Type", typeBadge],
                    ["Status", badge(r.state.charAt(0) + r.state.slice(1).toLowerCase(), r.state.toLowerCase())]];
             cells.forEach(([label, value], i) => {
@@ -179,9 +182,24 @@ document.addEventListener("DOMContentLoaded", () => {
         set("price", peso(r.estimated_price));
         set("payment", r.payment_method || "---");
         set("paymentid", r.payment_id || "---");
+        set("downpayment", peso(r.downpayment));
+        set("balance", peso(r.balance));
+        const received = $(`detail-received-${type}`);
+        if (r.payment_verified) {
+            const when = r.payment_verified_at ? new Date(r.payment_verified_at).toLocaleDateString() : "";
+            received.textContent = `${peso(r.amount_paid)} (checked by ${r.payment_verified_by || "admin"}${when ? ", " + when : ""})`;
+            received.className = "";
+        } else {
+            received.textContent = "Not yet confirmed";
+            received.className = "rd-received--pending";
+        }
 
         if (type === "list") {
             selectedToken = r.reservation_token;
+            selectedReservation = r;
+            const payBtn = $("btn-payment-list");
+            payBtn.querySelector("span").textContent = r.payment_verified ? "Edit Payment Received" : "Confirm Payment";
+            payBtn.classList.toggle("is-done", r.payment_verified);
             $("reservation-details-section").style.display = "block";
         } else {
             const done = r.state === "COMPLETED";
@@ -246,6 +264,63 @@ document.addEventListener("DOMContentLoaded", () => {
             text.textContent = "Failed to update reservation.";
         }
         setTimeout(() => closeModal("actionModal"), 1200);
+    });
+
+    /* ---------------- admin confirms the GCash downpayment ---------------- */
+    const payForm = $("paymentForm");
+    const payInput = $("pm-amount");
+    const payError = $("pm-error");
+
+    $("btn-payment-list").addEventListener("click", () => {
+        const r = selectedReservation;
+        if (!r) return;
+        $("pm-token").textContent = r.reservation_token;
+        $("pm-ref").textContent = r.payment_id || "---";
+        $("pm-expected").textContent = peso(r.downpayment);
+        $("pm-total").textContent = peso(r.estimated_price);
+        payInput.max = r.estimated_price;
+        payInput.value = r.payment_verified ? r.amount_paid : r.downpayment;
+        payError.textContent = "";
+        $("pm-save").disabled = false;
+        openModal("paymentModal");
+        payInput.focus();
+        payInput.select();
+    });
+
+    payForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const r = selectedReservation;
+        const amount = parseFloat(payInput.value);
+        if (!r) return;
+        if (!(amount > 0) || amount > r.estimated_price) {
+            payError.textContent = `Enter an amount from 0.01 to ${peso(r.estimated_price)}.`;
+            return;
+        }
+        $("pm-save").disabled = true;
+        try {
+            const res = await fetch(`/api/reservations/${encodeURIComponent(r.reservation_token)}/payment`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ amount_received: amount }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 401) return (window.location.href = "/login");
+            if (!res.ok) {
+                payError.textContent = data.message || "Could not save the payment.";
+                $("pm-save").disabled = false;
+                return;
+            }
+            closeModal("paymentModal");
+            await loadAll();
+            showDetails(data.reservation, "list");
+            const row = Array.from($("reservation-table-body-list").rows)
+                .find((tr) => tr.dataset.token === data.reservation.reservation_token);
+            if (row) row.classList.add("selected");
+        } catch (err) {
+            console.error(err);
+            payError.textContent = "Network error. Please try again.";
+            $("pm-save").disabled = false;
+        }
     });
 
     /* ---------------- search + status filter (all words must match) ---------------- */

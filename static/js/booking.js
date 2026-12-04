@@ -418,8 +418,9 @@
         $("rs_start").textContent = toAMPM(r.start_time);
         $("rs_end").textContent = toAMPM(r.end_time);
         $("rs_equip").textContent = equipmentText(r);
-        $("rs_state").textContent = r.state.charAt(0) + r.state.slice(1).toLowerCase();
-        $("rs_state").className = "bk-state bk-state--" + r.state.toLowerCase();
+        const status = statusInfo(r);
+        $("rs_state").textContent = status.label;
+        $("rs_state").className = "bk-state bk-state--" + status.kind;
         $("rs_balance").textContent = peso(r.balance);
         showModal("reservationSuccessModal");
 
@@ -474,7 +475,7 @@
             ["Downpayment paid (GCash)", peso(r.downpayment)],
             ["Balance due at the restaurant", peso(r.balance)],
         ];
-        const H = 330 + (details.length + items.length + payment.length) * 34 + 3 * 70 + 120;
+        const H = 330 + (details.length + items.length + payment.length) * 34 + 3 * 70 + 150;
 
         const canvas = document.createElement("canvas");
         canvas.width = W * SCALE;
@@ -556,6 +557,7 @@
         ctx.font = `400 13px ${body}`;
         ctx.fillText("Your downpayment will be checked against our GCash records.", W / 2, y);
         ctx.fillText("Please show this receipt or your reservation ID when you arrive.", W / 2, (y += 20));
+        ctx.fillText(`Check your booking status: ${window.location.origin}/?booking=${r.reservation_token}`, W / 2, (y += 20));
 
         const link = document.createElement("a");
         link.download = `receipt-${r.reservation_token}.png`;
@@ -571,7 +573,91 @@
         }))
     );
 
+    /* ---------------- My Booking: status lookup by reservation ID ---------------- */
+    function statusInfo(r) {
+        if (r.state === "CANCELLED") {
+            return { label: "Cancelled", kind: "cancelled",
+                     note: "This reservation was cancelled. Please contact the restaurant if you have questions." };
+        }
+        if (r.state === "COMPLETED") {
+            return { label: "Completed", kind: "completed", note: "Thank you for dining with us!" };
+        }
+        if (r.payment_verified) {
+            return { label: "Confirmed", kind: "confirmed",
+                     note: "We received your GCash downpayment. Please pay the balance at the restaurant." };
+        }
+        return { label: "Checking payment", kind: "pending",
+                 note: "You're booked. We're checking your GCash payment; this will show Confirmed once it's done." };
+    }
+
+    const lookupInput = $("lookup_id");
+    const lookupError = $("lookupError");
+
+    function openLookup(id = "") {
+        lookupInput.value = id;
+        lookupError.textContent = "";
+        $("lookupResult").hidden = true;
+        showModal("lookupModal");
+        if (id) lookupReservation();
+        else lookupInput.focus();
+    }
+
+    async function lookupReservation() {
+        const id = lookupInput.value.trim().toUpperCase();
+        lookupError.textContent = "";
+        $("lookupResult").hidden = true;
+        if (!/^RSV-[0-9A-F]{10}$/.test(id)) {
+            lookupError.textContent = "Enter your reservation ID, e.g. RSV-1A2B3C4D5E.";
+            return;
+        }
+        $("lookupBtn").disabled = true;
+        try {
+            const res = await fetch(`/api/reservations/${encodeURIComponent(id)}`);
+            if (res.status === 404) {
+                lookupError.textContent = "No reservation found with that ID.";
+                return;
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            const r = await res.json();
+            const status = statusInfo(r);
+            $("lk_state").textContent = status.label;
+            $("lk_state").className = "bk-state bk-state--" + status.kind;
+            $("lk_note").textContent = status.note;
+            $("lk_token").textContent = r.reservation_token;
+            $("lk_name").textContent = r.name;
+            $("lk_date").textContent = niceDate(r.date);
+            $("lk_time").textContent = `${toAMPM(r.start_time)} – ${toAMPM(r.end_time)}`;
+            $("lk_guests").textContent = r.number_of_guests;
+            $("lk_total").textContent = peso(r.estimated_price);
+            $("lk_paid").textContent = r.payment_verified
+                ? `${peso(r.amount_paid)} received`
+                : `${peso(r.downpayment)} (being checked)`;
+            $("lk_balance").textContent = r.state === "CANCELLED" ? "—" : peso(r.balance);
+            $("lookupResult").hidden = false;
+        } catch (err) {
+            console.error(err);
+            lookupError.textContent = "Could not check right now. Please try again.";
+        } finally {
+            $("lookupBtn").disabled = false;
+        }
+    }
+
+    $("lookupForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        lookupReservation();
+    });
+    document.querySelectorAll(".myBookingBtn").forEach((el) =>
+        el.addEventListener("click", (e) => {
+            e.preventDefault();
+            openLookup();
+        })
+    );
+
     /* init */
     closeAllModals();
     setType("regular");
+
+    // /?booking=RSV-XXXX (link on the receipt) opens the status lookup
+    const bookingParam = new URLSearchParams(window.location.search).get("booking");
+    if (bookingParam !== null) openLookup(bookingParam.trim());
 })();
