@@ -299,12 +299,13 @@ h1, h2,
     gap: 16px;
 }
 
+/* logo and name centered over the "Fine Dining" tagline */
 .sf-brand .wt-brand--stacked {
-    align-items: flex-start;
+    align-items: center;
 }
 
 .sf-brand .wt-brand--stacked .wt-brand__text {
-    align-items: flex-start;
+    align-items: center;
 }
 
 .sf-brand p {
