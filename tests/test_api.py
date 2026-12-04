@@ -9,7 +9,7 @@ from conftest import login
 from cafe.booking import now_manila
 
 
-def future_date(days=3):
+def future_date(days=10):   # far enough ahead for events (1 week minimum)
     return (now_manila().date() + timedelta(days=days)).isoformat()
 
 
@@ -24,10 +24,16 @@ def reservation(**overrides):
         "date": future_date(),
         "start_time": "18:00",
         "hours": 2,
+        "tables": 1,
+        "extra_chairs": 0,
         "payment_reference": "1234567890123",
     }
     body.update(overrides)
     return body
+
+
+def event(**overrides):
+    return reservation(**{"reservation_type": "event", "tables": 5, "number_of_guests": 20, **overrides})
 
 
 # ---------------- health / menu / pages ----------------
@@ -65,7 +71,8 @@ def test_create_reservation_201(client, repo):
     res = r.json["reservation"]
     assert res["reservation_token"].startswith("RSV-")
     assert res["state"] == "ACTIVE"
-    assert res["estimated_price"] == 50 * 2 * 4
+    assert res["estimated_price"] == 200 + 100 * 2          # 1 table for 2 hours
+    assert res["tables"] == 1 and res["extra_chairs"] == 0
     assert r.headers["Location"].endswith(res["reservation_token"])
     assert len(repo.reservations) == 1
 
@@ -106,36 +113,53 @@ def test_create_reservation_400_on_malformed_json(client):
 
 
 def test_create_reservation_409_when_event_booked(client):
-    assert client.post("/api/reservations", json=reservation(reservation_type="event")).status_code == 201
+    assert client.post("/api/reservations", json=event()).status_code == 201
     r = client.post("/api/reservations", json=reservation(start_time="19:00", hours=1))
     assert r.status_code == 409
 
 
 def test_create_reservation_409_over_capacity(client):
-    assert client.post("/api/reservations", json=reservation(number_of_guests=18)).status_code == 201
-    assert client.post("/api/reservations", json=reservation(number_of_guests=3)).status_code == 409
-    assert client.post("/api/reservations", json=reservation(number_of_guests=2)).status_code == 201
+    for _ in range(4):                                       # 8 of the 10 tables
+        assert client.post("/api/reservations", json=reservation(tables=2, number_of_guests=8)).status_code == 201
+    assert client.post("/api/reservations", json=reservation(tables=1)).status_code == 201   # 9 tables
+    r = client.post("/api/reservations", json=reservation(tables=2, number_of_guests=8))
+    assert r.status_code == 409 and "1 table(s) left" in r.json["message"]
+    assert client.post("/api/reservations", json=reservation(tables=1)).status_code == 201   # the last one
 
 
-def test_back_to_back_bookings_do_not_conflict(client):
-    assert client.post("/api/reservations", json=reservation(reservation_type="event", start_time="14:00", hours=2)).status_code == 201
-    assert client.post("/api/reservations", json=reservation(reservation_type="event", start_time="16:00", hours=2)).status_code == 201
+def test_overtime_allowance_is_kept_free(client):
+    # regular 18:00-20:00 may run over until 20:30
+    assert client.post("/api/reservations", json=reservation(start_time="18:00", hours=2)).status_code == 201
+    assert client.post("/api/reservations", json=event(start_time="20:00", hours=2)).status_code == 409
+    assert client.post("/api/reservations", json=event(start_time="21:00", hours=2)).status_code == 201
+
+
+def test_events_one_after_another_leave_an_hour_for_overtime(client):
+    assert client.post("/api/reservations", json=event(start_time="12:00", hours=2)).status_code == 201
+    assert client.post("/api/reservations", json=event(start_time="14:00", hours=2)).status_code == 409
+    assert client.post("/api/reservations", json=event(start_time="15:00", hours=2)).status_code == 201
+
+
+def test_event_needs_a_week_ahead_over_the_api(client):
+    r = client.post("/api/reservations", json=event(date=future_date(3)))
+    assert r.status_code == 400 and "date" in r.json["errors"]
 
 
 # ---------------- quote ----------------
 
 def test_quote_200_does_not_save(client, repo):
     r = client.post("/api/reservations/quote",
-                    json=reservation(reservation_type="event", hours=2.5, projector=True))
+                    json=event(tables=10, extra_chairs=10, number_of_guests=50, hours=3))
     assert r.status_code == 200
-    assert r.json["estimated_price"] == (1000 + 150) * 3
+    assert r.json["estimated_price"] == 10 * 200 + 10 * 3 * 100 + 10 * 50
     assert r.json["end_time"] == "21:00"
+    assert r.json["overtime_minutes"] == 60 and r.json["overtime_fee"] == 1000
     assert repo.reservations == []
 
 
 def test_quote_400_and_409(client):
-    assert client.post("/api/reservations/quote", json=reservation(start_time="10:00")).status_code == 400
-    client.post("/api/reservations", json=reservation(reservation_type="event"))
+    assert client.post("/api/reservations/quote", json=reservation(start_time="09:00")).status_code == 400
+    client.post("/api/reservations", json=event())
     assert client.post("/api/reservations/quote", json=reservation()).status_code == 409
 
 
@@ -178,7 +202,7 @@ def test_complete_and_cancel_flow(client):
 
 
 def test_cancelled_slot_can_be_rebooked(client):
-    token = client.post("/api/reservations", json=reservation(reservation_type="event")).json["reservation"]["reservation_token"]
+    token = client.post("/api/reservations", json=event()).json["reservation"]["reservation_token"]
     login(client, "admin", "adminpass1")
     client.patch(f"/api/reservations/{token}", json={"state": "CANCELLED"})
     assert client.post("/api/reservations", json=reservation()).status_code == 201

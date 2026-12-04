@@ -1054,3 +1054,21 @@ html.bk-locked {
     color: #55635c;
 }
 .bk-state--confirmed { background: #e3f1e8; color: #2e7d4f !important; }
+
+/* Tables & chairs + overtime note */
+.bk-chair-count {
+    max-width: 260px;
+    margin-top: 12px;
+}
+.bk-modal .bk-overtime {
+    display: block;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: #fbf0d9;
+    color: #7a5a1c;
+    line-height: 1.45;
+}
+#seatsText {
+    margin-top: 10px;
+}

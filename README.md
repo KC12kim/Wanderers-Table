@@ -16,17 +16,26 @@ Browser ──HTTPS──▶ Render (Flask app) ──SQL over TLS──▶ Supa
 ## Features
 
 - **Customers:** browse the menu (loaded from the database), book a regular table or the whole restaurant for an event, see the live price, pay a 50% downpayment by scanning the restaurant's GCash QR code and entering the GCash reference number, download a receipt, and check their booking status any time under **My Booking** with their reservation ID.
-- **Business rules (checked on the server):** open 1:00 PM–1:00 AM, no past dates, at most 20 regular guests at a time, events need an empty slot, and prices are calculated on the server.
+- **Business rules (checked on the server):** open 10:00 AM–11:00 PM, regular bookings up to 2 hours and events up to 6 hours, no past dates, at most 20 regular guests at a time, events need an empty slot, and prices are calculated on the server.
 - **Admin (the only staff account):** log in, view active reservations and history, search, confirm each GCash downpayment by entering the amount received (the balance updates), mark bookings Completed or Cancelled, and manage the menu.
 
 ## Pricing rules
 
-| Booking | Rate |
-|---|---|
-| Regular, under 2 hours | Php 75 per guest (flat) |
-| Regular, 2 hours or more | Php 50 per guest per hour (hours rounded up) |
-| Event (whole restaurant) | Php 1,000 per hour (hours rounded up) |
-| Projector / speaker with mic (events only) | +Php 150 per hour each |
+The restaurant has **10 tables**. Each table comes with 4 chairs and can take up to 2 more (6 max).
+
+| | Regular | Event (whole restaurant) |
+|---|---|---|
+| Tables | 1–2 per booking (10 in use at once, max) | 1–10 |
+| Guests | up to the seats booked | up to 50 |
+| Length | 30 min – 2 hours, in 30-minute steps | 1 – 6 hours, in 1-hour steps |
+| Start times | every 30 minutes | on the hour |
+| Booking ahead | any time | at least 1 week |
+| Overtime (paid at the restaurant) | up to 30 min, Php 50 per table | up to 1 hour, Php 100 per table |
+
+**Price (both types):** Php 200 per table + Php 100 per table per hour (Php 50 per half hour)
++ Php 50 per additional chair. Customers pay 50% by GCash when booking.
+The overtime allowance is kept free in the schedule, so a guest who stays longer never clashes
+with the next booking.
 
 ---
 
@@ -71,11 +80,11 @@ Example `POST /api/reservations` body:
   "contact_number": "09171234567",
   "number_of_guests": 10,
   "occasion": "Birthday",
-  "date": "2026-12-20",
+  "date": "2026-12-30",
   "start_time": "18:00",
   "hours": 2,
-  "projector": true,
-  "mic": false,
+  "tables": 3,
+  "extra_chairs": 2,
   "payment_reference": "1234567890123"
 }
 ```

@@ -93,13 +93,17 @@ def with_payment_split(reservation):
         reservation["payment_verified"] = verified
         reservation["balance"] = (booking.balance_after(total, reservation.get("amount_paid"))
                                   if verified else expected_balance)
+        rtype = reservation.get("reservation_type", "regular")
+        reservation["overtime_minutes"] = booking.overtime_minutes(rtype)
+        reservation["overtime_fee"] = booking.overtime_fee(rtype, reservation.get("tables") or 1)
     return reservation
 
 
 PUBLIC_FIELDS = (
     "reservation_token", "reservation_type", "name", "date", "start_time", "end_time",
-    "hours", "number_of_guests", "occasion", "projector", "mic", "state",
+    "hours", "number_of_guests", "occasion", "tables", "extra_chairs", "state",
     "estimated_price", "downpayment", "amount_paid", "payment_verified", "balance",
+    "overtime_minutes", "overtime_fee",
     "payment_method", "payment_id", "created_at",
 )
 
@@ -121,7 +125,8 @@ def quote_reservation():
     data, err = _validated_reservation()
     if err:
         return err
-    overlapping = repo().find_overlapping(data["date"], data["start_offset"], data["end_offset"])
+    overlapping = repo().find_overlapping(
+        data["date"], data["start_offset"], data["end_offset"] + data["overtime_minutes"])
     problem = booking.find_conflict(data, overlapping)
     if problem:
         return error(problem, 409)
@@ -135,6 +140,10 @@ def quote_reservation():
         start_time=data["start_time"],
         end_time=data["end_time"],
         hours=data["hours"],
+        tables=data["tables"],
+        extra_chairs=data["extra_chairs"],
+        overtime_minutes=data["overtime_minutes"],
+        overtime_fee=data["overtime_fee"],
     ), 200
 
 
@@ -158,7 +167,7 @@ def create_reservation():
         message = "Enter the 13-digit reference number from your GCash receipt."
         return error(message, 400, errors={"payment_reference": message})
 
-    record = {k: v for k, v in data.items() if k not in ("breakdown", "requested_hours")}
+    record = {k: v for k, v in data.items() if k not in ("breakdown", "overtime_fee")}
     record["reservation_token"] = "RSV-" + secrets.token_hex(5).upper()
     record["payment_method"] = "GCASH"
     record["payment_id"] = reference

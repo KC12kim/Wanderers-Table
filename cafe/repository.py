@@ -13,10 +13,12 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool, PoolTimeout
 
+from .booking import SLOT_MINUTES
+
 RESERVATION_COLUMNS = """
     reservation_token, reservation_type, name, email, contact_number,
     number_of_guests, occasion, date, start_time, end_time, hours,
-    projector, mic, estimated_price, payment_method, payment_id, state,
+    tables, extra_chairs, estimated_price, payment_method, payment_id, state,
     amount_paid, payment_verified_at, payment_verified_by, created_at
 """
 
@@ -101,13 +103,17 @@ class PostgresRepository:
             ).fetchone()
         return _clean(row)
 
-    def find_overlapping(self, res_date, start_offset, end_offset, conn=None):
+    def find_overlapping(self, res_date, start_offset, blocked_until, conn=None):
+        """ACTIVE bookings on ``res_date`` that clash with the time from
+        ``start_offset`` to ``blocked_until`` (the new booking's end plus its
+        overtime allowance). Existing bookings also count their own overtime."""
         sql = """
-            select reservation_type, number_of_guests from reservations
+            select reservation_type, tables from reservations
             where date = %s and state = 'ACTIVE'
-              and start_offset < %s and end_offset > %s
+              and start_offset < %s
+              and end_offset + case when reservation_type = 'event' then %s else %s end > %s
         """
-        params = [res_date, end_offset, start_offset]
+        params = [res_date, blocked_until, SLOT_MINUTES["event"], SLOT_MINUTES["regular"], start_offset]
         if conn is not None:
             return conn.execute(sql, params).fetchall()
         with self.pool.connection() as c:
@@ -125,7 +131,7 @@ class PostgresRepository:
             with conn.transaction():
                 conn.execute("select pg_advisory_xact_lock(hashtext(%s))", [data["date"]])
                 overlapping = self.find_overlapping(
-                    data["date"], data["start_offset"], data["end_offset"], conn=conn)
+                    data["date"], data["start_offset"], data["end_offset"] + data["overtime_minutes"], conn=conn)
                 problem = check_conflict(overlapping)
                 if problem:
                     return None, problem
@@ -134,13 +140,13 @@ class PostgresRepository:
                     insert into reservations (
                         reservation_token, reservation_type, name, email, contact_number,
                         number_of_guests, occasion, date, start_time, end_time, hours,
-                        start_offset, end_offset, projector, mic, estimated_price,
+                        start_offset, end_offset, tables, extra_chairs, estimated_price,
                         payment_method, payment_id
                     ) values (
                         %(reservation_token)s, %(reservation_type)s, %(name)s, %(email)s,
                         %(contact_number)s, %(number_of_guests)s, %(occasion)s, %(date)s,
                         %(start_time)s, %(end_time)s, %(hours)s, %(start_offset)s,
-                        %(end_offset)s, %(projector)s, %(mic)s, %(estimated_price)s,
+                        %(end_offset)s, %(tables)s, %(extra_chairs)s, %(estimated_price)s,
                         %(payment_method)s, %(payment_id)s
                     )
                     returning {RESERVATION_COLUMNS}

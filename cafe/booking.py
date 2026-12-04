@@ -2,9 +2,13 @@
 
 Pure functions only (no Flask, no database) so the rules are easy to test.
 
-Times are handled as "offsets": minutes since the restaurant opens at 1:00 PM.
-The restaurant is open 1:00 PM - 1:00 AM, so valid offsets run from 0 (1:00 PM)
-to 720 (1:00 AM). Using offsets keeps overlap checks correct across midnight.
+Times are handled as "offsets": minutes since the restaurant opens at 10:00 AM.
+The restaurant is open 10:00 AM - 11:00 PM, so valid offsets run from 0 (10:00 AM)
+to 780 (11:00 PM).
+
+The restaurant has 10 tables. Each table comes with 4 chairs and can take up to
+2 more (6 max) for a fee. Regular bookings take 1-2 tables and share the room;
+an event books the whole restaurant.
 """
 
 import math
@@ -13,16 +17,26 @@ from datetime import date, datetime, time, timedelta, timezone
 
 MANILA = timezone(timedelta(hours=8), "Asia/Manila")
 
-OPEN_MINUTE = 13 * 60          # 1:00 PM as minutes since midnight
-CLOSE_OFFSET = 12 * 60         # 1:00 AM is 720 minutes after opening
-MAX_GUESTS = 20                # per booking, and per hour for regular bookings
-MAX_HOURS = 12
+OPEN_MINUTE = 10 * 60          # 10:00 AM as minutes since midnight
+CLOSE_OFFSET = 13 * 60         # 11:00 PM is 780 minutes after opening
 MAX_DAYS_AHEAD = 180
 
-REGULAR_FLAT_RATE = 75         # per guest, stays under 2 hours
-REGULAR_HOURLY_RATE = 50       # per guest per hour, 2 hours or more
-EVENT_HOURLY_RATE = 1000       # whole-space event, per hour
-EQUIPMENT_HOURLY_RATE = 150    # projector / speaker with mic, per hour
+TOTAL_TABLES = 10                          # tables in the restaurant
+MAX_TABLES = {"regular": 2, "event": 10}   # tables one booking can take
+INCLUDED_CHAIRS = 4                        # chairs that come with each table
+MAX_CHAIRS_PER_TABLE = 6                   # so up to 2 additional chairs per table
+EVENT_MAX_GUESTS = 50                      # pax limit for a whole-restaurant event
+EVENT_MIN_DAYS_AHEAD = 7                   # events must be booked a week ahead
+
+# Start times and lengths go in steps of SLOT_MINUTES, and guests may stay up to
+# one extra slot (overtime, paid at the restaurant). That extra slot is kept free
+# when checking for clashes.
+SLOT_MINUTES = {"regular": 30, "event": 60}
+MAX_HOURS = {"regular": 2, "event": 6}
+
+TABLE_FEE = 200                # per table
+TABLE_HOURLY_RATE = 100        # per table per hour (prorated by the half hour)
+EXTRA_CHAIR_FEE = 50           # per additional chair
 DOWNPAYMENT_RATE = 0.5         # paid by GCash when booking; the rest at the restaurant
 
 RESERVATION_TYPES = ("regular", "event")
@@ -63,7 +77,7 @@ def parse_hhmm(value):
 
 
 def to_offset(minute_of_day):
-    """Minutes since midnight -> minutes since 1:00 PM opening (0-1439)."""
+    """Minutes since midnight -> minutes since 10:00 AM opening (0-1439)."""
     return (minute_of_day - OPEN_MINUTE) % 1440
 
 
@@ -73,55 +87,31 @@ def offset_to_hhmm(offset):
     return f"{minute_of_day // 60:02d}:{minute_of_day % 60:02d}"
 
 
-def booked_hours(reservation_type, hours):
-    """Hours actually reserved and billed.
-
-    Events, and regular stays of 2+ hours, are rounded up to whole hours.
-    Regular stays under 2 hours keep their length and pay the flat rate.
-    """
-    if reservation_type == "event" or hours >= 2:
-        return float(math.ceil(hours))
-    return float(hours)
+def overtime_minutes(reservation_type):
+    """How long guests may stay past the booked time (for a fee)."""
+    return SLOT_MINUTES[reservation_type]
 
 
-def compute_price(reservation_type, hours, guests, projector=False, mic=False):
-    """Return (total, breakdown). ``hours`` is the requested duration."""
-    billed = booked_hours(reservation_type, hours)
-    breakdown = []
+def overtime_fee(reservation_type, tables):
+    """Fee for using the whole overtime allowance: the hourly table rate for that time."""
+    return float(TABLE_HOURLY_RATE * tables * overtime_minutes(reservation_type) / 60)
 
-    if reservation_type == "regular":
-        if hours < 2:
-            total = REGULAR_FLAT_RATE * guests
-            breakdown.append({
-                "label": "Flat rate (under 2 hrs)",
-                "detail": f"{guests} guest(s) x Php {REGULAR_FLAT_RATE}",
-                "amount": total,
-            })
-        else:
-            total = REGULAR_HOURLY_RATE * billed * guests
-            breakdown.append({
-                "label": "Hourly rate",
-                "detail": f"{int(billed)} hr x {guests} guest(s) x Php {REGULAR_HOURLY_RATE}",
-                "amount": total,
-            })
-        return float(total), breakdown
 
-    total = EVENT_HOURLY_RATE * billed
-    breakdown.append({
-        "label": "Event space",
-        "detail": f"{int(billed)} hr x Php {EVENT_HOURLY_RATE}",
-        "amount": total,
-    })
-    for enabled, label in ((projector, "Projector"), (mic, "Speaker with microphone")):
-        if enabled:
-            amount = EQUIPMENT_HOURLY_RATE * billed
-            breakdown.append({
-                "label": label,
-                "detail": f"{int(billed)} hr x Php {EQUIPMENT_HOURLY_RATE}",
-                "amount": amount,
-            })
-            total += amount
-    return float(total), breakdown
+def _hours_text(hours):
+    return f"{hours:g} hr"
+
+
+def compute_price(tables, hours, extra_chairs=0):
+    """Return (total, breakdown): tables + time per table + additional chairs."""
+    breakdown = [
+        {"label": "Tables", "detail": f"{tables} x Php {TABLE_FEE}", "amount": float(TABLE_FEE * tables)},
+        {"label": "Time", "detail": f"{tables} table(s) x {_hours_text(hours)} x Php {TABLE_HOURLY_RATE}",
+         "amount": float(TABLE_HOURLY_RATE * tables * hours)},
+    ]
+    if extra_chairs:
+        breakdown.append({"label": "Additional chairs", "detail": f"{extra_chairs} x Php {EXTRA_CHAIR_FEE}",
+                          "amount": float(EXTRA_CHAIR_FEE * extra_chairs)})
+    return float(sum(item["amount"] for item in breakdown)), breakdown
 
 
 def split_payment(total):
@@ -159,12 +149,6 @@ def _as_number(value):
     return None
 
 
-def _as_flag(value):
-    if isinstance(value, bool):
-        return value
-    return str(value).strip().lower() in ("1", "true", "yes", "on")
-
-
 # --------------------------------------------------------------- validation
 
 def validate_reservation(payload, now=None):
@@ -197,9 +181,29 @@ def validate_reservation(payload, now=None):
     if not _CONTACT_RE.match(contact):
         errors["contact_number"] = "Contact number must be 11 digits starting with 09."
 
+    kind = "Event" if rtype == "event" else "Table"
+    max_tables = MAX_TABLES.get(rtype, TOTAL_TABLES)
+    tables = _as_int(payload.get("tables", 1))
+    if tables is None or not 1 <= tables <= max_tables:
+        errors["tables"] = f"{kind} reservations can have 1 to {max_tables} table(s)."
+        tables = None
+
+    extra_chairs = _as_int(payload.get("extra_chairs", 0) or 0)
+    max_extra = (MAX_CHAIRS_PER_TABLE - INCLUDED_CHAIRS) * (tables or max_tables)
+    if extra_chairs is None or not 0 <= extra_chairs <= max_extra:
+        errors["extra_chairs"] = (f"You can add up to {MAX_CHAIRS_PER_TABLE - INCLUDED_CHAIRS} chairs per table "
+                                  f"({MAX_CHAIRS_PER_TABLE} chairs max).")
+        extra_chairs = None
+
     guests = _as_int(payload.get("number_of_guests"))
-    if guests is None or not 1 <= guests <= MAX_GUESTS:
-        errors["number_of_guests"] = f"Guests must be a whole number from 1 to {MAX_GUESTS}."
+    if guests is None or guests < 1:
+        errors["number_of_guests"] = "Guests must be a whole number, at least 1."
+    elif rtype == "event" and guests > EVENT_MAX_GUESTS:
+        errors["number_of_guests"] = f"Events are limited to {EVENT_MAX_GUESTS} guests."
+    elif tables is not None and extra_chairs is not None and guests > tables * INCLUDED_CHAIRS + extra_chairs:
+        seats = tables * INCLUDED_CHAIRS + extra_chairs
+        errors["number_of_guests"] = (f"{guests} guests need more seats than the {seats} booked. "
+                                      "Add chairs or tables.")
 
     occasion = payload.get("occasion") or None
     if occasion is not None and occasion not in OCCASIONS:
@@ -219,9 +223,13 @@ def validate_reservation(payload, now=None):
     if start_minute is None:
         errors["start_time"] = "Start time must be in HH:MM (24-hour) format."
 
+    step = SLOT_MINUTES.get(rtype, 30)
+    longest = MAX_HOURS.get(rtype, max(MAX_HOURS.values()))
     hours = _as_number(payload.get("hours"))
-    if hours is None or not 0.5 <= hours <= MAX_HOURS or (hours * 2) != int(hours * 2):
-        errors["hours"] = f"Hours must be between 0.5 and {MAX_HOURS}, in steps of 0.5."
+    if (hours is None or not step / 60 <= hours <= longest
+            or abs(hours * 60 / step - round(hours * 60 / step)) > 1e-9):
+        steps = "30 minutes" if step == 30 else "1 hour"
+        errors["hours"] = f"{kind} reservations can be {step / 60:g} to {longest} hours, in steps of {steps}."
 
     if errors:
         raise BookingError(errors)
@@ -229,24 +237,24 @@ def validate_reservation(payload, now=None):
     # ---- cross-field rules (only once every field parsed) ----
     start_offset = to_offset(start_minute)
     if start_offset >= CLOSE_OFFSET:
-        raise BookingError({"start_time": "Reservations must start between 1:00 PM and 12:59 AM."})
+        raise BookingError({"start_time": "We're open 10:00 AM to 11:00 PM. Please pick a start time in those hours."})
+    if start_minute % step:
+        when = "on the hour or half hour (e.g. 6:00 or 6:30)" if step == 30 else "on the hour (e.g. 6:00 PM)"
+        raise BookingError({"start_time": f"{kind} reservations start {when}."})
 
-    billed = booked_hours(rtype, hours)
-    end_offset = start_offset + int(round(billed * 60))
+    end_offset = start_offset + int(round(hours * 60))
     if end_offset > CLOSE_OFFSET:
-        raise BookingError({"hours": "Reservation must end by 1:00 AM (closing time)."})
+        raise BookingError({"hours": "Reservation must end by 11:00 PM (closing time)."})
 
-    # Starts after midnight belong to the night of the chosen date.
-    start_day = res_date + timedelta(days=1) if start_minute < OPEN_MINUTE else res_date
-    start_at = datetime.combine(start_day, time(start_minute // 60, start_minute % 60), MANILA)
+    start_at = datetime.combine(res_date, time(start_minute // 60, start_minute % 60), MANILA)
     if start_at <= now:
         raise BookingError({"date": "Reservation date and start time cannot be in the past."})
     if res_date > now.astimezone(MANILA).date() + timedelta(days=MAX_DAYS_AHEAD):
         raise BookingError({"date": f"Reservations can be made up to {MAX_DAYS_AHEAD} days ahead."})
+    if rtype == "event" and res_date < now.astimezone(MANILA).date() + timedelta(days=EVENT_MIN_DAYS_AHEAD):
+        raise BookingError({"date": f"Events must be booked at least {EVENT_MIN_DAYS_AHEAD} days (1 week) in advance."})
 
-    projector = rtype == "event" and _as_flag(payload.get("projector", False))
-    mic = rtype == "event" and _as_flag(payload.get("mic", False))
-    price, breakdown = compute_price(rtype, hours, guests, projector, mic)
+    price, breakdown = compute_price(tables, hours, extra_chairs)
 
     return {
         "reservation_type": rtype,
@@ -258,14 +266,15 @@ def validate_reservation(payload, now=None):
         "date": res_date.isoformat(),
         "start_time": offset_to_hhmm(start_offset),
         "end_time": offset_to_hhmm(end_offset),
-        "requested_hours": hours,
-        "hours": billed,
+        "hours": float(hours),
         "start_offset": start_offset,
         "end_offset": end_offset,
-        "projector": projector,
-        "mic": mic,
+        "tables": tables,
+        "extra_chairs": extra_chairs,
         "estimated_price": price,
         "breakdown": breakdown,
+        "overtime_minutes": overtime_minutes(rtype),
+        "overtime_fee": overtime_fee(rtype, tables),
     }
 
 
@@ -273,7 +282,8 @@ def find_conflict(new, overlapping):
     """Return an error message if ``new`` clashes with existing bookings.
 
     ``overlapping`` holds ACTIVE reservations on the same date whose time
-    range overlaps ``new`` (each with reservation_type and number_of_guests).
+    (including their overtime allowance) overlaps ``new`` (each with
+    reservation_type and tables).
     """
     if not overlapping:
         return None
@@ -281,9 +291,9 @@ def find_conflict(new, overlapping):
         return "This time slot is already booked. Events need the whole restaurant."
     if any(r["reservation_type"] == "event" for r in overlapping):
         return "This time slot is reserved for a private event."
-    booked = sum(int(r["number_of_guests"]) for r in overlapping)
-    if booked + new["number_of_guests"] > MAX_GUESTS:
-        left = max(MAX_GUESTS - booked, 0)
-        return (f"Only {left} seat(s) left for that time. "
-                f"Regular bookings are limited to {MAX_GUESTS} guests at a time.")
+    booked = sum(int(r.get("tables") or 1) for r in overlapping)
+    if booked + new["tables"] > TOTAL_TABLES:
+        left = max(TOTAL_TABLES - booked, 0)
+        return (f"Only {left} table(s) left at that time. "
+                "Please choose another time or fewer tables.")
     return None

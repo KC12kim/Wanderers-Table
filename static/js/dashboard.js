@@ -67,7 +67,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const [y, m, d] = iso.split("-").map(Number);
         return new Date(y, m - 1, d).toLocaleDateString();
     };
-    const equipment = (r) => [r.projector && "Projector", r.mic && "Microphone"].filter(Boolean).join(", ") || "None";
+    const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    const equipment = (r) => {
+        const tables = r.tables || 1;
+        const extra = r.extra_chairs || 0;
+        return plural(tables, "table") + (extra ? `, ${plural(extra, "added chair")}` : "") +
+            ` (${tables * 4 + extra} seats)`;
+    };
     const peso = (n) => "₱ " + Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
     /* ---------------- data ---------------- */
@@ -145,7 +151,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const time = `${toAMPM(r.start_time)} – ${toAMPM(r.end_time)}`;
             const payBadge = r.payment_verified ? badge("Confirmed", "paid") : badge("To check", "topay");
             const cells = type === "list"
-                ? [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Guests", r.number_of_guests],
+                ? [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Guests", `${r.number_of_guests} · ${plural(r.tables || 1, "table")}`],
                    ["Type", typeBadge], ["Payment", payBadge]]
                 : [["Name", r.name], ["Date", niceDate(r.date)], ["Time", time], ["Type", typeBadge],
                    ["Status", badge(r.state.charAt(0) + r.state.slice(1).toLowerCase(), r.state.toLowerCase())]];

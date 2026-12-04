@@ -17,8 +17,8 @@ create table if not exists users (
 
 -- ---------------------------------------------------------------
 -- Reservations
--- start_offset / end_offset = minutes since the restaurant opens (1:00 PM).
--- They make overlap checks correct across midnight (restaurant closes 1:00 AM).
+-- start_offset / end_offset = minutes since the restaurant opens.
+-- (Opening time is 10:00 AM since Update 6; it was 1:00 PM before.)
 -- ---------------------------------------------------------------
 create table if not exists reservations (
     id                 bigint generated always as identity primary key,
@@ -163,3 +163,64 @@ alter table users add constraint users_role_check check (role = 'admin');
 alter table reservations add column if not exists amount_paid numeric(10, 2) check (amount_paid >= 0);
 alter table reservations add column if not exists payment_verified_at timestamptz;
 alter table reservations add column if not exists payment_verified_by text;
+
+-- ---------------------------------------------------------------
+-- Update 6: restaurant hours 10:00 AM - 11:00 PM.
+-- Offsets now count minutes from 10:00 AM instead of 1:00 PM, so
+-- existing bookings are recalculated from their start time, and the
+-- old 1 PM - 1 AM limits are dropped (the app checks the new hours).
+-- (Safe to re-run: offsets are recomputed from start_time each time.)
+-- ---------------------------------------------------------------
+do $$
+declare c record;
+begin
+    for c in select conname from pg_constraint
+             where conrelid = 'reservations'::regclass and contype = 'c'
+               and pg_get_constraintdef(oid) ~ '(start|end)_offset'
+    loop
+        execute format('alter table reservations drop constraint %I', c.conname);
+    end loop;
+end $$;
+
+update reservations
+set start_offset = new_start,
+    end_offset   = new_start + (end_offset - start_offset)
+from (
+    select id as rid,
+           ((extract(hour from start_time) * 60 + extract(minute from start_time))::int - 600 + 1440) % 1440 as new_start
+    from reservations
+) recalculated
+where id = recalculated.rid and start_offset <> new_start;
+
+alter table reservations add constraint reservations_offsets_check
+    check (start_offset >= 0 and end_offset > start_offset);
+
+-- ---------------------------------------------------------------
+-- Update 7: book by tables and chairs.
+-- 10 tables, 4 chairs included per table, up to 2 additional chairs
+-- each. Regular bookings take 1-2 tables; events (whole restaurant)
+-- up to 10 tables and 50 guests. Projector/speaker add-ons are gone:
+-- the old projector/mic columns stay but are no longer used.
+-- (Safe to run on an existing database.)
+-- ---------------------------------------------------------------
+alter table reservations add column if not exists tables integer not null default 1;
+alter table reservations add column if not exists extra_chairs integer not null default 0;
+
+do $$
+declare c record;
+begin
+    -- replace the old 1-20 guest limit and any earlier version of these checks
+    for c in select conname from pg_constraint
+             where conrelid = 'reservations'::regclass and contype = 'c'
+               and pg_get_constraintdef(oid) ~ '(number_of_guests|tables|extra_chairs)'
+    loop
+        execute format('alter table reservations drop constraint %I', c.conname);
+    end loop;
+end $$;
+
+alter table reservations add constraint reservations_guests_check
+    check (number_of_guests between 1 and 60);
+alter table reservations add constraint reservations_tables_check
+    check (tables between 1 and 10);
+alter table reservations add constraint reservations_extra_chairs_check
+    check (extra_chairs between 0 and 20);

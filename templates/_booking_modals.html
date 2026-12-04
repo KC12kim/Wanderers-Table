@@ -43,11 +43,11 @@
                     <div id="slider" aria-hidden="true"></div>
                     <button type="button" class="tab active" id="regularTab" aria-pressed="true">
                         <i class="fa-solid fa-utensils" aria-hidden="true"></i>
-                        <span><strong>Regular</strong><small>Dining for 1–20 guests</small></span>
+                        <span><strong>Regular</strong><small>1–2 tables, up to 12 guests</small></span>
                     </button>
                     <button type="button" class="tab" id="eventTab" aria-pressed="false">
                         <i class="fa-solid fa-champagne-glasses" aria-hidden="true"></i>
-                        <span><strong>Event</strong><small>Private celebration</small></span>
+                        <span><strong>Event</strong><small>Whole restaurant, up to 50 guests</small></span>
                     </button>
                 </div>
                 <p class="bk-hint" id="typeHint"></p>
@@ -92,7 +92,7 @@
                 <fieldset class="bk-group">
                     <legend>Your visit</legend>
 
-                    <div class="bk-grid bk-grid--3">
+                    <div class="bk-grid bk-grid--2">
                         <label class="bk-field">
                             <span class="bk-label">Date</span>
                             <span class="bk-input">
@@ -100,16 +100,6 @@
                                 <input type="date" name="date" id="date" required aria-describedby="dateError">
                             </span>
                             <span id="dateError" class="error" role="alert"></span>
-                        </label>
-
-                        <label class="bk-field">
-                            <span class="bk-label">Guests</span>
-                            <span class="bk-input">
-                                <i class="fa-solid fa-user-group" aria-hidden="true"></i>
-                                <select name="number_of_guests" id="guests" required>
-                                    {% for i in range(1, 21) %}<option value="{{ i }}">{{ i }} {{ 'guest' if i == 1 else 'guests' }}</option>{% endfor %}
-                                </select>
-                            </span>
                         </label>
 
                         <label class="bk-field">
@@ -125,23 +115,44 @@
                             </span>
                         </label>
                     </div>
+                    <p class="bk-small" id="eventDateHint" hidden><i class="fa-regular fa-calendar-check" aria-hidden="true"></i> Events must be booked at least 1 week in advance.</p>
+
+                    <div class="bk-grid bk-grid--2">
+                        <label class="bk-field">
+                            <span class="bk-label">Tables</span>
+                            <span class="bk-input">
+                                <i class="fa-solid fa-table" aria-hidden="true"></i>
+                                <select name="tables" id="tables" required aria-describedby="tablesError"></select>
+                            </span>
+                            <span id="tablesError" class="error" role="alert"></span>
+                        </label>
+
+                        <label class="bk-field">
+                            <span class="bk-label">Guests</span>
+                            <span class="bk-input">
+                                <i class="fa-solid fa-user-group" aria-hidden="true"></i>
+                                <input type="number" name="number_of_guests" id="guests" min="1" max="50" step="1" value="2"
+                                       inputmode="numeric" required aria-describedby="guestsError">
+                            </span>
+                            <span id="guestsError" class="error" role="alert"></span>
+                        </label>
+                    </div>
 
                     <div class="bk-grid bk-grid--3">
                         <label class="bk-field">
                             <span class="bk-label">Start time</span>
                             <span class="bk-input">
                                 <i class="fa-regular fa-clock" aria-hidden="true"></i>
-                                <input type="time" name="start_time" id="start" required aria-describedby="startTimeError">
+                                <select name="start_time" id="start" required aria-describedby="startTimeError"></select>
                             </span>
                             <span id="startTimeError" class="error" role="alert"></span>
                         </label>
 
                         <label class="bk-field">
-                            <span class="bk-label">Hours</span>
+                            <span class="bk-label">Length</span>
                             <span class="bk-input">
                                 <i class="fa-solid fa-hourglass-half" aria-hidden="true"></i>
-                                <input type="number" id="hours" name="hours" min="0.5" max="12" step="0.5" value="1"
-                                       required aria-describedby="endTimeError">
+                                <select id="hours" name="hours" required aria-describedby="endTimeError"></select>
                             </span>
                         </label>
 
@@ -154,25 +165,28 @@
                         </label>
                     </div>
                     <span id="endTimeError" class="error bk-error--wide" role="alert"></span>
-                    <p class="bk-small"><i class="fa-regular fa-clock" aria-hidden="true"></i> Open daily, 1:00 PM – 1:00 AM.</p>
+                    <p class="bk-small"><i class="fa-regular fa-clock" aria-hidden="true"></i> Open daily, 10:00 AM – 11:00 PM.</p>
+                    <p class="bk-small bk-overtime overtimeNote"></p>
                 </fieldset>
 
-                <fieldset class="bk-group" id="eventOptions" hidden>
-                    <legend>Add-ons <em>(PHP 150 per hour each)</em></legend>
-                    <div class="bk-grid bk-grid--2">
-                        <label class="bk-check equip-option">
-                            <input type="checkbox" name="projector" id="projector">
-                            <span class="bk-check__box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                            <i class="fa-solid fa-video bk-check__icon" aria-hidden="true"></i>
-                            <span>Projector</span>
-                        </label>
-                        <label class="bk-check equip-option">
-                            <input type="checkbox" name="mic" id="mic">
-                            <span class="bk-check__box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
-                            <i class="fa-solid fa-microphone bk-check__icon" aria-hidden="true"></i>
-                            <span>Speaker with microphone</span>
-                        </label>
-                    </div>
+                <fieldset class="bk-group" id="chairOptions">
+                    <legend>Add-ons</legend>
+                    <label class="bk-check">
+                        <input type="checkbox" id="addChairs">
+                        <span class="bk-check__box"><i class="fa-solid fa-check" aria-hidden="true"></i></span>
+                        <i class="fa-solid fa-chair bk-check__icon" aria-hidden="true"></i>
+                        <span>Add chairs <em>(PHP 50 each, up to 2 per table)</em></span>
+                    </label>
+                    <label class="bk-field bk-chair-count" id="chairCountField" hidden>
+                        <span class="bk-label">How many chairs?</span>
+                        <span class="bk-input">
+                            <i class="fa-solid fa-chair" aria-hidden="true"></i>
+                            <input type="number" id="extra_chairs" min="1" max="2" step="1" value="1"
+                                   inputmode="numeric" aria-describedby="chairsError">
+                        </span>
+                        <span id="chairsError" class="error" role="alert"></span>
+                    </label>
+                    <p class="bk-small" id="seatsText"></p>
                 </fieldset>
             </div>
 
@@ -207,12 +221,13 @@
                 <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> Date</dt><dd id="sumDate"></dd></div>
                 <div><dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Time</dt><dd><span id="sumStart"></span> – <span id="sumEnd"></span></dd></div>
                 <div><dt><i class="fa-solid fa-user-group" aria-hidden="true"></i> Guests</dt><dd id="sumGuests"></dd></div>
-                <div><dt><i class="fa-solid fa-video" aria-hidden="true"></i> Add-ons</dt><dd id="sumEquip"></dd></div>
+                <div><dt><i class="fa-solid fa-chair" aria-hidden="true"></i> Tables &amp; chairs</dt><dd id="sumEquip"></dd></div>
             </dl>
             <div class="bk-total">
                 <span>Total</span>
                 <strong id="sumPrice"></strong>
             </div>
+            <p class="bk-small bk-overtime overtimeNote"></p>
         </div>
         <div class="bk-foot">
             <button type="button" class="bk-btn bk-btn--ghost" id="summaryCancelBtn">
@@ -252,6 +267,7 @@
                 <span>Pay now <small>50% downpayment</small></span>
                 <strong id="pd_downpayment"></strong>
             </div>
+            <p class="bk-small bk-overtime overtimeNote"></p>
 
             <h3 class="bk-subhead">Payment method</h3>
             <label class="bk-method">
@@ -356,7 +372,7 @@
                 <div><dt><i class="fa-regular fa-calendar" aria-hidden="true"></i> Date</dt><dd id="rs_date"></dd></div>
                 <div><dt><i class="fa-regular fa-clock" aria-hidden="true"></i> Time</dt><dd><span id="rs_start"></span> – <span id="rs_end"></span></dd></div>
                 <div><dt><i class="fa-solid fa-user-group" aria-hidden="true"></i> Guests</dt><dd id="rs_guests"></dd></div>
-                <div><dt><i class="fa-solid fa-video" aria-hidden="true"></i> Add-ons</dt><dd id="rs_equip"></dd></div>
+                <div><dt><i class="fa-solid fa-chair" aria-hidden="true"></i> Tables &amp; chairs</dt><dd id="rs_equip"></dd></div>
                 <div><dt><i class="fa-solid fa-wallet" aria-hidden="true"></i> Balance due</dt><dd id="rs_balance"></dd></div>
                 <div><dt><i class="fa-solid fa-circle-info" aria-hidden="true"></i> Status</dt><dd><span id="rs_state" class="bk-state"></span></dd></div>
             </dl>
@@ -405,6 +421,7 @@
                     <div><dt>Date</dt><dd id="lk_date"></dd></div>
                     <div><dt>Time</dt><dd id="lk_time"></dd></div>
                     <div><dt>Guests</dt><dd id="lk_guests"></dd></div>
+                    <div><dt>Tables &amp; chairs</dt><dd id="lk_tables"></dd></div>
                     <div><dt>Total</dt><dd id="lk_total"></dd></div>
                     <div><dt>Downpayment</dt><dd id="lk_paid"></dd></div>
                     <div><dt>Balance due</dt><dd id="lk_balance"></dd></div>

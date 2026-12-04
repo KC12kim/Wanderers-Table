@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 PUBLIC_RES_FIELDS = (
     "reservation_token", "reservation_type", "name", "email", "contact_number",
     "number_of_guests", "occasion", "date", "start_time", "end_time", "hours",
-    "projector", "mic", "estimated_price", "payment_method", "payment_id", "state",
+    "tables", "extra_chairs", "estimated_price", "payment_method", "payment_id", "state",
     "amount_paid", "payment_verified_at", "payment_verified_by", "created_at",
 )
 
@@ -49,16 +49,19 @@ class FakeRepository:
                 return self._public(r)
         return None
 
-    def find_overlapping(self, res_date, start_offset, end_offset, conn=None):
+    def find_overlapping(self, res_date, start_offset, blocked_until, conn=None):
+        overtime = {"regular": 30, "event": 60}
         return [
-            {"reservation_type": r["reservation_type"], "number_of_guests": r["number_of_guests"]}
+            {"reservation_type": r["reservation_type"], "tables": r["tables"]}
             for r in self.reservations
             if r["date"] == res_date and r["state"] == "ACTIVE"
-            and r["start_offset"] < end_offset and r["end_offset"] > start_offset
+            and r["start_offset"] < blocked_until
+            and r["end_offset"] + overtime[r["reservation_type"]] > start_offset
         ]
 
     def create_reservation(self, data, check_conflict):
-        problem = check_conflict(self.find_overlapping(data["date"], data["start_offset"], data["end_offset"]))
+        problem = check_conflict(self.find_overlapping(
+            data["date"], data["start_offset"], data["end_offset"] + data["overtime_minutes"]))
         if problem:
             return None, problem
         row = dict(data, state="ACTIVE", amount_paid=None, payment_verified_at=None,

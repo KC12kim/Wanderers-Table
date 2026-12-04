@@ -5,8 +5,9 @@ import pytest
 from cafe import booking
 from cafe.booking import MANILA, BookingError, compute_price, find_conflict, validate_reservation
 
-NOW = datetime(2026, 12, 2, 12, 0, tzinfo=MANILA)   # noon, before opening
+NOW = datetime(2026, 12, 2, 8, 0, tzinfo=MANILA)    # 8 AM, before opening
 TOMORROW = (NOW.date() + timedelta(days=1)).isoformat()
+NEXT_WEEK = (NOW.date() + timedelta(days=8)).isoformat()
 
 
 def payload(**overrides):
@@ -20,56 +21,137 @@ def payload(**overrides):
         "date": TOMORROW,
         "start_time": "15:00",
         "hours": 1,
+        "tables": 1,
+        "extra_chairs": 0,
     }
     base.update(overrides)
     return base
 
 
+def event_payload(**overrides):
+    base = {"reservation_type": "event", "date": NEXT_WEEK, "start_time": "17:00", "hours": 2,
+            "tables": 5, "number_of_guests": 20}
+    base.update(overrides)
+    return payload(**base)
+
+
 # ---------------- pricing ----------------
 
-def test_regular_under_two_hours_is_flat_rate_per_guest():
-    assert compute_price("regular", 1.5, 3)[0] == 75 * 3
+def test_price_is_tables_plus_time_plus_chairs():
+    total, breakdown = compute_price(2, 1.5, 3)
+    assert total == 2 * 200 + 2 * 1.5 * 100 + 3 * 50 == 850
+    assert [b["label"] for b in breakdown] == ["Tables", "Time", "Additional chairs"]
 
 
-def test_regular_two_hours_or_more_rounds_up_and_charges_hourly():
-    assert compute_price("regular", 2.5, 2)[0] == 50 * 3 * 2
+def test_no_chair_line_without_additional_chairs():
+    total, breakdown = compute_price(1, 0.5)
+    assert total == 200 + 50 and len(breakdown) == 2
 
 
-def test_event_rounds_up_and_adds_equipment():
-    total, breakdown = compute_price("event", 2.5, 10, projector=True, mic=True)
-    assert total == (1000 + 150 + 150) * 3
-    assert [b["label"] for b in breakdown] == ["Event space", "Projector", "Speaker with microphone"]
+def test_validated_booking_carries_price_and_overtime():
+    data = validate_reservation(payload(tables=2, extra_chairs=2, number_of_guests=10, hours=1.5), now=NOW)
+    assert data["estimated_price"] == 800
+    assert data["overtime_minutes"] == 30 and data["overtime_fee"] == 100
+    event = validate_reservation(event_payload(tables=10, extra_chairs=10, number_of_guests=50, hours=3), now=NOW)
+    assert event["overtime_minutes"] == 60 and event["overtime_fee"] == 1000
 
 
-def test_regular_ignores_equipment():
+def test_projector_and_mic_are_ignored():
     data = validate_reservation(payload(projector=True, mic=True), now=NOW)
-    assert data["projector"] is False and data["mic"] is False
+    assert "projector" not in data and "mic" not in data
+
+
+# ---------------- tables, chairs, guests ----------------
+
+def test_regular_takes_one_or_two_tables():
+    assert validate_reservation(payload(tables=2, number_of_guests=8), now=NOW)
+    for bad in (0, 3, "x"):
+        with pytest.raises(BookingError) as exc:
+            validate_reservation(payload(tables=bad), now=NOW)
+        assert "tables" in exc.value.errors
+
+
+def test_event_takes_up_to_ten_tables_and_fifty_guests():
+    assert validate_reservation(event_payload(tables=10, extra_chairs=10, number_of_guests=50), now=NOW)
+    with pytest.raises(BookingError) as exc:
+        validate_reservation(event_payload(tables=11), now=NOW)
+    assert "tables" in exc.value.errors
+    with pytest.raises(BookingError) as exc:
+        validate_reservation(event_payload(tables=10, extra_chairs=20, number_of_guests=51), now=NOW)
+    assert "number_of_guests" in exc.value.errors
+
+
+def test_up_to_two_additional_chairs_per_table():
+    assert validate_reservation(payload(tables=2, extra_chairs=4, number_of_guests=12), now=NOW)
+    with pytest.raises(BookingError) as exc:
+        validate_reservation(payload(tables=2, extra_chairs=5), now=NOW)
+    assert "extra_chairs" in exc.value.errors
+
+
+def test_guests_must_fit_the_seats():
+    assert validate_reservation(payload(tables=1, number_of_guests=4), now=NOW)
+    with pytest.raises(BookingError) as exc:
+        validate_reservation(payload(tables=1, number_of_guests=5), now=NOW)
+    assert "number_of_guests" in exc.value.errors
+    assert validate_reservation(payload(tables=1, extra_chairs=1, number_of_guests=5), now=NOW)
 
 
 # ---------------- times ----------------
 
-def test_end_time_across_midnight():
-    data = validate_reservation(payload(start_time="23:30", hours=1.5), now=NOW)
-    assert data["end_time"] == "01:00"
-    assert data["end_offset"] == 720
+def test_opening_and_closing_times():
+    first = validate_reservation(payload(start_time="10:00", hours=1), now=NOW)
+    assert first["start_offset"] == 0 and first["end_time"] == "11:00"
+    last = validate_reservation(payload(start_time="21:00", hours=2), now=NOW)
+    assert last["end_time"] == "23:00" and last["end_offset"] == 780
 
 
-def test_cannot_end_after_1am():
+def test_cannot_end_after_11pm():
     with pytest.raises(BookingError) as exc:
-        validate_reservation(payload(start_time="23:30", hours=2), now=NOW)
+        validate_reservation(payload(start_time="22:00", hours=1.5), now=NOW)
     assert "hours" in exc.value.errors
 
 
-@pytest.mark.parametrize("start", ["12:59", "01:00", "09:00"])
+@pytest.mark.parametrize("start", ["09:30", "23:00", "23:30", "00:00", "06:00"])
 def test_cannot_start_outside_opening_hours(start):
     with pytest.raises(BookingError) as exc:
-        validate_reservation(payload(start_time=start), now=NOW)
+        validate_reservation(payload(start_time=start, hours=0.5), now=NOW)
     assert "start_time" in exc.value.errors
 
 
-def test_after_midnight_start_is_allowed():
-    data = validate_reservation(payload(start_time="00:15", hours=0.5), now=NOW)
-    assert data["start_offset"] == 11 * 60 + 15
+def test_regular_starts_every_30_minutes_events_every_hour():
+    assert validate_reservation(payload(start_time="18:30"), now=NOW)
+    for bad in ("18:15", "18:45", "18:01"):
+        with pytest.raises(BookingError) as exc:
+            validate_reservation(payload(start_time=bad), now=NOW)
+        assert "start_time" in exc.value.errors
+    assert validate_reservation(event_payload(start_time="18:00"), now=NOW)
+    with pytest.raises(BookingError) as exc:
+        validate_reservation(event_payload(start_time="18:30"), now=NOW)
+    assert "start_time" in exc.value.errors
+
+
+def test_length_steps_and_limits_depend_on_type():
+    for ok in (0.5, 1, 1.5, 2):
+        assert validate_reservation(payload(hours=ok), now=NOW)
+    for bad in (0.25, 0.75, 2.5, 3):
+        with pytest.raises(BookingError) as exc:
+            validate_reservation(payload(hours=bad), now=NOW)
+        assert "hours" in exc.value.errors
+    assert validate_reservation(event_payload(start_time="12:00", hours=6), now=NOW)
+    for bad in (0.5, 1.5, 7):
+        with pytest.raises(BookingError) as exc:
+            validate_reservation(event_payload(start_time="12:00", hours=bad), now=NOW)
+        assert "hours" in exc.value.errors
+
+
+def test_events_need_a_week_ahead():
+    soon = (NOW.date() + timedelta(days=6)).isoformat()
+    with pytest.raises(BookingError) as exc:
+        validate_reservation(event_payload(date=soon), now=NOW)
+    assert "date" in exc.value.errors and "week" in exc.value.errors["date"]
+    assert validate_reservation(event_payload(date=(NOW.date() + timedelta(days=7)).isoformat()), now=NOW)
+    # regular bookings can still be made for tomorrow
+    assert validate_reservation(payload(date=TOMORROW), now=NOW)
 
 
 def test_past_date_rejected():
@@ -86,12 +168,6 @@ def test_today_earlier_time_rejected_but_later_time_ok():
     assert validate_reservation(payload(date=today, start_time="17:00"), now=later_now)
 
 
-def test_tonight_after_midnight_still_bookable_at_11pm():
-    # It's 11 PM on Dec 2; a 12:30 AM start "on Dec 2" is the same night.
-    late = NOW.replace(hour=23)
-    assert validate_reservation(payload(date=NOW.date().isoformat(), start_time="00:30", hours=0.5), now=late)
-
-
 def test_too_far_ahead_rejected():
     far = (NOW.date() + timedelta(days=booking.MAX_DAYS_AHEAD + 1)).isoformat()
     with pytest.raises(BookingError):
@@ -106,13 +182,15 @@ def test_too_far_ahead_rejected():
     ("contact_number", "0917123456"),
     ("contact_number", "08171234567"),
     ("number_of_guests", 0),
-    ("number_of_guests", 21),
+    ("number_of_guests", 5),
     ("number_of_guests", True),
+    ("tables", True),
+    ("extra_chairs", -1),
     ("date", "2026-02-30"),
     ("start_time", "3pm"),
     ("hours", 0),
     ("hours", 1.25),
-    ("hours", 13),
+    ("hours", 2.5),
     ("reservation_type", "vip"),
     ("occasion", "Wedding"),
 ])
@@ -130,21 +208,21 @@ def test_non_dict_body_rejected():
 # ---------------- conflicts ----------------
 
 def test_no_conflict_when_nothing_overlaps():
-    assert find_conflict({"reservation_type": "regular", "number_of_guests": 5}, []) is None
+    assert find_conflict({"reservation_type": "regular", "tables": 2}, []) is None
 
 
 def test_event_blocks_everything():
-    existing = [{"reservation_type": "event", "number_of_guests": 5}]
-    assert find_conflict({"reservation_type": "regular", "number_of_guests": 1}, existing)
+    existing = [{"reservation_type": "event", "tables": 5}]
+    assert find_conflict({"reservation_type": "regular", "tables": 1}, existing)
 
 
 def test_event_needs_empty_slot():
-    existing = [{"reservation_type": "regular", "number_of_guests": 1}]
-    assert find_conflict({"reservation_type": "event", "number_of_guests": 1}, existing)
+    existing = [{"reservation_type": "regular", "tables": 1}]
+    assert find_conflict({"reservation_type": "event", "tables": 10}, existing)
 
 
-def test_regular_capacity_is_20_guests():
-    existing = [{"reservation_type": "regular", "number_of_guests": 10},
-                {"reservation_type": "regular", "number_of_guests": 8}]
-    assert find_conflict({"reservation_type": "regular", "number_of_guests": 2}, existing) is None
-    assert find_conflict({"reservation_type": "regular", "number_of_guests": 3}, existing)
+def test_regular_capacity_is_10_tables():
+    existing = [{"reservation_type": "regular", "tables": 2}] * 4      # 8 tables taken
+    assert find_conflict({"reservation_type": "regular", "tables": 2}, existing) is None
+    existing = existing + [{"reservation_type": "regular", "tables": 1}]  # 9 taken
+    assert "1 table(s) left" in find_conflict({"reservation_type": "regular", "tables": 2}, existing)

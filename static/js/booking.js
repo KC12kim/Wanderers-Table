@@ -12,9 +12,17 @@
 (function () {
     "use strict";
 
-    const RATES = { regularFlat: 75, regularHourly: 50, eventHourly: 1000, equipmentHourly: 150 };
-    const OPEN_MINUTE = 13 * 60;   // 1:00 PM
-    const CLOSE_OFFSET = 12 * 60;  // 1:00 AM = 720 minutes after opening
+    // Same rules as cafe/booking.py (the server has the final say).
+    const RATES = { table: 200, tableHourly: 100, extraChair: 50 };
+    const OPEN_MINUTE = 10 * 60;   // 10:00 AM
+    const CLOSE_OFFSET = 13 * 60;  // 11:00 PM = 780 minutes after opening
+    const MAX_HOURS = { regular: 2, event: 6 };
+    const MAX_TABLES = { regular: 2, event: 10 };
+    const SLOT_MINUTES = { regular: 30, event: 60 };  // start-time step, length step, overtime allowance
+    const INCLUDED_CHAIRS = 4;
+    const EXTRA_CHAIRS_PER_TABLE = 2;
+    const EVENT_MAX_GUESTS = 50;
+    const EVENT_MIN_DAYS_AHEAD = 7;
 
     const $ = (id) => document.getElementById(id);
     const form = $("reservationForm");
@@ -24,7 +32,6 @@
     const regularBtn = $("regularTab");
     const eventBtn = $("eventTab");
     const slider = $("slider");
-    const eventOptions = $("eventOptions");
     const nameInput = $("name");
     const emailInput = $("email");
     const contactInput = $("contact_number");
@@ -34,8 +41,9 @@
     const startInput = $("start");
     const hoursInput = $("hours");
     const endInput = $("end");
-    const projector = $("projector");
-    const mic = $("mic");
+    const tablesInput = $("tables");
+    const addChairs = $("addChairs");
+    const chairsInput = $("extra_chairs");
     const priceText = $("priceText");
 
     const fieldErrors = {
@@ -45,6 +53,9 @@
         date: $("dateError"),
         start_time: $("startTimeError"),
         hours: $("endTimeError"),
+        tables: $("tablesError"),
+        number_of_guests: $("guestsError"),
+        extra_chairs: $("chairsError"),
     };
 
     let currentQuote = null;     // last successful quote from the server
@@ -118,34 +129,38 @@
         const [y, m, d] = iso.split("-").map(Number);
         return new Date(y, m - 1, d).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" });
     }
-    function equipmentText(r) {
-        const list = [];
-        if (r.projector) list.push("Projector");
-        if (r.mic) list.push("Speaker with Microphone");
-        return list.length ? list.join(", ") : "None";
+    function plural(n, word) {
+        return `${n} ${word}${n === 1 ? "" : "s"}`;
+    }
+    function tablesText(r) {
+        const tables = r.tables || 1;
+        const extra = r.extra_chairs || 0;
+        return plural(tables, "table") + (extra ? `, ${plural(extra, "added chair")}` : "") +
+            ` (${tables * INCLUDED_CHAIRS + extra} seats)`;
+    }
+    function hoursLabel(h) {
+        return h === 0.5 ? "30 min" : `${h} ${h === 1 ? "hour" : "hours"}`;
+    }
+    function overtimeText(type, tables) {
+        const minutes = SLOT_MINUTES[type];
+        const fee = RATES.tableHourly * tables * minutes / 60;
+        return `Need more time? You can stay up to ${minutes === 60 ? "1 more hour" : "30 more minutes"} ` +
+            `for ${peso(fee)} (${peso(RATES.tableHourly * minutes / 60)} per table), paid at the restaurant.`;
     }
 
     /* ---------------- business-rule preview ---------------- */
-    function bookedHours(type, hours) {
-        return type === "event" || hours >= 2 ? Math.ceil(hours) : hours;
-    }
+    const tableCount = () => parseInt(tablesInput.value, 10) || 1;
+    const extraChairCount = () => (addChairs.checked ? parseInt(chairsInput.value, 10) || 0 : 0);
+
     function previewPrice() {
         // Show a fee only once the customer has picked when they're coming.
-        if (!dateInput.value || !startInput.value) {
+        if (!dateInput.value || !startInput.value || !hoursInput.value) {
             priceText.textContent = peso(0);
             return;
         }
-        const hours = parseFloat(hoursInput.value) || 0;
-        const guests = parseInt(guestsInput.value, 10) || 1;
-        const billed = bookedHours(typeInput.value, hours);
-        let total;
-        if (typeInput.value === "regular") {
-            total = hours < 2 ? RATES.regularFlat * guests : RATES.regularHourly * billed * guests;
-        } else {
-            total = RATES.eventHourly * billed;
-            if (projector.checked) total += RATES.equipmentHourly * billed;
-            if (mic.checked) total += RATES.equipmentHourly * billed;
-        }
+        const tables = tableCount();
+        const hours = parseFloat(hoursInput.value);
+        const total = RATES.table * tables + RATES.tableHourly * tables * hours + RATES.extraChair * extraChairCount();
         priceText.textContent = peso(total);
     }
     function previewEndTime() {
@@ -154,13 +169,58 @@
             return;
         }
         const [h, m] = startInput.value.split(":").map(Number);
-        const minutes = h * 60 + m + Math.round(bookedHours(typeInput.value, parseFloat(hoursInput.value)) * 60);
-        const hh = Math.floor(minutes / 60) % 24;
-        endInput.value = toAMPM(`${String(hh).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`);
+        const minutes = h * 60 + m + Math.round(parseFloat(hoursInput.value) * 60);
+        endInput.value = toAMPM(`${String(Math.floor(minutes / 60) % 24).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`);
+    }
+    function refreshSeats() {
+        const tables = tableCount();
+        const maxExtra = tables * EXTRA_CHAIRS_PER_TABLE;
+        chairsInput.max = maxExtra;
+        if (parseInt(chairsInput.value, 10) > maxExtra) chairsInput.value = maxExtra;
+        $("chairCountField").hidden = !addChairs.checked;
+        const extra = extraChairCount();
+        $("seatsText").textContent = `Seats: ${tables * INCLUDED_CHAIRS + extra} ` +
+            `(${INCLUDED_CHAIRS} per table${extra ? `, +${extra} added` : ""}). Each table holds up to 6 chairs.`;
+        guestsInput.max = typeInput.value === "event"
+            ? EVENT_MAX_GUESTS : tables * (INCLUDED_CHAIRS + EXTRA_CHAIRS_PER_TABLE);
+        document.querySelectorAll(".overtimeNote").forEach((el) => (el.textContent = overtimeText(typeInput.value, tables)));
     }
     function refreshPreview() {
+        refreshSeats();
         previewEndTime();
         previewPrice();
+    }
+
+    /* Dropdown choices for the selected type: tables, start times, lengths. */
+    function fillSelect(select, options, keep) {
+        select.replaceChildren(...options.map(([value, label]) => new Option(label, value)));
+        const values = options.map(([v]) => String(v));
+        select.value = values.includes(String(keep)) ? String(keep) : values[0];
+    }
+    function fillChoices(type) {
+        fillSelect(tablesInput, Array.from({ length: MAX_TABLES[type] }, (_, i) => [i + 1, plural(i + 1, "table")]),
+                   tablesInput.value || 1);
+        const step = SLOT_MINUTES[type];
+        const starts = [["", "Choose a time"]];
+        for (let offset = 0; offset + step <= CLOSE_OFFSET; offset += step) {
+            const minute = OPEN_MINUTE + offset;
+            const hhmm = `${String(Math.floor(minute / 60)).padStart(2, "0")}:${String(minute % 60).padStart(2, "0")}`;
+            starts.push([hhmm, toAMPM(hhmm)]);
+        }
+        fillSelect(startInput, starts, startInput.value);
+        const lengths = [];
+        for (let h = step / 60; h <= MAX_HOURS[type]; h += step / 60) lengths.push([h, hoursLabel(h)]);
+        fillSelect(hoursInput, lengths, hoursInput.value || 1);
+    }
+    function isoDate(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+    function setDateLimit(type) {
+        const first = new Date();
+        if (type === "event") first.setDate(first.getDate() + EVENT_MIN_DAYS_AHEAD);
+        dateInput.min = isoDate(first);
+        if (dateInput.value && dateInput.value < dateInput.min) dateInput.value = "";
+        $("eventDateHint").hidden = type !== "event";
     }
 
     /* ---------------- tabs ---------------- */
@@ -172,14 +232,13 @@
         regularBtn.classList.toggle("active", !isEvent);
         eventBtn.setAttribute("aria-pressed", String(isEvent));
         regularBtn.setAttribute("aria-pressed", String(!isEvent));
-        eventOptions.hidden = !isEvent;
         $("typeHint").textContent = isEvent
-            ? `PHP ${RATES.eventHourly.toLocaleString()} per hour for the whole group, billed by the full hour. Projector and speaker can be added.`
-            : `Under 2 hours: PHP ${RATES.regularFlat} per guest. 2 hours or more: PHP ${RATES.regularHourly} per guest per hour.`;
-        if (!isEvent) {
-            projector.checked = false;
-            mic.checked = false;
-        }
+            ? `The whole restaurant: up to ${MAX_TABLES.event} tables and ${EVENT_MAX_GUESTS} guests, ${MAX_HOURS.event} hours max. ` +
+              `PHP ${RATES.table} per table + PHP ${RATES.tableHourly} per table per hour.`
+            : `1–${MAX_TABLES.regular} tables, ${MAX_HOURS.regular} hours max. ` +
+              `PHP ${RATES.table} per table + PHP ${RATES.tableHourly} per table per hour.`;
+        fillChoices(type);
+        setDateLimit(type);
         refreshPreview();
     }
     regularBtn.addEventListener("click", () => setType("regular"));
@@ -200,23 +259,37 @@
             setFieldError(field, msg);
             ok = false;
         };
+        const type = typeInput.value;
+        const tables = tableCount();
+        const extra = extraChairCount();
+        const guests = parseInt(guestsInput.value, 10);
 
         if (nameInput.value.trim().length < 2) fail("name", "Name must be at least 2 characters.");
         if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(emailInput.value.trim())) fail("email", "Enter a valid email address.");
         if (!/^09\d{9}$/.test(contactInput.value.trim())) fail("contact_number", "Phone number must be 11 digits starting with 09.");
         if (!dateInput.value) fail("date", "Please select a date.");
+        else if (dateInput.value < dateInput.min) {
+            fail("date", type === "event" ? "Events must be booked at least 1 week in advance." : "Please pick a future date.");
+        }
+
+        if (addChairs.checked && !(extra >= 1 && extra <= tables * EXTRA_CHAIRS_PER_TABLE)) {
+            fail("extra_chairs", `Add 1 to ${tables * EXTRA_CHAIRS_PER_TABLE} chairs (up to 2 per table).`);
+        }
+        if (!(guests >= 1)) {
+            fail("number_of_guests", "Enter the number of guests.");
+        } else if (type === "event" && guests > EVENT_MAX_GUESTS) {
+            fail("number_of_guests", `Events are limited to ${EVENT_MAX_GUESTS} guests.`);
+        } else if (guests > tables * INCLUDED_CHAIRS + extra) {
+            fail("number_of_guests", `${guests} guests need more than ${tables * INCLUDED_CHAIRS + extra} seats. Add chairs or tables.`);
+        }
+
         if (!startInput.value) {
-            fail("start_time", "Please enter a start time.");
+            fail("start_time", "Please choose a start time.");
         } else {
             const [h, m] = startInput.value.split(":").map(Number);
-            const offset = (h * 60 + m - OPEN_MINUTE + 1440) % 1440;
-            const hours = parseFloat(hoursInput.value);
-            if (offset >= CLOSE_OFFSET) {
-                fail("start_time", "We open at 1 PM and close at 1 AM.");
-            } else if (!(hours >= 0.5)) {
-                fail("hours", "Please enter duration in hours.");
-            } else if (offset + bookedHours(typeInput.value, hours) * 60 > CLOSE_OFFSET) {
-                fail("hours", "Reservation must end by 1 AM.");
+            const offset = h * 60 + m - OPEN_MINUTE;
+            if (offset + parseFloat(hoursInput.value) * 60 > CLOSE_OFFSET) {
+                fail("hours", "Reservation must end by 11:00 PM (closing time).");
             }
         }
         return ok;
@@ -227,18 +300,13 @@
     contactInput.addEventListener("input", () =>
         setFieldError("contact_number", /^09\d{9}$/.test(contactInput.value) ? "" : "Phone number must be 11 digits starting with 09."));
 
-    [dateInput, startInput, hoursInput, guestsInput, projector, mic].forEach((el) => {
+    [dateInput, startInput, hoursInput, guestsInput, tablesInput, addChairs, chairsInput].forEach((el) => {
         el.addEventListener("input", refreshPreview);
         el.addEventListener("change", refreshPreview);
     });
 
-    // Don't allow picking past dates in the date picker.
-    const today = new Date();
-    dateInput.min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
-
     /* ---------------- API ---------------- */
     function buildPayload() {
-        const isEvent = typeInput.value === "event";
         return {
             reservation_type: typeInput.value,
             name: nameInput.value.trim(),
@@ -249,8 +317,8 @@
             date: dateInput.value,
             start_time: startInput.value,
             hours: parseFloat(hoursInput.value),
-            projector: isEvent && projector.checked,
-            mic: isEvent && mic.checked,
+            tables: tableCount(),
+            extra_chairs: extraChairCount(),
         };
     }
 
@@ -280,7 +348,7 @@
     form.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!validateForm()) {
-            const bad = form.querySelector(".bk-field:has(.error:not(:empty)) input")
+            const bad = form.querySelector(".bk-field:has(.error:not(:empty)) :is(input, select)")
                 || ($("endTimeError").textContent ? hoursInput : null);
             if (bad) {
                 bad.focus({ preventScroll: true });
@@ -305,7 +373,7 @@
             $("sumGuests").textContent = payload.number_of_guests;
             $("sumStart").textContent = toAMPM(data.start_time);
             $("sumEnd").textContent = toAMPM(data.end_time);
-            $("sumEquip").textContent = equipmentText(payload);
+            $("sumEquip").textContent = tablesText(payload);
             $("sumPrice").textContent = peso(data.estimated_price);
             priceText.textContent = peso(data.estimated_price);
             showModal("summaryModal");
@@ -417,7 +485,7 @@
         $("rs_guests").textContent = r.number_of_guests;
         $("rs_start").textContent = toAMPM(r.start_time);
         $("rs_end").textContent = toAMPM(r.end_time);
-        $("rs_equip").textContent = equipmentText(r);
+        $("rs_equip").textContent = tablesText(r);
         const status = statusInfo(r);
         $("rs_state").textContent = status.label;
         $("rs_state").className = "bk-state bk-state--" + status.kind;
@@ -467,7 +535,7 @@
             ["Date", niceDate(r.date)],
             ["Time", `${toAMPM(r.start_time)} – ${toAMPM(r.end_time)}`],
             ["Guests", String(r.number_of_guests)],
-            ["Add-ons", equipmentText(r)],
+            ["Tables & chairs", tablesText(r)],
         ];
         const items = (r.breakdown || []).map((b) => [b.label, peso(b.amount)]);
         const payment = [
@@ -475,7 +543,7 @@
             ["Downpayment paid (GCash)", peso(r.downpayment)],
             ["Balance due at the restaurant", peso(r.balance)],
         ];
-        const H = 330 + (details.length + items.length + payment.length) * 34 + 3 * 70 + 150;
+        const H = 330 + (details.length + items.length + payment.length) * 34 + 3 * 70 + 170;
 
         const canvas = document.createElement("canvas");
         canvas.width = W * SCALE;
@@ -557,6 +625,8 @@
         ctx.font = `400 13px ${body}`;
         ctx.fillText("Your downpayment will be checked against our GCash records.", W / 2, y);
         ctx.fillText("Please show this receipt or your reservation ID when you arrive.", W / 2, (y += 20));
+        ctx.fillText(`Staying longer? Up to ${r.overtime_minutes === 60 ? "1 hour" : "30 minutes"} more for ` +
+                     `${peso(r.overtime_fee)}, paid at the restaurant.`, W / 2, (y += 20));
         ctx.fillText(`Check your booking status: ${window.location.origin}/?booking=${r.reservation_token}`, W / 2, (y += 20));
 
         const link = document.createElement("a");
@@ -628,6 +698,7 @@
             $("lk_date").textContent = niceDate(r.date);
             $("lk_time").textContent = `${toAMPM(r.start_time)} – ${toAMPM(r.end_time)}`;
             $("lk_guests").textContent = r.number_of_guests;
+            $("lk_tables").textContent = tablesText(r);
             $("lk_total").textContent = peso(r.estimated_price);
             $("lk_paid").textContent = r.payment_verified
                 ? `${peso(r.amount_paid)} received`
