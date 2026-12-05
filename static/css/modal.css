@@ -869,19 +869,20 @@ html.bk-locked {
 .bk-state--pending   { background: #fbf0d9; color: #8a6116 !important; }
 .bk-state--cancelled { background: #f7e4e4; color: #b03a37 !important; }
 
-/* ---------- Phones: dialog slides up from the bottom ---------- */
+/* ---------- Phones: dialog slides up, with a little space around it ---------- */
 @media (max-width: 600px) {
     .bk-modal {
         align-items: flex-end;
-        padding: 0;
+        padding: 12px;
+        padding-bottom: max(12px, env(safe-area-inset-bottom));
     }
     .bk-dialog,
     .bk-dialog--wide,
     .bk-dialog--narrow {
         max-width: none;
-        max-height: 94vh;
-        max-height: 94dvh;
-        border-radius: 18px 18px 0 0;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        border-radius: 18px;
         animation-name: bk-up;
     }
     @keyframes bk-up {
@@ -898,7 +899,7 @@ html.bk-locked {
         padding: 16px 18px;
     }
     .bk-foot {
-        padding: 14px 18px calc(16px + env(safe-area-inset-bottom));
+        padding: 14px 18px 16px;
     }
     .bk-modal .bk-title {
         font-size: 26px;
