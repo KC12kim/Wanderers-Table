@@ -1,5 +1,8 @@
 {% from "_brand.html" import logo %}
 {% macro details_body(kind) -%}
+            <button type="button" class="rd-back" data-back="{{ kind }}">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Back to {{ 'reservations' if kind == 'list' else 'history' }}
+            </button>
             <header class="rd-head">
                 <h3>Reservation Details</h3>
                 <div class="rd-head-meta">
@@ -57,7 +60,7 @@
 <html lang="en" data-theme="{{ site_theme }}">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
     <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/favicon.svg') }}">
     <title>The Wanderer’s Table - Admin</title>
@@ -108,6 +111,7 @@
                     <input type="text" placeholder="Search name, date, type…" id="search-input-list" aria-label="Search reservations" />
                 </div>
             </div>
+            <div class="rl-table-wrap">
             <table class="rl-table">
                 <thead>
                     <tr><th>Name</th><th>Date</th><th>Time</th><th>Guests</th><th>Type</th><th>Payment</th></tr>
@@ -116,6 +120,7 @@
                     <tr><td colspan="6">Loading…</td></tr>
                 </tbody>
             </table>
+            </div>
             <p class="rl-nomatch" id="nomatch-list" hidden>No reservations match your search.</p>
         </section>
 
@@ -148,6 +153,7 @@
                 <button type="button" class="rh-filter" data-filter="completed" aria-pressed="false"><i class="fa-solid fa-circle-check" aria-hidden="true"></i> Completed <span class="rh-filter-n" id="filter-n-completed">0</span></button>
                 <button type="button" class="rh-filter" data-filter="cancelled" aria-pressed="false"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i> Cancelled <span class="rh-filter-n" id="filter-n-cancelled">0</span></button>
             </div>
+            <div class="rl-table-wrap">
             <table class="rl-table">
                 <thead>
                     <tr><th>Name</th><th>Date</th><th>Time</th><th>Type</th><th>Status</th></tr>
@@ -156,6 +162,7 @@
                     <tr><td colspan="5">Loading…</td></tr>
                 </tbody>
             </table>
+            </div>
             <p class="rl-nomatch" id="nomatch-history" hidden>No reservations match your search.</p>
         </section>
 

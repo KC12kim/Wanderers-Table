@@ -26,9 +26,35 @@ document.addEventListener("DOMContentLoaded", () => {
         if (e.target.classList && e.target.classList.contains("modal")) e.target.style.display = "none";
     });
 
+    /* ---------------- list / details on small screens ----------------
+       1100px and below there is no room for the list and the details side
+       by side, so opening a reservation swaps the list for its details. */
+    const compact = window.matchMedia("(max-width: 1100px)");
+
+    function openDetailView(type) {
+        document.body.classList.remove("dash-detail-list", "dash-detail-history");
+        document.body.classList.add(`dash-detail-${type}`);
+        if (compact.matches) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function closeDetailView(type) {
+        document.body.classList.remove(`dash-detail-${type}`);
+        const section = type === "list" ? $("reservation-details-section") : $("reservation-historydetails-section");
+        if (compact.matches) {
+            section.style.display = "none";
+            const row = $(`reservation-table-body-${type}`).querySelector("tr.selected");
+            if (row) row.scrollIntoView({ block: "center" });
+        }
+    }
+
+    document.querySelectorAll(".rd-back").forEach((btn) =>
+        btn.addEventListener("click", () => closeDetailView(btn.dataset.back))
+    );
+
     /* ---------------- sidebar ---------------- */
     document.querySelectorAll(".sidebar-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
+            document.body.classList.remove("dash-detail-list", "dash-detail-history");
             document.querySelectorAll(".sidebar-btn").forEach((b) => b.classList.remove("active"));
             btn.classList.add("active");
             Object.values(sections).flat().forEach((s) => s && (s.style.display = "none"));
@@ -207,6 +233,7 @@ document.addEventListener("DOMContentLoaded", () => {
             payBtn.querySelector("span").textContent = r.payment_verified ? "Edit Payment Received" : "Confirm Payment";
             payBtn.classList.toggle("is-done", r.payment_verified);
             $("reservation-details-section").style.display = "block";
+            openDetailView("list");
         } else {
             const done = r.state === "COMPLETED";
             const cancelled = r.state === "CANCELLED";
@@ -219,6 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 : cancelled ? "This reservation was cancelled. Nothing left to do."
                 : "This reservation is still open.");
             $("reservation-historydetails-section").style.display = "block";
+            openDetailView("history");
         }
     }
 
@@ -264,6 +292,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (res.ok) {
                 selectedToken = null;
                 $("reservation-details-section").style.display = "none";
+                document.body.classList.remove("dash-detail-list");
                 await loadAll();
             }
         } catch (err) {

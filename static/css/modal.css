@@ -36,6 +36,7 @@ html.bk-locked {
     flex-direction: column;
     width: 100%;
     max-width: 480px;
+    max-height: calc(100vh - 40px);
     max-height: calc(100dvh - 40px);
     border-radius: 18px;
     background: #fff;
@@ -611,7 +612,8 @@ html.bk-locked {
 }
 
 .bk-list dt {
-    flex: none;
+    flex: 0 1 auto;
+    max-width: 55%;
     display: flex;
     align-items: center;
     gap: 9px;
@@ -877,6 +879,7 @@ html.bk-locked {
     .bk-dialog--wide,
     .bk-dialog--narrow {
         max-width: none;
+        max-height: 94vh;
         max-height: 94dvh;
         border-radius: 18px 18px 0 0;
         animation-name: bk-up;
@@ -950,6 +953,43 @@ html.bk-locked {
     }
 }
 
+/* ---------- Small phones: stack the price footer and detail rows ---------- */
+@media (max-width: 420px) {
+    .bk-foot--price {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+    }
+    .bk-foot--price .bk-price {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+    }
+    .bk-foot--price .bk-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 360px) {
+    .bk-step:not(.is-current) .bk-step__label {
+        display: none;               /* numbers only, the current step keeps its label */
+    }
+    .bk-step:not(:last-child)::after {
+        width: 10px;
+    }
+    .bk-list > div {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 2px;
+    }
+    .bk-list dt {
+        max-width: none;
+    }
+    .bk-list dd {
+        text-align: left;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .bk-dialog { animation: none; }
     #slider { transition: none; }
@@ -966,8 +1006,9 @@ html.bk-locked {
 }
 .bk-qr img,
 .bk-qr__missing {
-    width: 220px;
-    height: 220px;
+    width: min(220px, 64vw);
+    height: auto;
+    aspect-ratio: 1;
     border-radius: 12px;
     border: 1px solid rgba(0, 0, 0, 0.12);
     background: #fff;

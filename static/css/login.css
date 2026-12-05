@@ -15,6 +15,13 @@ body {
 .hero {
     position: relative;
     min-height: 100%;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 0;
+    box-sizing: border-box;
     background: url("../images/resto/hero.jpg") no-repeat center center / cover;
 }
 
@@ -26,10 +33,7 @@ body {
 
 /* ---------- Landing: logo, label, button ---------- */
 .content-center {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
+    position: relative;
     width: 100%;
     max-width: 640px;
     padding: 0 20px;
@@ -399,12 +403,40 @@ body {
     .auth-emblem {
         display: none;
     }
-    .content-center {
-        position: relative;
-        top: auto;
-        left: auto;
-        transform: none;
-        margin: 0 auto;
-        padding: 24px 20px;
+    .hero {
+        padding: 16px 0;
     }
+}
+
+/* ---------- Error page ---------- */
+.err-code {
+    margin: 22px 0 4px;
+    font-size: clamp(56px, 16vw, 96px);
+    line-height: 1;
+    color: #f4efe4;
+}
+
+.err-text {
+    max-width: 440px;
+    margin: 6px 0 0;
+    font-size: clamp(15px, 4vw, 17px);
+    line-height: 1.6;
+    color: #e6dfcf;
+}
+
+.err-home {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    background: var(--wt-gold);
+    color: #172c26;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.err-home:hover {
+    background: var(--wt-gold-dark);
 }

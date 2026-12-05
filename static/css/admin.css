@@ -22,10 +22,10 @@ body {
     max-height: 100px;
 }
 .logout-btn img{
-    
+
     height: 50px;
     width: 50px;
-   
+
 }
 .logout-btn{
     border: none;
@@ -46,23 +46,6 @@ body {
     width: 100%;
     height: 100%;
     object-fit: contain;
-}
-
-.notification {
-    position: relative;
-    font-size: 1.8rem;
-    color: var(--wt-on-surface);
-    cursor: pointer;
-}
-
-.red-dot {
-    position: absolute;
-    top: 4px;
-    right: 2px;
-    width: 9px;
-    height: 9px;
-    background-color: #c94c4c;
-    border-radius: 50%;
 }
 
 /* Container */
@@ -92,14 +75,6 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 0.3rem;
-}
-
-.user-icon {
-    font-size: 3rem;
-    color: var(--wt-ink);
-    background: rgba(31, 58, 50,0.1);
-    border-radius: 50%;
-    padding: 0.3rem;
 }
 
 .username {
@@ -153,34 +128,9 @@ body {
     text-align: center;
 }
 
-.user-profile-details {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-}
-
-.user-avatar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.user-avatar .user-icon {
-    font-size: 4rem;
-    color: var(--wt-ink);
-}
-
 .username {
     font-weight: 700;
     color: var(--wt-ink);
-}
-
-.user-details {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-    width: 100%;
 }
 
 .detail-row {
@@ -218,45 +168,12 @@ body {
     color: var(--wt-ink);
 }
 
-.delete-account {
-    text-align: center;
-}
-
-.delete-btn {
-    font-weight: 600;
-    color: #c94c4c;
-    cursor: pointer;
-    transition: color 0.3s;
-}
-
-.delete-btn:hover {
-    color: #ff3b3b;
-}
-
 /* Actions (Switch Account, Log Out) */
 .actions {
     display: flex;
     justify-content: center;
     gap: 1rem;
     margin-top: 2rem;
-}
-
-.btn-switch,
-.btn-logout {
-    background-color: var(--wt-ink);
-    color: #fff;
-    padding: 0.6rem 1.2rem;
-    border-radius: 6px;
-    font-weight: 600;
-    cursor: pointer;
-    width: 100%;
-    transition: background-color 0.3s;
-}
-
-.btn-switch:hover,
-.btn-logout:hover {
-    background-color: var(--wt-gold-soft);
-    color: var(--wt-ink);
 }
 
 /* Reservation List & History Sections */
@@ -266,7 +183,7 @@ body {
     background-color: #e6dfd0;
     border-radius: 6px;
     padding: 1rem 1.5rem;
-    
+
 }
 
 .reservation-list h2,
@@ -403,27 +320,7 @@ tbody tr.selected {
     text-align: right; /* aligns value to right */
 }
 /* ----- PAYMENT METHOD & ID (SMALL FONT) ----- */
-.payment-method,
-.payment-id {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-}
 
-.payment-method small,
-.payment-id small {
-    width: 100%;
-    display: flex;
-    justify-content: space-between;   /* label left, value right */
-    font-size: 0.85rem;
-    font-weight: 700;
-}
-
-.payment-method small span,
-.payment-id small span {
-    font-weight: 400;
-    text-align: right;
-}
 /* Action buttons */
 .action-buttons {
     display: flex;
@@ -454,36 +351,11 @@ tbody tr.selected {
     border: none;
 }
 /* Center the badge and add spacing above */
-.reservation-state {
-    display: flex !important;          /* flex container */
-    justify-content: center !important; /* horizontal center */
-    margin-top: 15px !important;       /* space above */
-}
 
 /* Base badge style */
-.state-badge {
-    display: inline-block;
-    padding: 5px 15px;
-    border-radius: 20px;
-    font-weight: bold;
-    font-size: 0.9rem;
-    color: white;
-    min-width: 90px;
-    text-align: center;
-}
 
 /* State Colors */
-.state-completed {
-    background-color: green;
-}
 
-.state-cancelled {
-    background-color: red;
-}
-
-.state-active {
-    background-color: gray;
-}
 /* Modal background */
 .modal {
   display: none; 
@@ -543,76 +415,6 @@ tbody tr.selected {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
-}
-
-.account-content {
-    display: flex;
-    justify-content: center;
-    align-items: flex-start;
-    gap: 2rem;
-    height: 100%;
-}
-
-.account-left {
-    display: flex;
-    flex-direction: column; /* Stack elements vertically */
-    justify-content: space-between; /* Push top and bottom apart */
-    align-items: center; /* Center everything horizontally */
-    height: 100%; /* Make it fill the parent container */
-    padding: 20px;
-}
-.big-profile {
-    background: rgba(31, 58, 50, 0.1);
-    width: 140px;
-    height: 140px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 10px;
-}
-.icon-large {
-    font-size: 4rem;
-    color: var(--wt-ink);
-    line-height: 1;
-    padding: 0;
-}
-.user-label {
-    margin-bottom: auto; /* Keep space between username and buttons if needed */
-    font-weight: bold;
-    text-align: center;
-}
-
-.label-button {
-    display: flex;
-    flex-direction: column; /* Stack buttons vertically */
-    gap: 10px; /* Space between buttons */
-    width: 100%; /* Optional: make buttons fill container width */
-    margin-bottom: 40px;
-}
-
-.label-button button {
-    width: 100%; /* Make buttons full width */
-    border-radius: 40px;
-    font-size: large;
-    border: none;
-}
-
-.divider {
-    width: 2px;
-    height: 220px;
-    background-color: var(--wt-ink);
-    height: 90%;
-}
-
-.account-right {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    padding: 10px;
-    height: 100%;                 /* Ensures the section fills the height */
-    margin:100px;
 }
 
 /* Each field inside account-right (horizontal layout with equal spacing) */
@@ -712,20 +514,6 @@ tbody tr.selected {
 }
 
 /* Delete button (this is full width, below the fields) */
-.delete {
-    margin-top: 1rem;
-    font-weight: 600;
-    color: #c94c4c;
-    cursor: pointer;
-    text-decoration: none;
-    transition: color 0.3s;
-    background: transparent;
-    border: none;
-}
-
-.delete:hover {
-    color: #ff3b3b;
-}
 
 /* The Modal (background) */
 .modal {
@@ -808,72 +596,12 @@ button:hover {
 }
 
 /* Add button */
-.btn-add {
-    background: var(--wt-ink);
-    color: #fff;
-    padding: 10px;
-    border-radius: 6px;
-    border: none;
-    font-weight: 600;
-    cursor: pointer;
-    width: 140px;
-    transition: 0.25s;
-}
-
-.btn-add:hover {
-    background: var(--wt-gold-soft);
-    color: var(--wt-ink);
-}
 
 /* Delete button */
-.btn-delete {
-    background: #c94c4c;
-    color: #fff;
-    padding: 6px 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.85rem;
-    transition: 0.25s;
-}
-
-.btn-delete:hover {
-    background: #a63434;
-}
 
 /* Password button */
-.btn-password {
-    background: var(--wt-ink);
-    color: #fff;
-    padding: 6px 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.85rem;
-    transition: 0.25s;
-}
-
-.btn-password:hover {
-    background: var(--wt-gold-soft);
-    color: var(--wt-ink);
-}
 
 /* -------- Password Modal -------- */
-
-.pass-close {
-    position: absolute;
-    top: 10px;
-    right: 14px;
-    font-size: 22px;
-    cursor: pointer;
-    color: #555;
-}
-
-.pass-close:hover {
-    color: black;
-}
 
 /* Fade In Animation */
 @keyframes fadeIn {
@@ -905,17 +633,6 @@ button:hover {
         padding: 1rem;
     }
 
-    .account-content {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .account-right {
-        width: 100%;
-        margin: 0;
-        padding: 0;
-    }
-
     .field {
         flex-direction: column;
         text-align: center;
@@ -941,46 +658,11 @@ button:hover {
         font-size: 1.2rem;
     }
 
-    /* Reservation list / tables */
-    table, thead, tbody, tr, td, th {
-        display: block;
-        width: 100%;
-    }
-
-    tr {
-        margin-bottom: 1rem;
-        border: 1px solid #ccc;
-        padding: 10px;
-        border-radius: 6px;
-    }
-
-    th {
-        display: none;
-    }
-
-    td {
-        display: flex;
-        justify-content: space-between;
-        padding: 5px 0;
-    }
-
-    /* Modals */
-    .modal-content,
-    .modal-box,
-    .payment-box-new {
-        width: 95% !important;
-        max-width: 95% !important;
-        margin: 20% auto;
-    }
-
     /* Buttons full width */
     .btn-primary,
     .btn-cancel,
     .btn-complete,
-    .btn-switch,
-    .btn-logout,
-    .submit,
-    .pay-btn {
+    .submit {
         width: 100%;
     }
 
@@ -990,14 +672,9 @@ button:hover {
     }
 
     /* Hide divider on mobile */
-    .divider {
-        display: none;
-    }
 
     /* Big profile center */
-    .big-profile {
-        margin-bottom: 20px;
-    }
+
 }
 
 /* Smaller screens below 480px */
@@ -1032,63 +709,14 @@ button:hover {
 /* Keep the action cell a normal table cell so row lines reach the edge */
 
 /* Status pills */
-.status-pill {
-    display: inline-block;
-    padding: 4px 10px;
-    border-radius: 999px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.2px;
-}
-.status-on {
-    background: #e3f4e6;
-    color: #1f7a33;
-}
-.status-off {
-    background: #ececec;
-    color: #6b6b6b;
-}
 
 /* Hidden menu item rows look faded */
 
 /* Activate / Show button */
-.btn-activate {
-    background: #2e8b47;
-    color: #fff;
-    padding: 6px 12px;
-    border: none;
-    border-radius: 6px;
-    cursor: pointer;
-    font-weight: 600;
-    font-size: 0.85rem;
-    transition: 0.25s;
-}
-.btn-activate:hover {
-    background: #236b37;
-}
 
 /* Rounded buttons in these sections */
-.btn-add,
-.btn-delete,
-.btn-password,
-.btn-activate {
-    border-radius: 10px;
-}
-.btn-add:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
 
 /* ---------- Menu section ---------- */
-.menu-admin .btn-add {
-    width: 160px;
-}
-
-.menu-form-grid {
-    display: grid;
-    grid-template-columns: 1fr 1.4fr 0.8fr;
-    gap: 12px;
-}
 
 /* File picker that matches the other inputs */
 .file-picker {
@@ -1147,36 +775,11 @@ button:hover {
     display: block;
 }
 
-@media (max-width: 768px) {
-    .menu-form-grid {
-        grid-template-columns: 1fr;
-    }
-    .menu-table-admin th:nth-child(3),
-    .menu-table-admin td:nth-child(3) {
-        display: none;
-    }
-}
-
 /* ---------- Inline price editing ---------- */
 .price-cell {
     white-space: nowrap;
 }
-.btn-edit-price {
-    margin-left: 10px;
-    padding: 3px 10px;
-    border: 1px solid var(--wt-ink);
-    border-radius: 8px;
-    background: transparent;
-    color: var(--wt-ink);
-    font-size: 0.78rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: 0.2s;
-}
-.btn-edit-price:hover {
-    background: var(--wt-ink);
-    color: #fff;
-}
+
 .price-edit {
     display: flex;
     align-items: center;
@@ -1193,19 +796,6 @@ button:hover {
 .price-input:focus {
     box-shadow: 0 0 0 3px rgba(31, 58, 50, 0.15);
 }
-.btn-cancel-edit {
-    padding: 6px 12px;
-    border: 1px solid #b7b7b7;
-    border-radius: 10px;
-    background: #fff;
-    color: var(--wt-ink);
-    font-weight: 600;
-    font-size: 0.85rem;
-    cursor: pointer;
-}
-.btn-cancel-edit:hover {
-    background: #ececec;
-}
 
 /* ---------- Inline name editing + photo change ---------- */
 .editable-cell {
@@ -1219,13 +809,7 @@ button:hover {
     align-items: center;
     gap: 8px;
 }
-.photo-wrap .btn-edit-price {
-    margin-left: 0;
-}
-.photo-wrap .btn-edit-price:disabled {
-    opacity: 0.6;
-    cursor: wait;
-}
+
 .visually-hidden {
     position: absolute;
     width: 1px;
@@ -1253,49 +837,14 @@ button:hover {
 .description-input {
     width: 240px;
 }
-@media (max-width: 768px) {
-    .menu-table-admin th:nth-child(4),
-    .menu-table-admin td:nth-child(4) {
-        display: none;
-    }
-}
 
 /* ---------- Categories box ---------- */
-.category-form input {
-    flex: 1;
-    min-width: 0;
-}
-.category-form .btn-add {
-    width: 160px;
-    flex-shrink: 0;
-}
+
 .category-list {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
     margin-top: 14px;
-}
-.category-chip {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-    padding: 6px 12px;
-    border-radius: 999px;
-    background: var(--wt-ink);
-    color: #fff;
-    font-size: 0.85rem;
-}
-.category-chip small {
-    color: var(--wt-gold-soft);
-    font-size: 0.75rem;
-}
-.category-chip.category-empty {
-    background: #ececec;
-    color: var(--wt-ink);
-    border: 1px dashed #9a9a9a;
-}
-.category-chip.category-empty small {
-    color: #6b6b6b;
 }
 
 /* Category dropdowns look like the other fields */
@@ -1317,11 +866,7 @@ select.category-input {
 }
 
 /* ---------- Category list: rename + reorder ---------- */
-.category-hint {
-    margin: 12px 0 0;
-    color: #555;
-    font-size: 0.85rem;
-}
+
 ol.category-list {
     list-style: none;
     display: flex;
@@ -1381,9 +926,7 @@ ol.category-list.is-busy {
     align-items: center;
     gap: 6px;
 }
-.category-actions .btn-edit-price {
-    margin-left: 4px;
-}
+
 .btn-move {
     width: 32px;
     height: 32px;
@@ -1431,24 +974,6 @@ ol.category-list.is-busy {
    ========================================================= */
 
 /* Avatar + username sit in the vertical middle of the left column */
-.account-content {
-    align-items: stretch;
-}
-.account-left {
-    justify-content: center;
-    gap: 12px;
-}
-.account-left .user-label {
-    margin-bottom: 0;
-}
-.big-profile {
-    margin-bottom: 0;
-}
-.icon-large {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
 
 /* Edit row: input fills the space between the label and the buttons */
 .field.editing {
@@ -1460,43 +985,8 @@ ol.category-list.is-busy {
 }
 
 /* Text field */
-.account-right .input-field {
-    flex: 1 1 auto;
-    min-width: 0;
-    height: 42px;
-    padding: 0 14px;
-    border: 1.5px solid #c3cbc5;
-    border-radius: 10px;
-    background: #fff;
-    color: var(--wt-ink);
-    font-size: 1rem;
-    font-family: inherit;
-    box-shadow: inset 0 1px 2px rgba(31, 58, 50, 0.06);
-    transition: border-color 0.2s, box-shadow 0.2s;
-}
-.account-right .input-field:hover {
-    border-color: #8d9a93;
-}
-.account-right .input-field:focus {
-    outline: none;
-    border-color: var(--wt-ink);
-    box-shadow: 0 0 0 3px rgba(230, 211, 163, 0.9);
-}
 
 /* Save / Cancel match the field's height and corners */
-.account-right .save-btn,
-.account-right .cancel-btn {
-    flex: 0 0 auto;
-    height: 42px;
-    padding: 0 20px;
-    border-radius: 10px;
-    font-size: 15px;
-    font-weight: 600;
-}
-.account-right .save-btn:hover {
-    background-color: var(--wt-gold-soft);
-    color: var(--wt-ink);
-}
 
 @media (max-width: 768px) {
     .field.editing .label {
@@ -1554,28 +1044,6 @@ ol.category-list.is-busy {
 }
 
 /* ---------- User account ---------- */
-.account-right {
-    margin: 0;
-    padding: 2rem clamp(0px, 3vw, 3rem);
-    justify-content: center;
-    min-width: 0;
-}
-.account-right .label {
-    flex: 0 0 25%;
-    width: auto;
-}
-.account-right .value {
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
-    overflow-wrap: anywhere;
-}
-.account-right .change-btn {
-    flex: 0 0 auto;
-    width: auto;
-    min-width: 84px;
-    padding: 0.45rem 1rem;
-}
 
 /* ---------- Reservation details: long values wrap, never collide ---------- */
 .reservation-details p,
@@ -1605,15 +1073,6 @@ ol.category-list.is-busy {
    Wide tables -> cards (current menu)
    below 1200px, where they no longer fit beside the sidebar
    ========================================================= */
-@media (max-width: 1200px) {
-    /* each cell = one line: grey label on the left, value (+ buttons) after it */
-
-    /* Category / description are shown again in card form */
-    .menu-table-admin td:nth-child(3),
-    .menu-table-admin td:nth-child(4) {
-        display: flex;
-    }
-}
 
 /* =========================================================
    Laptop / tablet: details panel moves under the list
@@ -1635,17 +1094,9 @@ ol.category-list.is-busy {
         grid-column: 2;
         height: auto;
     }
-    .account-content {
-        flex-direction: column;
-        align-items: center;
-    }
-    .divider {
-        display: none;
-    }
-    .account-right {
-        width: 100%;
-        padding: 1rem 0 0;
-    }
+
+    
+
 }
 
 /* =========================================================
@@ -1687,9 +1138,7 @@ ol.category-list.is-busy {
         flex-direction: row;
         gap: 0.6rem;
     }
-    .user-icon {
-        font-size: 2rem;
-    }
+
     .logout-btn {
         grid-column: 2;
         grid-row: 1;
@@ -1760,14 +1209,6 @@ ol.category-list.is-busy {
         color: #6b7a73;
         font-weight: 600;
     }
-    .reservation-list td:nth-child(1)::before,
-    .reservation-history td:nth-child(1)::before { content: "Name"; }
-    .reservation-list td:nth-child(2)::before,
-    .reservation-history td:nth-child(2)::before { content: "Date"; }
-    .reservation-list td:nth-child(3)::before { content: "Time"; }
-    .reservation-history td:nth-child(3)::before { content: "State"; }
-    .reservation-list td[colspan]::before,
-    .reservation-history td[colspan]::before { content: none; }
     .reservation-list td[colspan],
     .reservation-history td[colspan] {
         justify-content: center;
@@ -1783,73 +1224,23 @@ ol.category-list.is-busy {
     }
 
     /* User account rows */
-    .account-left {
-        padding: 0;
-    }
-    .big-profile {
-        width: 110px;
-        height: 110px;
-    }
-    .account-right {
-        gap: 0.9rem;
-    }
-    .account-right .field {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto;
-        align-items: center;
-        gap: 0.2rem 0.8rem;
-        text-align: left;
-        padding: 0.8rem 0;
-        border-bottom: 1px solid rgba(31, 58, 50, 0.12);
-    }
-    .account-right .field:last-child {
-        border-bottom: none;
-    }
-    .account-right .label {
-        grid-column: 1;
-        font-size: 0.8rem;
-        text-transform: uppercase;
-        letter-spacing: 0.4px;
-        color: #6b7a73;
-        text-align: left;
-    }
-    .account-right .value {
-        grid-column: 1;
-        text-align: left;
-    }
-    .account-right .change-btn {
-        grid-column: 2;
-        grid-row: 1 / span 2;
-        width: auto;
-        min-width: 0;
-    }
-    .account-right .field.editing {
-        grid-template-columns: 1fr 1fr;
-        gap: 0.6rem;
-    }
-    .account-right .field.editing .label,
-    .account-right .field.editing .input-field {
-        grid-column: 1 / -1;
-        width: 100%;
-    }
-    .account-right .field.editing .save-btn {
-        grid-column: 1;
-        grid-row: auto;
-    }
-    .account-right .field.editing .cancel-btn {
-        grid-column: 2;
-        grid-row: auto;
-    }
+
+    
+
+    
+
+    
+
+    
+
+    
+
+    
 
     /* Card labels go above the value on phones */
 
     /* Menu forms */
 
-    /* Dialogs */
-    .modal-content {
-        width: calc(100vw - 2rem) !important;
-        margin: 20vh auto 0 !important;
-    }
 }
 
 /* =========================================================
@@ -2014,8 +1405,7 @@ ol.category-list.is-busy {
 }
 
 .rd-id,
-.rd-type,
-.rd-head .state-badge {
+.rd-type {
     display: inline-block;
     min-width: 0;
     padding: 4px 12px;
@@ -2151,10 +1541,6 @@ ol.category-list.is-busy {
 .reservation-details .btn-complete:hover {
     background: var(--wt-ink-deep);
 }
-
-.state-completed { background-color: #2e7d4f; }
-.state-cancelled { background-color: #a63434; }
-.state-active    { background-color: #6b7a73; }
 
 /* The panel is shown with display:block, so space the groups with margins */
 .rd-head,
@@ -3618,4 +3004,262 @@ ol.category-list.is-busy {
     margin: 6px 0 0;
     font-size: 0.82rem;
     color: #a63434;
+}
+
+/* =========================================================
+   RESPONSIVE LAYER
+   The last word on layout at each screen width.
+   Selected and active states use tint, never accent strips.
+   ========================================================= */
+
+/* Back button shows only when list and details share one column */
+.rd-back {
+    display: none;
+}
+
+/* Safety net: a table that is still too wide scrolls inside its card */
+.rl-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Detail rows: label column grows with the panel, values never wrap per letter */
+.rd-list > div {
+    grid-template-columns: minmax(96px, 42%) minmax(0, 1fr);
+}
+
+/* Dialogs: one rule; never wider than the screen, never pushed below the fold */
+#actionModal .modal-content,
+#logoutModal .modal-content,
+#paymentModal .modal-content {
+    width: min(440px, calc(100vw - 2rem));
+    max-width: none;
+    margin: clamp(1rem, 12vh, 140px) auto 1rem;
+}
+
+/* ---------- Laptop: give the details panel enough room ---------- */
+@media (min-width: 1101px) {
+    .reservation-details,
+    .reservation-historydetails {
+        flex: 1.5 1 0;
+        min-width: 320px;
+    }
+}
+
+/* ---------- Tablet and below: one panel at a time ---------- */
+@media (max-width: 1100px) {
+    .rd-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        align-self: flex-start;
+        padding: 8px 14px;
+        border: 1px solid #d9d3c4;
+        border-radius: 999px;
+        background: #fff;
+        color: var(--wt-ink);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    .rd-back:hover {
+        background: #f8f4ea;
+    }
+
+    body.dash-detail-list #reservation-list-section,
+    body.dash-detail-history #reservation-history-section {
+        display: none !important;
+    }
+    .reservation-details,
+    .reservation-historydetails {
+        width: 100%;
+        height: auto;
+    }
+
+    .rl-head .search-box {
+        flex: 1 1 220px;
+    }
+    .rl-head .search-box input {
+        width: 100%;
+    }
+
+    /* Reservation tables become a grid of labelled cards */
+    .reservation-list .rl-table thead,
+    .reservation-history .rl-table thead {
+        display: none;
+    }
+    .reservation-list .rl-table,
+    .reservation-history .rl-table {
+        display: block;
+        width: 100%;
+        margin-top: 12px;
+    }
+    .reservation-list .rl-table tbody,
+    .reservation-history .rl-table tbody {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 10px;
+    }
+    .reservation-list .rl-table tr,
+    .reservation-history .rl-table tr {
+        display: block;
+        margin: 0;
+        padding: 0.75rem 0.95rem;
+        border: 1px solid rgba(31, 58, 50, 0.12);
+        border-radius: 10px;
+        background: #f8f4ea;
+        cursor: pointer;
+    }
+    .reservation-list .rl-table tr:hover,
+    .reservation-history .rl-table tr:hover {
+        background: #f3ead3;
+    }
+    .reservation-list .rl-table tr.selected,
+    .reservation-history .rl-table tr.selected {
+        background: var(--wt-gold-soft);
+        border-color: rgba(176, 138, 62, 0.45);
+    }
+    .reservation-list .rl-table tr:has(.rl-empty),
+    .reservation-history .rl-table tr:has(.rl-empty) {
+        grid-column: 1 / -1;
+        background: none;
+        border-style: dashed;
+        cursor: default;
+    }
+    .reservation-list .rl-table td,
+    .reservation-history .rl-table td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        width: auto;
+        padding: 0.28rem 0;
+        border: none;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+    .reservation-list .rl-table td[data-label]::before,
+    .reservation-history .rl-table td[data-label]::before {
+        content: attr(data-label);
+        flex: none;
+        color: #6b7a73;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-align: left;
+    }
+    /* Guest name is the card title */
+    .reservation-list .rl-table td.rl-name,
+    .reservation-history .rl-table td.rl-name {
+        justify-content: flex-start;
+        margin-bottom: 0.3rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid rgba(31, 58, 50, 0.1);
+        font-size: 1.05rem;
+        text-align: left;
+    }
+    .reservation-list .rl-table td.rl-name::before,
+    .reservation-history .rl-table td.rl-name::before,
+    .reservation-list .rl-table td.rl-empty::before,
+    .reservation-history .rl-table td.rl-empty::before {
+        content: none;
+    }
+    .reservation-list .rl-table td.rl-empty,
+    .reservation-history .rl-table td.rl-empty {
+        justify-content: center;
+        padding: 1.6rem 0.5rem;
+        text-align: center;
+    }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 768px) {
+    .reservation-list .rl-table tbody,
+    .reservation-history .rl-table tbody {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Sidebar nav becomes an even 4-tab bar: icon above label */
+    .sidebar .sidebar-nav {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+    }
+    .sidebar .sidebar-btn {
+        flex-direction: column;
+        justify-content: center;
+        gap: 4px;
+        min-height: 56px;
+        padding: 0.5rem 0.25rem;
+        font-size: 0.76rem;
+        text-align: center;
+        white-space: normal;
+        line-height: 1.15;
+    }
+    .sidebar .sidebar-btn i {
+        display: block;
+        width: auto;
+        font-size: 1.05rem;
+    }
+    .sidebar .sidebar-btn.active {
+        background: #f3ead3;
+    }
+
+    .reservation-details,
+    .reservation-historydetails {
+        padding: 18px 16px;
+    }
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 480px) {
+    /* Complete on top, cancel below, both full width */
+    .reservation-details .action-buttons {
+        flex-direction: column-reverse;
+    }
+    .reservation-details .action-buttons button {
+        width: 100%;
+    }
+
+    .rd-list > div {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2px;
+    }
+    .rd-list dd {
+        text-align: left;
+    }
+
+    /* Category rows: name on line one, count + buttons on line two */
+    .menu-admin .category-row {
+        flex-wrap: wrap;
+        row-gap: 6px;
+    }
+    .menu-admin .category-name {
+        flex: 1 1 calc(100% - 40px);
+        white-space: normal;
+    }
+    .menu-admin .category-count {
+        margin-left: 34px;
+    }
+
+    /* Account rows while editing: input on its own row, buttons below */
+    .user-account-section .ua-field.editing .input-field {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+}
+
+@media (max-width: 600px) {
+    /* Menu item edit: input full width, Save / Cancel beneath */
+    #menu-table-body td:has(.mi-edit-row) {
+        flex-wrap: wrap;
+    }
+    #menu-table-body td .mi-edit-row {
+        flex: 1 1 100%;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    #menu-table-body td .mi-edit-row .mi-input {
+        flex: 1 1 100%;
+    }
 }

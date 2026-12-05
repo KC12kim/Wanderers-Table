@@ -20,69 +20,6 @@ html body {
     color: var(--wt-on-surface);
 }
 
-/* ---------- Header (same on every public page) ---------- */
-.header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: 2000;
-    width: 100%;
-    height: 80px;
-    padding: 10px 60px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    background: var(--wt-surface);
-}
-
-.header .logo {
-    display: flex;
-    align-items: center;
-}
-
-.nav {
-    position: relative;
-    display: flex;
-    margin: 0 0 0 auto;
-    padding: 10px 0;
-}
-
-.nav a {
-    position: relative;
-    margin: 0 30px;
-    color: var(--wt-on-surface);
-    text-decoration: none;
-}
-
-.nav-underline {
-    position: absolute;
-    bottom: 0;
-    width: 0;
-    height: 3px;
-    border-radius: 3px;
-    background-color: var(--wt-gold);
-    transform: translateY(-5px);
-    transition: all 0.3s ease;
-}
-
-.btn.book-header {
-    padding: 12px 26px;
-    border: none;
-    border-radius: 6px;
-    background-color: var(--wt-gold);
-    color: #fff;
-    font-size: 15px;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: background-color 0.2s;
-}
-
-.btn.book-header:hover {
-    background-color: var(--wt-gold-dark);
-}
-
 /* ---------- Shared pieces ---------- */
 .home {
     display: block;
@@ -577,13 +514,6 @@ html body {
 
 /* ---------- Tablet ---------- */
 @media (max-width: 1024px) {
-    .header {
-        height: 64px;
-        padding: 8px 20px;
-    }
-    .nav a {
-        margin: 0 12px;
-    }
     .h-section {
         padding: 80px 6%;
     }
@@ -594,9 +524,20 @@ html body {
     .h-about__photo {
         aspect-ratio: 16 / 9;
     }
+    /* two cards per row, the third centered underneath */
     .h-cards {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 16px;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 20px;
+        max-width: 760px;
+    }
+    .h-card {
+        grid-column: span 2;
+    }
+    .h-card:nth-child(3):last-child {
+        grid-column: 2 / span 2;
+    }
+    .h-card h3 {
+        font-size: 23px;
     }
     .h-step-list {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -619,25 +560,19 @@ html body {
         grid-template-columns: minmax(0, 1fr);
         max-width: 440px;
     }
+    .h-card,
+    .h-card:nth-child(3):last-child {
+        grid-column: auto;
+    }
 }
 
 @media (max-width: 600px) {
-    .header {
-        height: 56px;
-        padding: 6px 12px;
-        gap: 8px;
-    }
-    .nav a {
-        margin: 0 7px;
-        font-size: 14px;
-    }
-    .btn.book-header {
-        padding: 8px 12px;
-        font-size: 12px;
-    }
     .h-hero {
-        min-height: 640px;
-        padding: 100px 6% 80px;
+        min-height: max(560px, 100svh);
+        padding: 96px 6% 64px;
+    }
+    .h-visit__cta .h-btn {
+        width: 100%;
     }
     .h-hero__lead {
         font-size: 16px;
@@ -684,14 +619,15 @@ html body {
     }
 }
 
-@media (max-width: 360px) {
-    .nav a {
-        margin: 0 5px;
-        font-size: 13px;
+/* Touch screens: no sticky hover lift after a tap */
+@media (hover: none) {
+    .h-card:hover {
+        transform: none;
+        box-shadow: none;
     }
-    .btn.book-header {
-        padding: 7px 9px;
-        font-size: 11px;
+    .h-card:hover .h-card__img img,
+    .h-card:hover .h-card__link i {
+        transform: none;
     }
 }
 

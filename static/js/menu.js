@@ -26,7 +26,8 @@
 
     function update() {
         // The section whose top has passed the line just under the tab bar.
-        const line = 180;
+        const bar = document.querySelector(".m-tabs");
+        const line = bar ? bar.getBoundingClientRect().bottom + 24 : 180;
         let current = sections[0];
         sections.forEach((section) => {
             if (section.getBoundingClientRect().top <= line) current = section;
